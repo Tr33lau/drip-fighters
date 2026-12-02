@@ -536,6 +536,9 @@ kbd{font-family:var(--body);font-weight:800;font-size:13px;background:rgba(255,2
 .redeem-msg.ok{color:#7dff9a}
 .opt-link{font-family:var(--display);font-size:14px;text-transform:uppercase;color:var(--gold);text-decoration:none;text-align:right}
 a.mbtn{text-decoration:none}
+.sndHint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(10,6,20,.62);color:#fff;font:700 14px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:sndPulse 2.2s ease-in-out infinite;cursor:pointer}
+.sndHint[hidden]{display:none}.sndHint .ic{width:18px;height:18px}
+@keyframes sndPulse{0%,100%{opacity:.75}50%{opacity:1}}
 </style>
 </head>
 <body>
@@ -561,6 +564,7 @@ a.mbtn{text-decoration:none}
   <section id="scr-title" class="screen" hidden>
     <div class="t-bg"></div>
     <div class="t-figs" aria-hidden="true"><img class="t-art" src="sprites/title_art.webp?v=58ca6245" alt=""></div>
+    <button class="sndHint" id="sndHint" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Tap anywhere for sound</span></button>
     <div class="t-top">
       <span class="p1badge"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.3"/><path d="M3.5 21.5c0-4.7 3.8-8.3 8.5-8.3s8.5 3.6 8.5 8.3z"/></svg><span>Player 1</span></span>
       <button class="iconbtn" id="gearBtn" aria-label="Options"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
@@ -894,13 +898,13 @@ const AU={ctx:null,sfx:null,mus:null,master:null,noise:null,timer:null,step:0,ne
 /* Soundtrack: "Splash", shipped as its own file next to this page. If it can't load, the built-in beat plays instead. */
 function fetchSong(){ try{ AU.songFetch=fetch('splash.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null); }catch(e){ AU.songFetch=Promise.resolve(null); } }
 async function loadSong(){
-  try{ const ab=await AU.songFetch; if(!ab||!AU.ctx) return;
+  try{ const ab=await AU.songFetch; if(!AU.ctx) return; if(!ab){ AU.failed['splash.mp3']=true; return; }
     AU.song=await new Promise((res,rej)=>{ const p=AU.ctx.decodeAudioData(ab,res,rej); if(p&&p.catch) p.catch(rej); });
-    AU.bufs['splash.mp3']=AU.song; wantSong(AU.want); }catch(e){ AU.song=null; }
+    AU.bufs['splash.mp3']=AU.song; wantSong(AU.want); }catch(e){ AU.song=null; AU.failed['splash.mp3']=true; }
 }
 /* Stage songs: some stages have their own track; everywhere else plays "Splash". Songs cross-fade; only Splash stays decoded between matches. */
 const SONG_FOR_STAGE={crank:'yahhh.mp3', dripco:'thismy.mp3', quarter:'flee.mp3', gym:'blow.mp3', roof:'blow.mp3', arcade:'cantgo.mp3', tires:'karate.mp3'};   /* Court · Older Draco's DRIPCO rooftop (This My Shit, cut to loop from its beat drop) · Malo's rooftop · boxing gym · CEO's top floor · Angel's arcade · Drip God's Sauce Factory */
-AU.bufs={}; AU.want='splash.mp3'; AU.songKey=null; AU.songGain=null;
+AU.bufs={}; AU.failed={}; AU.want='splash.mp3'; AU.songKey=null; AU.songGain=null;
 function songFor(stageId){ return SONG_FOR_STAGE[stageId]||'splash.mp3'; }
 function wantSong(file){
   AU.want=file; if(!AU.ctx) return;
@@ -909,7 +913,7 @@ function wantSong(file){
   const b=AU.bufs[file]; if(b){ switchSong(file,b); return; }
   if(AU.loadingSong===file) return; AU.loadingSong=file;
   fetch(file).then(r=>r.ok?r.arrayBuffer():null).then(ab=>ab&&new Promise((res,rej)=>{ const p=AU.ctx.decodeAudioData(ab,res,rej); if(p&&p.catch) p.catch(rej); }))
-    .then(b=>{ AU.loadingSong=null; if(!b) return; AU.bufs[file]=b; if(AU.want===file) switchSong(file,b); }).catch(()=>{ AU.loadingSong=null; });
+    .then(b=>{ AU.loadingSong=null; if(!b){ AU.failed[file]=true; return; } delete AU.failed[file]; AU.bufs[file]=b; if(AU.want===file) switchSong(file,b); }).catch(()=>{ AU.loadingSong=null; AU.failed[file]=true; });
 }
 const SONG_DUCK=0.35;   /* song level under a cutscene's own sound */
 function songLevel(){ return AU.duck?(AU.duckLevel||SONG_DUCK):1; }
@@ -943,12 +947,15 @@ const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==
 function audioWake(){ const c=AU.ctx; if(!c||document.hidden||c.state==='running') return;
   c.resume().catch(()=>{});
   try{ const s=c.createBufferSource(); s.buffer=c.createBuffer(1,1,22050); s.connect(c.destination); s.start(0); }catch(e){} }
+/* Browsers only allow sound after the player touches the page, so the first tap or key press anywhere (not just on a button) starts the music */
+function syncSndHint(){ const h=$('sndHint'); if(h) h.hidden=!!(AU.ctx&&AU.ctx.state==='running')||!(settings.music||settings.sound); }
+for(const ev of ['pointerdown','touchend','click','keydown']) addEventListener(ev,()=>{ if(!AU.ctx||AU.ctx.state!=='running') audioInit(); },{capture:true,passive:true});
 function audioInit(){
   if(AU.ctx){ audioWake(); return; }
   const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
   try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}   /* iOS 16.4+: a game's sound, not something other audio can switch off */
   let c; try{ c=new AC(); }catch(e){ return; }
-  AU.ctx=c;
+  AU.ctx=c; c.addEventListener('statechange',syncSndHint); setTimeout(syncSndHint,300);
   c.onstatechange=()=>{ if(c.state!=='running'&&!document.hidden){ setTimeout(audioWake,200); setTimeout(audioWake,1200); } };
   for(const ev of ['touchend','pointerup','click','keydown']) addEventListener(ev,()=>{ if(c.state!=='running') audioWake(); },{capture:true,passive:true});
   AU.master=c.createGain(); AU.master.gain.value=settings.sound?0.9:0; AU.master.connect(c.destination);
@@ -1012,7 +1019,7 @@ const mtof=m=>440*Math.pow(2,(m-69)/12);
 function musicTick(){
   const c=AU.ctx; if(!c) return;
   while(AU.next<c.currentTime+0.15){
-    if(settings.music&&!AU.songSrc&&!AU.musicPaused&&!AU.songHeld) playStep(AU.step,AU.next);
+    if(settings.music&&!AU.songSrc&&!AU.musicPaused&&!AU.songHeld&&AU.failed[AU.want]) playStep(AU.step,AU.next);   /* built-in beat only if the song itself can't load, not while it's still loading */
     AU.next+= (AU.step%2)? STEP*0.86 : STEP*1.14;
     AU.step=(AU.step+1)%32;
   }
@@ -3113,7 +3120,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='635db81b68', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='88dfa43d50', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3880,7 +3887,7 @@ function stageFor(id){ return (use3D()&&STAGES[id+'3d'])||STAGES[id]||STAGES.blo
 
 /* ================= BOOT ================= */
 async function boot(){
-  fetchSong();
+  fetchSong(); syncSndHint();
   try{ await Promise.race([Promise.all([document.fonts.load(`40px Bungee`),document.fonts.load(`700 16px "Barlow Condensed"`)]),new Promise(r=>setTimeout(r,2500))]); }catch(e){}
   const ids=Object.keys(IMG_SRC); const imgs=await Promise.all(ids.map(k=>loadImg(IMG_SRC[k]))); ids.forEach((k,i)=>IM[k]=imgs[i]);
   for(const ch of ROSTER){ ch.img=IM[ch.id]; ch.face=IM[ch.id+'_face'];

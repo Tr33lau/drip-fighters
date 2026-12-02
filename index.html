@@ -1163,7 +1163,7 @@ function animIndex(f){
     const cyc=2*L-2; let k=Math.floor(f.age*(S==='walk'?0.3:0.2))%cyc; if(k>=L) k=cyc-k; return at(f,A.idle,k); }
   if(S==='attack'&&f.move&&!f.move.anim&&f.move.crouch&&A.crouchDown) return at(f,A.crouchDown,A.crouchDown.length-1);   /* crouching attack with no clip yet: lean from the crouch, not from standing */
   if(S==='attack'&&f.move&&f.move.anim&&f.move.animFn){ const L=A[f.move.anim]; return at(f,L,clamp(f.move.animFn(f,L.length),0,L.length-1)); }   /* the move picks its own frame (Treelau's super follows his rise, fall and landing) */
-  if(S==='attack'&&f.move&&f.move.anim){ const m=f.move, list=A[m.anim], pk=A[m.anim+'Peak'], su=m.su, ac=m.ac, re=m.total-su-ac, t=f.mt; let k;
+  if(S==='attack'&&f.move&&f.move.anim){ const m=f.move, list=A[m.anim], pk=A[m.anim+'Peak'], su=m.su, ac=m.ac, re=m.total-su-ac+(f.stale>=2?Math.min(12,4*(f.stale-1)):0), t=f.mt; let k;   /* a stale move's slower recovery plays the recovery slower, instead of freezing on the last frame */
     const map=A[m.anim+'Map']; if(map) return at(f,list,map[clamp(t,0,map.length-1)]);   /* frame-by-frame timing from the build (Angel's super) */
     if(m.animLinear||!pk) return at(f,list,clamp(Math.floor(t*list.length/m.total),0,list.length-1));   /* multi-hit clips play straight through */
     if(t<=su) k=Math.round(pk[0]*t/su); else if(t<=su+ac) k=Math.round(pk[0]+(pk[1]-pk[0])*(t-su)/ac); else k=Math.round(pk[1]+(list.length-1-pk[1])*Math.min(1,(t-su-ac)/Math.max(1,re)));
@@ -3142,7 +3142,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='4fbb77d424', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='f73467b6b1', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3456,6 +3456,8 @@ function ensureFighter(ch){
    and drawn once, a corner of it, onto the game canvas and the effects canvas, so the phone has it ready on the graphics chip.
    Otherwise a move's first use in the fight can stall a frame or two while its sheet is unpacked and sent over. */
 async function warmSheets(chs){
+  if(window.createImageBitmap) for(const ch of chs) if(ch&&ch.atlas&&!ch._imgs){   /* fully unpacked copies: the browser can't quietly drop these mid-fight and unpack them again (that was a stall when a move hopped to another sheet) */
+    const src=ch.atlas; try{ const bm=await Promise.all(src.map(im=>im&&im.naturalWidth?createImageBitmap(im):im)); if(ch.atlas===src){ ch._imgs=src; ch.atlas=bm; } }catch(e){} }
   const ims=[]; for(const ch of chs) if(ch&&ch.atlas) for(const im of ch.atlas) if(im&&!ims.includes(im)) ims.push(im);
   await Promise.all(ims.map(im=>im.decode?im.decode().catch(()=>{}):null));
   const targets=[ctx]; if(OFFX) targets.push(OFFX);
@@ -3464,7 +3466,7 @@ async function warmSheets(chs){
 function unloadFighter(ch){
   if(!ch.anim||!ch._base) return;
   for(const k in ch._base) ch[k]=ch._base[k]; ch._base=null;
-  if(ch.atlas) for(const im of ch.atlas) im.src=''; ch.atlas=null;
+  if(ch.atlas) for(const im of ch.atlas){ if(im&&im.close) im.close(); else if(im) im.src=''; } if(ch._imgs) for(const im of ch._imgs) im.src=''; ch.atlas=null; ch._imgs=null;
   Object.assign(ch,ch._still);
 }
 function applySize(ch){

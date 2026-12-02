@@ -2988,7 +2988,7 @@ function prepMatch(c1,c2,direct){
   const pm={c1,c2,ready:false,go:false,direct:!!direct}; pendingMatch=pm; if(smallSheets()) dropSelSheets(null);
   for(const c of [c1,c2]) if(c.anim&&c._small!==smallSheets()) unloadFighter(c);   /* quality changed: reload at the new size */
   const sid=(sel.mode==='online'&&NET.match)?NET.match.stage:matchStage(c2);   /* the stage's 3D version (built in Blender) loads alongside the fighters */
-  Promise.race([Promise.all([ensureFighter(c1),ensureFighter(c2),s3dEnsure(sid),sel.stageId===DRIPCO_STAGE?dripcoEnsure():null]),new Promise(r=>setTimeout(r,20000))]).then(()=>{ pm.ready=true; if(pm.go&&pendingMatch===pm) beginMatch(); });
+  Promise.race([Promise.all([ensureFighter(c1),ensureFighter(c2),s3dEnsure(sid),sel.stageId===DRIPCO_STAGE?dripcoEnsure():null]).then(()=>warmSheets([c1,c2])),new Promise(r=>setTimeout(r,20000))]).then(()=>{ pm.ready=true; if(pm.go&&pendingMatch===pm) beginMatch(); });
   return pm;
 }
 function goVS(c1,c2){
@@ -3119,7 +3119,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='68f34ce840', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='d5f2b53a90', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3428,6 +3428,15 @@ function ensureFighter(ch){
     bc.getContext('2d').drawImage(ch.atlas[r[6]||0],r[0],r[1],r[2],r[3],r[4]/kk,r[5]/kk,r[2]/kk,r[3]/kk); ch.img=bc; stillArt(ch);
     return ch; });
   return ch._loading;
+}
+/* Before the fight: every sprite sheet of both fighters is decoded again (the browser may have let go of it on the select screen)
+   and drawn once, a corner of it, onto the game canvas and the effects canvas, so the phone has it ready on the graphics chip.
+   Otherwise a move's first use in the fight can stall a frame or two while its sheet is unpacked and sent over. */
+async function warmSheets(chs){
+  const ims=[]; for(const ch of chs) if(ch&&ch.atlas) for(const im of ch.atlas) if(im&&!ims.includes(im)) ims.push(im);
+  await Promise.all(ims.map(im=>im.decode?im.decode().catch(()=>{}):null));
+  const targets=[ctx]; if(OFFX) targets.push(OFFX);
+  for(const c of targets){ c.save(); c.setTransform(1,0,0,1,0,0); c.globalAlpha=0.01; for(const im of ims){ try{ c.drawImage(im,0,0,2,2,0,0,2,2); }catch(e){} } c.restore(); }
 }
 function unloadFighter(ch){
   if(!ch.anim||!ch._base) return;

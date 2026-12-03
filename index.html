@@ -539,6 +539,7 @@ a.mbtn{text-decoration:none}
 .sndHint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(10,6,20,.62);color:#fff;font:700 14px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:sndPulse 2.2s ease-in-out infinite;cursor:pointer}
 .sndHint[hidden]{display:none}.sndHint .ic{width:18px;height:18px}
 @keyframes sndPulse{0%,100%{opacity:.75}50%{opacity:1}}
+.ed-soulja .logo .l1{background:linear-gradient(180deg,#ffffff 0%,#ffd3d3 24%,#ff4b4b 50%,#9b1020 76%,#ff9a9a 100%);-webkit-background-clip:text;background-clip:text;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -889,6 +890,23 @@ function hexA(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const $=id=>document.getElementById(id);
 
+/* Editions: the same game under a partner's name and domain (fightsoulja.com -> Fight Soulja). Add ?edition=soulja to the link to see one before its domain exists. */
+const EDITIONS={
+  dripfighters:{id:'dripfighters', title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3'},
+  soulja:{id:'soulja', title:'Fight Soulja', l1:'FIGHT', l2:'SOULJA', tag:'Soulja’s world. Your fight.', menuSong:'yahhh.mp3', hosts:['fightsoulja.com'], featured:'draco', partner:'Soulja Boy'},
+};
+const EDITION=(()=>{ let id=null;
+  try{ const q=new URLSearchParams(location.search).get('edition'); if(q&&EDITIONS[q]){ id=q; sessionStorage.setItem('df_edition',q); } }catch(e){}
+  const h=location.hostname.replace(/^www\./,''); if(!id) for(const k in EDITIONS) if((EDITIONS[k].hosts||[]).includes(h)) id=k;
+  if(!id){ try{ const v=sessionStorage.getItem('df_edition'); if(v&&EDITIONS[v]) id=v; }catch(e){} }
+  const E=EDITIONS[id||'dripfighters'];
+  try{ if(!localStorage.getItem('df_first_edition')) localStorage.setItem('df_first_edition',JSON.stringify({id:E.id,t:Date.now()})); }catch(e){}   /* the edition that first brought this player in: later purchases and merch links credit that partner */
+  return E; })();
+const MENU_SONG=EDITION.menuSong;
+if(EDITION.id!=='dripfighters'){ document.title=EDITION.title; document.body.classList.add('ed-'+EDITION.id);
+  const am=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(am) am.content=EDITION.title;
+  for(const lg of document.querySelectorAll('.logo')){ const a=lg.querySelector('.l1'), b=lg.querySelector('.l2'), t=lg.querySelector('.tag'); if(a) a.textContent=EDITION.l1; if(b) b.textContent=EDITION.l2; if(t) t.textContent=EDITION.tag; } }
+
 const settings={diff:1, sound:true, music:true, stage3d:true, quality:'auto'};
 try{const s=JSON.parse(localStorage.getItem('dripfighters')||'{}');Object.assign(settings,s);}catch(e){}
 function saveSettings(){try{localStorage.setItem('dripfighters',JSON.stringify(settings));}catch(e){}}
@@ -896,16 +914,16 @@ function saveSettings(){try{localStorage.setItem('dripfighters',JSON.stringify(s
 /* ================= AUDIO ================= */
 const AU={ctx:null,sfx:null,mus:null,master:null,noise:null,timer:null,step:0,next:0,song:null,songSrc:null,songFetch:null};
 /* Soundtrack: "Splash", shipped as its own file next to this page. If it can't load, the built-in beat plays instead. */
-function fetchSong(){ try{ AU.songFetch=fetch('splash.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null); }catch(e){ AU.songFetch=Promise.resolve(null); } }
+function fetchSong(){ try{ AU.songFetch=fetch(MENU_SONG).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null); }catch(e){ AU.songFetch=Promise.resolve(null); } }
 async function loadSong(){
-  try{ const ab=await AU.songFetch; if(!AU.ctx) return; if(!ab){ AU.failed['splash.mp3']=true; return; }
+  try{ const ab=await AU.songFetch; if(!AU.ctx) return; if(!ab){ AU.failed[MENU_SONG]=true; return; }
     AU.song=await new Promise((res,rej)=>{ const p=AU.ctx.decodeAudioData(ab,res,rej); if(p&&p.catch) p.catch(rej); });
-    AU.bufs['splash.mp3']=AU.song; wantSong(AU.want); }catch(e){ AU.song=null; AU.failed['splash.mp3']=true; }
+    AU.bufs[MENU_SONG]=AU.song; wantSong(AU.want); }catch(e){ AU.song=null; AU.failed[MENU_SONG]=true; }
 }
 /* Stage songs: some stages have their own track; everywhere else plays "Splash". Songs cross-fade; only Splash stays decoded between matches. */
 const SONG_FOR_STAGE={crank:'yahhh.mp3', dripco:'thismy.mp3', quarter:'flee.mp3', gym:'blow.mp3', roof:'blow.mp3', arcade:'cantgo.mp3', tires:'karate.mp3'};   /* Court · Older Draco's DRIPCO rooftop (This My Shit, cut to loop from its beat drop) · Malo's rooftop · boxing gym · CEO's top floor · Angel's arcade · Drip God's Sauce Factory */
-AU.bufs={}; AU.failed={}; AU.want='splash.mp3'; AU.songKey=null; AU.songGain=null;
-function songFor(stageId){ return SONG_FOR_STAGE[stageId]||'splash.mp3'; }
+AU.bufs={}; AU.failed={}; AU.want=MENU_SONG; AU.songKey=null; AU.songGain=null;
+function songFor(stageId){ return SONG_FOR_STAGE[stageId]||MENU_SONG; }
 function wantSong(file){
   AU.want=file; if(!AU.ctx) return;
   if(AU.songHeld&&!AU.musicPaused){ AU.songHeld=null; }
@@ -930,8 +948,8 @@ function songResume(){
 function switchSong(file,b){
   const c=AU.ctx, t=c.currentTime; AU.songHeld=null; AU.musicPaused=false;
   if(AU.songSrc){ const old=AU.songSrc, og=AU.songGain, ok=AU.songKey; try{ og.gain.cancelScheduledValues(t); }catch(e){} og.gain.setTargetAtTime(0,t,AU.fastIn?0.03:0.25); try{ old.stop(t+1.2); }catch(e){}
-    if(ok&&ok!=='splash.mp3'&&ok!==file) delete AU.bufs[ok]; }   /* free the old stage song's memory */
-  if(smallSheets()&&file!=='splash.mp3'){ delete AU.bufs['splash.mp3']; AU.song=null; }   /* phones: the menu song is let go during a fight and loaded again after */
+    if(ok&&ok!==MENU_SONG&&ok!==file) delete AU.bufs[ok]; }   /* free the old stage song's memory */
+  if(smallSheets()&&file!==MENU_SONG){ delete AU.bufs[MENU_SONG]; AU.song=null; }   /* phones: the menu song is let go during a fight and loaded again after */
   const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; s.loop=true; g.gain.setValueAtTime(0.0001,t); g.gain.setTargetAtTime(songLevel(),t+0.05,AU.fastIn?0.015:0.3);
   s.connect(g); g.connect(AU.mus); s.start(t+0.05); AU.songSrc=s; AU.songGain=g; AU.songKey=file; AU.songT0=t+0.05;
 }
@@ -2617,13 +2635,14 @@ function startDemo(){
   const i=Math.floor(Math.random()*pool.length); let j=Math.floor(Math.random()*(pool.length-1)); if(j>=i) j++;
   startMatch(pool[i],pool[j],new AI(1),new AI(1),pool[j].stage);
 }
-function goTitle(){ wantSong('splash.mp3'); game.mode='demo'; game.F=null; game.stage=null; setModes(false); show('title'); setTimeout(()=>{ const b=$('playBtn'); if(b&&finePointer) b.focus({preventScroll:true}); },50); }   /* menus are drawn over a still background: no fight runs behind them */
+function goTitle(){ wantSong(MENU_SONG); game.mode='demo'; game.F=null; game.stage=null; setModes(false); show('title'); setTimeout(()=>{ const b=$('playBtn'); if(b&&finePointer) b.focus({preventScroll:true}); },50); }   /* menus are drawn over a still background: no fight runs behind them */
 function setModes(open){ const m=$('modes'); m.hidden=!open; $('playBtn').setAttribute('aria-expanded',String(open));
   for(const el of $('scr-title').children) if(el!==m) el.inert=open;   /* the popup is modal: nothing behind it takes focus or clicks */
   if(open&&(finePointer||gp.active)){ const f=m.querySelector('.mcard:not([hidden])'); if(f) f.focus({preventScroll:true}); } }
 function closeModes(){ if($('modes').hidden) return; setModes(false); sfx.ui(); $('playBtn').focus({preventScroll:true}); }
 const sel={mode:null,step:0,cursor:0,picks:[]};
-function chooseMode(mode){ sfx.confirm(); wantSong(mode==='boss'?songFor(BOSS_STAGE):'splash.mp3'); game.F=null; game.stage=null; sel.mode=mode; sel.step=0; sel.picks=[]; sel.cursor=0; sel.tab='main'; syncTabs();
+function chooseMode(mode){ sfx.confirm(); wantSong(mode==='boss'?songFor(BOSS_STAGE):MENU_SONG); game.F=null; game.stage=null; sel.mode=mode; sel.step=0; sel.picks=[]; sel.cursor=0; sel.tab='main'; syncTabs();
+  if(EDITION.featured&&mode!=='boss'){ const fi=ROSTER.findIndex(c=>c.id===EDITION.featured); if(fi>=0&&tabList().includes(fi)) sel.cursor=fi; }   /* a partner edition starts on its partner's fighter */
   if(mode==='boss'){ cutPrime(); sel.cursor=bossPicks()[0]; }   /* Yahhh starts as soon as the mode is picked */
   show('select'); renderSelect(); }
 let FIG_ASPECT=0.66;   /* widest fighter picture (width / height), measured at boot */
@@ -3142,7 +3161,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='f73467b6b1', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='7ff1b083c4', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3224,7 +3243,7 @@ function netOnData(m){
 }
 /* ---- picking ---- */
 function netReselect(tell){ if(tell) netSend({t:'rs'}); NET.running=false; NET.myPick=null; NET.oppPick=null; NET.meReady=false; NET.oppReady=null; NET.wantRematch=false; NET.oppRematch=false;
-  $('netWait').hidden=true; game.F=null; game.stage=null; game.mode='online'; sel.mode='online'; sel.step=0; sel.picks=[]; sel.cursor=NET.me===0?0:1; sel.stageId=null; wantSong('splash.mp3');
+  $('netWait').hidden=true; game.F=null; game.stage=null; game.mode='online'; sel.mode='online'; sel.step=0; sel.picks=[]; sel.cursor=NET.me===0?0:1; sel.stageId=null; wantSong(MENU_SONG);
   $('netPing').hidden=true; show('select'); renderSelect(); }
 function netLockPick(){ if(NET.myPick!=null) return; audioInit(); sfx.confirm(); NET.myPick=sel.cursor; netSend({t:'pick',id:NET.myPick}); renderSelect(); netCheckPicks(); }
 function netCheckPicks(){ if(NET.myPick==null||NET.oppPick==null||current!=='select') return; renderSelect();
@@ -3307,7 +3326,7 @@ function bindOnline(){
   $('onCode').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4); });
   $('onBack').addEventListener('click',()=>{ sfx.ui(); netClose(); show('title'); });
   $('onCopy').addEventListener('click',async()=>{ const url=location.origin+location.pathname+'?room='+NET.code+(NET_TEST?'&nettest=1':''); let ok=false;
-    try{ if(navigator.share&&isTouch){ await navigator.share({title:'Drip Fighters',text:'Fight me in Drip Fighters! Room '+NET.code,url}); ok=true; } }catch(e){}
+    try{ if(navigator.share&&isTouch){ await navigator.share({title:EDITION.title,text:'Fight me in '+EDITION.title+'! Room '+NET.code,url}); ok=true; } }catch(e){}
     if(!ok){ try{ await navigator.clipboard.writeText(url); padToast('Invite link copied'); }catch(e){ padToast('Room code: '+NET.code); } } });
   const m=location.search.match(/[?&]room=([A-Za-z0-9]{4})/);   /* opened from an invite link: join straight away */
   if(m){ setTimeout(()=>{ openOnline(); $('onCode').value=m[1].toUpperCase(); netJoin(m[1]); },300); }

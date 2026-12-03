@@ -1559,7 +1559,7 @@ function buildMoves(ch){
     if(ch.anim.cpunch&&ch.fist.cpunch){ const fp=ch.fist.cpunch;
       mv.cjab=Object.assign(normal({kind:'cpunch',crouch:true,su:6,ac:4,re:12,dmg:40,x:fp[0]-34,w:72,y:H*0.24,h:H*0.24,level:'mid',hs:15,bs:10,push:6,cancel:['cjab','sweep','special','super'],trail:'punch'}),{anim:'cpunch',fistX:fp[0],fistY:H*fp[1]});
       if(ch.hit&&ch.hit.cpunch){ const hc=ch.hit.cpunch, h=mv.cjab.hits[0]; h.x=hc[0]; h.w=hc[1]; h.y=H*hc[2]; h.h=H*hc[3]; } }
-    if(ch.id==='odraco'&&mv.cjab&&mv.cjab.anim){ const u=mv.cjab, h=u.hits[0]; u.su=9; u.ac=5; u.re=16; u.total=30; h.from=10; h.to=14; h.dmg=70; h.kd=true; h.heavy=true; h.hs=19; h.bs=13; h.push=7; }   /* down+punch is his rising uppercut: slower than a crouch jab, launches */
+    if(ch.id==='odraco'&&mv.cjab&&mv.cjab.anim){ const u=mv.cjab, h=u.hits[0]; u.su=9; u.ac=5; u.re=16; u.total=30; h.from=10; h.to=14; h.dmg=70; h.kd=true; h.heavy=true; h.hs=19; h.bs=13; h.push=7; u.cancel=['super']; }   /* down+punch is his rising uppercut: slower than a crouch jab, launches */
     if(ch.anim.akick&&ch.hit&&ch.hit.akick){ const ha=ch.hit.akick;
       mv.akick=Object.assign(normal({kind:'akick',air:true,su:5,ac:12,re:4,dmg:74,x:ha[0],w:ha[1],y:H*ha[2],h:H*ha[3],level:'high',hs:19,bs:12,push:6,heavy:true,trail:'akick'}),{anim:'akick'}); }
     if(ch.anim.apunch&&ch.hit&&ch.hit.apunch){ const ha=ch.hit.apunch;   /* jump punch from a clip */
@@ -3169,7 +3169,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='493cbde9ab', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='0075b9da1c', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

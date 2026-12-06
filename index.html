@@ -1989,7 +1989,7 @@ class Fighter{
     this.t++; this.age=(this.age||0)+1; this.landAge=(this.landAge??99)+1; if(this.riseT>0) this.riseT--;
     for(const b of ['p','k','s','x']){ if(inp['p'+b]) this.buf[b]=8; else if(this.buf[b]>0) this.buf[b]--; }
     const fwd=this.face>0?inp.r:inp.l, back=this.face>0?inp.l:inp.r;
-    { const tap=fwd&&!this.prevFwd; this.prevFwd=fwd; this.dashReq=tap&&game.tick-(this.fwdTapT??-99)<=14; if(tap) this.fwdTapT=this.dashReq?-99:game.tick; }   /* double-tap forward */
+    { const tap=fwd&&!this.prevFwd; this.prevFwd=fwd; const dt=tap&&game.tick-(this.fwdTapT??-99)<=14; if(tap) this.fwdTapT=dt?-99:game.tick; if(dt) this.dashBuf=12; else if(this.dashBuf>0) this.dashBuf--; }   /* double-tap forward, remembered ~0.2s so it comes out as soon as a move lets go */
     let d=5; if(inp.d) d=fwd?3:back?1:2; else if(inp.u) d=fwd?9:back?7:8; else d=fwd?6:back?4:5;
     this.hist.push(d); if(this.hist.length>24) this.hist.shift();
     this.holdBack=back&&!inp.u; this.holdDown=inp.d;
@@ -2014,7 +2014,7 @@ class Fighter{
     if(this.buf.x&&this.meter>=100){ this.buf.x=0; return this.doSuper(); }
     if(this.buf.s){ this.buf.s=0; if(this.trySpecial()) return; }
     if((this.buf.p||this.buf.k)&&this.spReady()&&this.qcf()){ this.buf.p=this.buf.k=0; this.hist.length=0; if(this.trySpecial()) return; }
-    if(this.dashReq&&this.ch.anim&&this.ch.anim.dashD){ this.dashReq=false; return this.startMove(this.dashMove()); }   /* step-in dash (fighters that have one) */
+    if(this.dashBuf>0&&this.ch.anim&&this.ch.anim.dashD){ this.dashBuf=0; return this.startMove(this.dashMove()); }   /* step-in dash (fighters that have one) */
     if(inp.u){ this.jumpDir=fwd?1:back?-1:0; const A=this.ch.anim; this.jumpSet=!A?null:(this.jumpDir<0&&A.flipAir)?'flip':(this.jumpDir>0&&A.fflipAir)?'fflip':'jump'; if(A&&A[this.jumpSet+'Pre']){ this.setState('prejump'); this.stun=4; this.vx=0; return; } this.launchJump(); return; }
     if(this.buf.p){ this.buf.p=0; return this.startMove(inp.d?this.moves.cjab:this.moves.jab); }
     if(this.buf.k){ this.buf.k=0; return this.startMove(inp.d?this.moves.sweep:this.moves.kick); }
@@ -2029,6 +2029,7 @@ class Fighter{
     if(m.update) m.update(this,this.mt,opp);
     if(this.move!==m) return;
     if(m.ghost&&this.mt%3===0) this.ghosts.push({x:this.x,y:this.y,pose:Object.assign({},this.dp),life:12,ai:this.curAnim});
+    if(this.dashBuf>0&&this.ch.anim&&this.ch.anim.dashD&&(m.kind==='punch'||m.kind==='cpunch'||m.kind==='kick')&&this.mt>m.su+(m.ac||0)){ this.dashBuf=0; return this.startMove(this.dashMove()); }   /* quick step cuts a punch/kick short once its hit is out */
     if((this.moveHit||this.moveBlocked)&&m.cancel){
       const past=this.mt>m.su+(m.ac||0);
       for(const c of m.cancel){
@@ -3176,7 +3177,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='c317e47760', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='b4a2c8e3be', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

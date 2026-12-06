@@ -1981,7 +1981,7 @@ class Fighter{
     return this[key]||(this[key]={kind:'dash',total:L,su:L,ac:0,re:0,hits:[],anim:bk?'dashB':'dashF',ghost:!!A.dashGhost,animLinear:true,cancel:null,trail:null,
       pose:()=>({lean:0,dx:0,rot:0,leg:1,sx:1}),
       update(f,t){ const i=Math.min(D.length-1,(t-1)*(D.length-1)/(L-1)), a=Math.floor(i), b=Math.min(D.length-1,a+1), d=D[a]+(D[b]-D[a])*(i-a);
-        if(t===1){ f.dashX0=f.x; dust(f.x,2,0); } f.vx=0; f.x=f.dashX0+f.face*d*(f.ch.size||1); }}); }
+        if(t===1){ f.dashX0=f.x; dust(f.x,2,0); } f.vx=0; const nx=f.dashX0+f.face*d*(f.ch.size||1); f.dashV=nx-f.x; f.x=nx; }}); }
   spReady(){ return this.spLeft>0&&!(this.spCD>0)&&!(this.moves.special.proj&&this.proj); }
   trySpecial(){ if(!this.spReady()) return false; this.startMove(this.moves.special); this.spCD=this.moves.special.cd||SP_CD; this.spLeft--; return true; }
   doSuper(){ this.meter=0; this.startMove(this.moves.super); game.flash={f:this,t:44,max:44}; game.hype=1; sfx.superFlash(); for(let i=0;i<14;i++) sparkle(this.x+rnd(-50,50),this.y+rnd(20,this.ch.h),this.ch.color); }
@@ -2030,6 +2030,16 @@ class Fighter{
     if(m.inv) this.invuln=(this.mt>=m.inv[0]&&this.mt<=m.inv[1])?2:this.invuln;
     if(m.update) m.update(this,this.mt,opp);
     if(this.move!==m) return;
+    if(m.kind==='dash'&&game.phase==='fight'){   /* attack out of a quick step: a press any time during it fires once the step has covered most of its ground, keeping some of its slide */
+      if(this.mt===1) this.dashQ=null;
+      for(const b of ['x','s','p','k']) if(this.buf[b]&&!this.dashQ){ this.dashQ=b; this.dashQd=this.holdDown; this.buf[b]=0; }
+      if(this.dashQ&&this.mt>=Math.round(m.total*0.55)){
+        const b=this.dashQ, dn=this.holdDown||this.dashQd, v=(this.dashV||0)*0.5; this.dashQ=null;
+        if(b==='x'&&this.meter>=100){ this.doSuper(); this.vx=v; return; }
+        if(b==='s'){ if(this.trySpecial()){ this.vx=v; return; } }
+        else if(b==='p'||b==='k'){ this.startMove(b==='p'?(dn?this.moves.cjab:this.moves.jab):(dn?this.moves.sweep:this.moves.kick)); this.vx=v; return; }
+      }
+    }
     if(m.ghost&&this.mt%3===0) this.ghosts.push({x:this.x,y:this.y,pose:Object.assign({},this.dp),life:12,ai:this.curAnim});
     if(this.dashBuf>0&&this.ch.anim&&this.ch.anim.dashD&&(m.kind==='punch'||m.kind==='cpunch'||m.kind==='kick')&&this.mt>m.su+(m.ac||0)){ this.dashBuf=0; return this.startMove(this.dashMove()); }
     if(this.dashBBuf>0&&this.ch.anim&&this.ch.anim.dashBD&&(m.kind==='punch'||m.kind==='cpunch'||m.kind==='kick')&&this.mt>m.su+(m.ac||0)){ this.dashBBuf=0; return this.startMove(this.dashMove(true)); }   /* quick step cuts a punch/kick short once its hit is out */
@@ -3180,7 +3190,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='f62a7b4fa4', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='fdeb60bce3', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

@@ -915,17 +915,17 @@ const $=id=>document.getElementById(id);
 
 /* Editions: the same game under a partner's name and domain (fightsoulja.com -> Fight Soulja). Add ?edition=soulja to the link to see one before its domain exists. */
 const EDITIONS={
-  dripfighters:{id:'dripfighters', title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3'},
+  dripfighters:{id:'dripfighters', hosts:['dripfighters.netlify.app','dripfighters.com'], title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3'},
   dripco:{id:'dripco', title:'Dripco Fighters', l1:'DRIPCO', l2:'FIGHTERS', tag:'Soulja’s world. Your fight.', menuSong:'yahhh.mp3', hosts:['dripcofighters.com','dripcofighters.netlify.app','fightsoulja.com'], featured:'draco', partner:'Soulja Boy',
     hide:['drip'], hideStages:['tires'],                     /* Drip God and his Sauce Factory aren't in this edition */
     earn:{draco:['crank'], odraco:['dripco']},               /* beat them in the Boss challenge to play as them and fight at their venue */
     earnCode:'aa0fbbc917f631eac9ada8391af5968b3a042e22cf4eb1116a92a0b2077ad1c3'},                                          /* sha256("df:"+code) of the code that unlocks both without the boss fight */
 };
 const EDITION_ALIAS={soulja:'dripco'};
-const EDITION=(()=>{ let id=null;
-  try{ let q=new URLSearchParams(location.search).get('edition'); q=EDITION_ALIAS[q]||q; if(q&&EDITIONS[q]){ id=q; sessionStorage.setItem('df_edition',q); } }catch(e){}
-  const h=location.hostname.replace(/^www\./,''); if(!id) for(const k in EDITIONS) if((EDITIONS[k].hosts||[]).includes(h)) id=k;
-  if(!id){ try{ let v=sessionStorage.getItem('df_edition'); v=EDITION_ALIAS[v]||v; if(v&&EDITIONS[v]) id=v; }catch(e){} }
+const EDITION=(()=>{ let id=null;   /* a site's own address always decides its edition; ?edition= previews only work elsewhere (local copies, deploy previews) */
+  const h=location.hostname.replace(/^www\./,''); for(const k in EDITIONS) if((EDITIONS[k].hosts||[]).includes(h)) id=k;
+  try{ sessionStorage.removeItem('df_edition'); }catch(e){}
+  if(!id){ try{ let q=new URLSearchParams(location.search).get('edition'); q=EDITION_ALIAS[q]||q; if(q&&EDITIONS[q]) id=q; }catch(e){} }
   const E=EDITIONS[id||'dripfighters'];
   try{ if(!localStorage.getItem('df_first_edition')) localStorage.setItem('df_first_edition',JSON.stringify({id:E.id,t:Date.now()})); }catch(e){}   /* the edition that first brought this player in: later purchases and merch links credit that partner */
   return E; })();
@@ -3455,7 +3455,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='cc88f60fd2', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='196bf1d7ab', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

@@ -994,6 +994,31 @@ function beatCard(mode,cd,k){   /* -> [pump scale, dx, dy, pivotY, sway] */
     case 'swing': return [0,0,0,cd.top,0.03*k*side]; case 'swing2': return [0,0,0,cd.top,-0.03*k*side];
     case 'sway': return [0,0,0,cd.name.includes('plant')?cd.bot:cd.top,0.012*k*side]; }
   return null; }
+/* Where each boss song's hooks sit (seconds into the file), found by matching the song against itself. */
+const SONG_CHORUS={'yahhh.mp3':[[12.5,37.4],[62.4,87.3],[112.3,137.2]]};
+function songPos(){ const c=AU.ctx, src=AU.songSrc; if(!c||!src||!settings.music||AU.musicPaused||c.state!=='running') return null;
+  const dur=src.buffer.duration, lat=(c.outputLatency||c.baseLatency||0)+(settings.beatOff||0)/1000; return ((c.currentTime-(AU.songT0||0)-lat)%dur+dur)%dur; }
+function chorusNow(){   /* {on, left (s to the end of this hook) | next (s to the next hook)} for the song playing, or null */
+  const C=SONG_CHORUS[AU.songKey], t=songPos(); if(!C||t==null) return null; const dur=AU.songSrc.buffer.duration;
+  for(const [a,b] of C) if(t>=a&&t<b) return {on:true,left:b-t};
+  let nx=1e9; for(const [a] of C){ const d=((a-t)%dur+dur)%dur; if(d<nx) nx=d; } return {on:false,next:nx}; }
+/* Boss fights to the song: when the hook comes in the boss goes all out (faster, harder hitting, glowing, stage at full tilt), then is winded for a moment when it ends.
+   Not in the first seconds of a round, so a song that opens on its hook doesn't jump the player straight away. */
+const HOOK_GRACE=8;
+function hookCount(){   /* every boss fight: the first hook it hears is a calm one (he's sizing you up); from the second on he goes off */
+  if(game.mode!=='boss'||!game.F) return; const ch=chorusNow(), on=!!(ch&&ch.on);
+  if(on&&!game.hookPrev) game.hookN=(game.hookN||0)+1; game.hookPrev=on; }
+function bossChorus(){
+  const B=game.F[1], ai=B.ctrl; if(game.mode!=='boss'||!(ai instanceof AI)) return;
+  const ch=chorusNow(), early=99-game.timer<HOOK_GRACE, want=!!(ch&&ch.on&&!early&&ch.left>1.5&&(game.hookN||0)>=2);
+  if(ch&&!ch.on&&!B.hook&&!early&&(game.hookN||0)>=1&&ch.next<1.6&&ch.next>1.2&&!B.hookWarned){ B.hookWarned=true; announce('HOOK INCOMING',{max:60,size:0.55,c1:'#fff',c2:'#ff7a5a',c3:'#a01830'}); }
+  if(want&&!B.hook){ B.hook=true; B.hookWarned=false; ai.Pbase=ai.Pbase||ai.P; ai.P=Object.assign({},ai.Pbase,{aggro:0.96,combo:0.95,react:4,block:0.9,proj:0.15,jump:0.04}); ai.wait=0;
+    announce('ON THE HOOK!',{max:70,size:0.7,c1:'#fff',c2:'#ffd25a',c3:'#ff3d6e'}); game.shake=Math.max(game.shake,8); sfx.confirm&&sfx.confirm(); }
+  else if(!want&&B.hook){ B.hook=false; if(ai.Pbase){ ai.P=ai.Pbase; } ai.q=[]; ai.intent={dir:0,t:0,down:false}; ai.wait=55; ai.blockT=0;   /* winded: stands there for a moment */
+    B.windT=55; }
+  if(B.hook){ game.hype=Math.max(game.hype||0,0.9); if(game.tick%4===0&&B.state!=='ko') B.ghosts.push({x:B.x,y:B.y,pose:Object.assign({},B.dp),life:10,ai:B.curAnim,gold:1}); }
+  if(B.windT>0) B.windT--; game.hookOn=!!B.hook;
+}
 function beatWin(per){ return Math.min(0.1,per*0.12); }   /* ±100ms at slow tempos, a bit tighter on fast songs */
 /* Recorded effects (punch impact, special throw, block), shipped as files next to the page; the synth sounds play if they can't load */
 const SFX_FILES={punch:'sfx/punch.mp3', throw:'sfx/throw.mp3', block:'sfx/block.mp3', oowee:'sfx/oowee.mp3'}; AU.buf={};   /* oowee: Drip God's voice on Drip Splash */
@@ -1971,6 +1996,7 @@ class AI{
       if(r<0.8){ I(-1,8+rnd(10)); return; }
       I(0,10); return;
     }
+    if(f.hook&&gap>95&&gap<330&&f.ch.anim&&f.ch.anim.dashD&&r<0.4&&game.tick-(f.aiDashT||-999)>45){ f.aiDashT=game.tick; f.startMove(f.dashMove()); return; }   /* on the hook: quick-steps straight in */
     if(gap>95){
       if(id==='fresh'&&spOK&&r<0.2){ this.q=[{w:0,b:'s'}]; return; }
       if(projFree&&r<P.proj*0.6){ this.q=[{w:0,b:'s'}]; return; }
@@ -2188,7 +2214,7 @@ function applyHit(att,def,h,isProj,pt){
   const wasCrouch=def.isCrouching();
   const minScale=h.sup?0.75:0.4;
   const scale=Math.max(minScale,1-0.1*def.combo);
-  const dmg=Math.max(1,Math.round(h.dmg*att.ch.power*scale*(!isProj&&att.stale>=2?Math.max(0.5,1-0.15*(att.stale-1)):1)));
+  const dmg=Math.max(1,Math.round(h.dmg*att.ch.power*scale*(!isProj&&att.stale>=2?Math.max(0.5,1-0.15*(att.stale-1)):1)*(att.hook?1.15:1)));
   def.combo++; att.comboShow=def.combo; att.comboT=80;
   dealDamage(def,dmg);
   { const ob=isProj?h.onBeat:att.onBeat===att.moveSerial; att.meter=Math.min(100,att.meter+(h.sup?0:h.dmg*0.08*(ob?2:1))); if(ob&&!h.sup) att.beatGain=30; } def.meter=Math.min(100,def.meter+h.dmg*0.045);
@@ -2390,7 +2416,7 @@ function drawSuperFX(c,f){
 }
 function drawFighter(c,f,glowIt){
   const pose=f.dp;
-  for(const g of f.ghosts){ spriteOff(fDesc(f,null,g.ai),f,g.pose,f.ch.color); blitOff(c,g.x,g.y,0.35*g.life/12); }
+  for(const g of f.ghosts){ spriteOff(fDesc(f,null,g.ai),f,g.pose,g.gold?'#ffd25a':f.ch.color); blitOff(c,g.x,g.y,(g.gold?0.45:0.35)*g.life/12); }
   drawSuperFX(c,f);
   if(glowIt||(f.state==='attack'&&f.move&&f.move.kind==='super')){ const a=0.3+0.14*Math.sin(f.t*0.5); spriteOff(fDesc(f),f,pose,f.ch.color); for(const [ox,oy] of [[-5,0],[5,0],[0,-5],[0,4]]) blitOff(c,f.x,f.y,a,'lighter',ox,oy); }
   const altAnim=f.alt&&!!f.ch.anim;
@@ -2445,6 +2471,7 @@ function announce(text,o={}){ game.ann=Object.assign({text,t:0,max:70},o); }
 function startMatch(c1,c2,ctrl1,ctrl2,stageId){
   if(game.mode!=='demo'&&!(GLITCH_NEXT&&stageId===DRIPCO_STAGE)) wantSong(songFor(stageId));   /* glitch fight: his song comes in when it lands */
   const alt=c1===c2;
+  game.hookN=0; game.hookPrev=false;
   const a=new Fighter(c1,0,ctrl1,false), b=new Fighter(c2,1,ctrl2,alt);
   a.opp=b; b.opp=a; game.F=[a,b]; game.round=1;
   game.stage=stageFor(stageId); STAGE_W=game.stage.w||1280;
@@ -2454,6 +2481,7 @@ function startMatch(c1,c2,ctrl1,ctrl2,stageId){
 }
 function resetRound(){
   const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a;
+  game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   projs=[]; parts.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop();
   cam.x=clamp(STAGE_W/2-VIEW_W/2,0,STAGE_W-VIEW_W);
 }
@@ -2473,6 +2501,7 @@ function step(){
   if(game.flash){ if(--game.flash.t<=0) game.flash=null; updParts(); return; }
   const [a,b]=game.F;
   if(game.phase==='ko'||game.phase==='timeup'||game.phase==='over'){ game.pt++; if(game.phase==='ko'&&game.pt<60&&game.pt%3!==0){ updParts(); return; } }
+  hookCount();
   const ia=a.ctrl.read(a,b), ib=b.ctrl.read(b,a);
   a.update(ia,b); b.update(ib,a);
   a.physics(); b.physics();
@@ -2494,6 +2523,7 @@ function phaseLogic(){
     if(game.pt===78){ if(!demo){ announce('FIGHT!',{max:40,c1:'#fff',c2:'#ffd25a',c3:'#ff5a3d'}); say('Fight!'); } }
     if(game.pt>=(demo?20:96)) game.phase='fight';
   } else if(game.phase==='fight'){
+    bossChorus();
     if(++game.tc>=54){ game.tc=0; game.timer--; if(game.timer===30&&game.stage&&game.stage.id==='quarter') heliStart(); if(game.timer<=0){ game.timer=0; timeUp(); } }
   } else if(game.phase==='ko'||game.phase==='timeup'){
     const w=game.winner;
@@ -3243,7 +3273,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='d597b48d58', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='8368b22b35', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -4023,7 +4053,7 @@ function r3draw(camX,shx,shy,t){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,m.map); gl.uniform1i(U.uMap,0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,m.emap||R3.white); gl.uniform1i(U.uEmap,1);
     gl.uniform1f(U.uHasE,m.emap?1:0); gl.uniform1f(U.uLit,m.lit); gl.uniform1f(U.uEmis,m.emis); gl.uniform1f(U.uAlphaTest,m.alphaTest); gl.uniform1f(U.uFog,m.fog);
-    gl.uniform2f(U.uScroll,m.scroll?(m.scroll[0]*t)%1:0,m.scroll?(m.scroll[1]*t)%1:0); gl.uniform1f(U.uSpec,m.spec); const gm=FX&&m.gi!=null&&FX.glows&&FX.glows[m.gi]; gl.uniform1f(U.uOpacity,m.opacity*(gm?beatGlow(gm,BEATK):fl(m.flick)));
+    gl.uniform2f(U.uScroll,m.scroll?(m.scroll[0]*t)%1:0,m.scroll?(m.scroll[1]*t)%1:0); gl.uniform1f(U.uSpec,m.spec); const gm=FX&&m.gi!=null&&((FX.glows&&FX.glows[m.gi])||(game.hookOn&&'beat'));   /* on the boss's hook every light joins in */ gl.uniform1f(U.uOpacity,m.opacity*(gm?beatGlow(gm,BEATK):fl(m.flick)));
     if(FX&&m.screen&&FX.screens){ const b=1+0.7*BEATK; gl.uniform3f(U.uTint,m.tint[0]*b,m.tint[1]*b,m.tint[2]*b); } else gl.uniform3fv(U.uTint,m.tint);
     let mv=null; if(FX&&m.card&&FX.cards){ for(const pre in FX.cards) if(m.card.name.startsWith(pre)){ mv=beatCard(FX.cards[pre],m.card,BEATK); break; } }
     if(mv){ gl.uniform4f(U.uPump,m.card.c[0],m.card.c[1],m.card.c[2],mv[0]); gl.uniform4f(U.uMove,mv[1],mv[2],mv[3],mv[4]); } else { gl.uniform4f(U.uPump,0,0,0,0); gl.uniform4f(U.uMove,0,0,0,0); }
@@ -4069,7 +4099,7 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>({diff:settings.diff,sound:settings.sound,music:settings.music,quality:settings.quality}));
 const startApp=data=>{ if(data&&typeof data==='object') Object.assign(settings,data); boot(); };
 if(hot&&hot.ready) hot.ready(startApp); else startApp((hot&&hot.data)||{});
-window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut,beatNow,settings,wantSong,s3dEnsure,get beatK(){return BEATK;}};
+window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut,beatNow,settings,wantSong,s3dEnsure,get beatK(){return BEATK;},chorusNow,songPos};
 </script>
 </body>
 </html>

@@ -967,6 +967,33 @@ function beatNow(raw){   /* where the song the player hears sits against its bea
   const pos=((c.currentTime-(AU.songT0||0)-lat)%dur+dur)%dur, ph=((pos-g[1])%per+per)%per;
   return {per,ph,d:ph<per/2?ph:ph-per};
 }
+let BEATK=null, BEATPH=0;   /* this frame's beat: BEATK = 1 on the beat fading to 0, null when no song is heard */
+function beatFrame(){ const b=beatNow(); if(!b){ BEATK=null; return; } BEATPH=b.ph/b.per; BEATK=Math.exp(-b.ph/0.13);
+  const c=AU.ctx, src=AU.songSrc; BEATN=Math.floor((((c.currentTime-(AU.songT0||0))%src.buffer.duration)+src.buffer.duration)%src.buffer.duration/b.per); }
+let BEATN=0;
+
+/* Each stage moves its own things to the beat. glows: index in the stage's glow list -> 'beat' flash every beat, 'red'/'blue' trade beats,
+   'chaseN/M' = Nth of M lights taking turns, 'breathe' = a gentle swell. cards (by name prefix): thump (speaker), hop (car on its springs),
+   nod, swing / swing2 (heavy bags, opposite ways), rattle (speed bag), sway (hanging lamps, plants). screens: arcade screens flash. */
+const BEAT_FX={
+  crank:{cards:{card_spk:'thump',card_car:'hop',card_dj:'nod'},glows:{6:'red',8:'red',9:'red',11:'red',7:'blue',10:'blue'}},
+  block:{glows:{4:'chase0/5',5:'chase1/5',6:'chase2/5',7:'chase3/5',8:'chase4/5'}},
+  arcade:{glows:{0:'beat',12:'beat',1:'chase0/5',2:'chase1/5',3:'chase2/5',4:'chase3/5',5:'chase4/5'},screens:1},
+  gym:{cards:{card_bag0:'swing',card_bag1:'swing2',card_speedbag:'rattle',card_lamp:'sway'},glows:{0:'breathe',1:'breathe',2:'breathe',3:'breathe'}},
+  quarter:{cards:{card_car:'hop'},glows:{2:'breathe',3:'breathe'}},
+  roof:{cards:{card_plant:'sway'},glows:{0:'breathe'}}
+};
+function beatGlow(mode,k){ const n=BEATN;
+  if(mode==='beat') return 0.4+1.2*k; if(mode==='breathe') return 0.8+0.45*k;
+  if(mode==='red'||mode==='blue') return ((n%2===0)===(mode==='red'))?0.3+1.5*k:0.3;
+  const m=/^chase(\d+)\/(\d+)$/.exec(mode); if(m) return n%(+m[2])===+m[1]?1.0+0.6*k:0.3; return 1; }
+function beatCard(mode,cd,k){   /* -> [pump scale, dx, dy, pivotY, sway] */
+  const side=BEATN%2?1:-1;
+  switch(mode){ case 'thump': return [0.07*k,0,0,0,0]; case 'rattle': return [0.06*k,0,0,0,0];
+    case 'hop': return [0,0,7*k,0,0]; case 'nod': return [0,0,-3*k,0,0];
+    case 'swing': return [0,0,0,cd.top,0.03*k*side]; case 'swing2': return [0,0,0,cd.top,-0.03*k*side];
+    case 'sway': return [0,0,0,cd.name.includes('plant')?cd.bot:cd.top,0.012*k*side]; }
+  return null; }
 function beatWin(per){ return Math.min(0.1,per*0.12); }   /* ±100ms at slow tempos, a bit tighter on fast songs */
 /* Recorded effects (punch impact, special throw, block), shipped as files next to the page; the synth sounds play if they can't load */
 const SFX_FILES={punch:'sfx/punch.mp3', throw:'sfx/throw.mp3', block:'sfx/block.mp3', oowee:'sfx/oowee.mp3'}; AU.buf={};   /* oowee: Drip God's voice on Drip Splash */
@@ -1381,11 +1408,12 @@ function drawPainted(c,st,camX,t){
   if(st.id==='quarter'&&q2dSky(c,st,sx,k,t)){} else c.drawImage(st.street,sx,st.oy,st.w,st.h);
   if(st.id==='arcade') arcPainted(c,st,camX,t);   /* the arcade games play */
   const M=st.fxMeta; if(!M) return; const RH=M.rowH;
-  for(const [X0,Y0,w,h,fx,gi] of M.signs){
+  const NS=M.signs.length; let si=-1;
+  for(const [X0,Y0,w,h,fx,gi] of M.signs){ si++;
     const dx=sx+X0*k, dy=st.oy+Y0*k, dw=w*k, dh=h*k; if(dx>VIEW_W||dx+dw<0) continue;
     const ph=gi*2.17+1, dip=Math.sin(t*0.29+ph*7)>0.988||(Math.sin(t*0.031+ph)>0.97&&(t>>2)%3===0);
-    if(dip){ c.globalAlpha=0.62; c.drawImage(st.fx,fx,RH,w,h,dx,dy,dw,dh); }   /* sign stutters off for a moment */
-    else { c.globalCompositeOperation='lighter'; c.globalAlpha=0.14+0.11*Math.sin(t*0.08+ph*3); c.drawImage(st.fx,fx,0,w,h,dx,dy,dw,dh); c.globalCompositeOperation='source-over'; }
+    if(dip&&BEATK==null){ c.globalAlpha=0.62; c.drawImage(st.fx,fx,RH,w,h,dx,dy,dw,dh); }   /* sign stutters off for a moment */
+    else { c.globalCompositeOperation='lighter'; c.globalAlpha=BEATK!=null?(BEATN%NS===si?0.25+0.35*BEATK:0.06):0.14+0.11*Math.sin(t*0.08+ph*3);   /* with a song: the signs take turns lighting up on the beat */ c.drawImage(st.fx,fx,0,w,h,dx,dy,dw,dh); c.globalCompositeOperation='source-over'; }
     c.globalAlpha=1;
   }
 }
@@ -1522,7 +1550,7 @@ function drawStageLive(c,st,camX,t){
   if(st.signs.length){
     c.save(); c.font=`18px ${FONT_D}`; c.textAlign='center'; c.textBaseline='middle';
     for(const s of st.signs){ const sx=s.x-camX*0.6; if(sx<-120||sx>VIEW_W+120) continue;
-      const fl=Math.sin(t*0.37+s.ph*7)>0.985?0.25:(0.85+0.15*Math.sin(t*0.9+s.ph));
+      const fl=BEATK!=null?0.6+0.4*BEATK:Math.sin(t*0.37+s.ph*7)>0.985?0.25:(0.85+0.15*Math.sin(t*0.9+s.ph));
       c.globalAlpha=fl; c.shadowColor=s.color; c.shadowBlur=16; c.fillStyle=s.color; c.fillText(s.text,sx,s.y); c.shadowBlur=0; c.fillStyle='rgba(255,255,255,.75)'; c.fillText(s.text,sx,s.y); }
     c.restore();
   }
@@ -1535,7 +1563,7 @@ function drawCrowd(c,st,camX,t){
   const hype=game.hype, fct=0.8, by=st.crowdY;
   c.save();
   for(const p of st.crowd){ const sx=p.x-camX*fct; if(sx<-50||sx>VIEW_W+50) continue;
-    const bob=Math.abs(Math.sin(t*(0.06+hype*0.12)+p.ph))*(2+hype*9);
+    const bob=BEATK!=null?(1-BEATPH)*(1-BEATPH)*(3+hype*9)*(0.6+0.4*((p.ph*7.13)%1)):Math.abs(Math.sin(t*(0.06+hype*0.12)+p.ph))*(2+hype*9);
     const top=by-p.h-bob, hr=p.w*0.3;
     if(p.umb){ const a=Math.sin(t*0.05+p.ph)*0.25; c.save(); c.translate(sx+6,top-16); c.rotate(a); c.fillStyle=p.umb; c.beginPath(); c.arc(0,0,22,Math.PI,0); c.fill(); c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=1; for(let k=-18;k<=18;k+=6){ c.beginPath(); c.moveTo(k,0); c.lineTo(k,4); c.stroke(); } c.fillStyle='#111'; c.fillRect(-1,0,2,20); c.restore(); }
     c.fillStyle=p.col;
@@ -2505,6 +2533,7 @@ function render(){
   if(!game.F||!game.stage){ c.fillStyle='#0b0b10'; c.fillRect(0,0,VIEW_W,VIEW_H); return; }
   const sh=game.shake, shx=sh?rnd(-sh,sh):0, shy=sh?rnd(-sh,sh)*0.6:0, is3=!!game.stage.three;
   if(is3!==R3.vis){ $('cv3d').style.visibility=is3?'visible':'hidden'; R3.vis=is3; }
+  beatFrame();
   if(is3){ r3draw(cam.x,shx,shy,game.tick); c.clearRect(0,0,VIEW_W,VIEW_H); }
   c.save(); if(sh) c.translate(shx,shy);
   const GZ=game.glitch&&game.glitch.t<=GL_AFTER?game.glitch:null;
@@ -3214,7 +3243,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='1b4a408182', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='d597b48d58', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3573,11 +3602,13 @@ const R3={ok:false,scene:null};
 const R3_D=900, R3_YH=205, R3_MAXL=8;          // camera distance to the fighting plane; screen row of the horizon; lights per frame
 const R3_VS=`
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV; attribute float aBob;
-uniform mat4 uProj, uView; uniform float uTime, uHype; uniform vec2 uScroll;
+uniform mat4 uProj, uView; uniform float uTime, uHype; uniform vec2 uScroll; uniform vec4 uPump; uniform vec4 uMove; uniform vec2 uBeat;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV;
 void main(){
   vec3 p=aPos;
-  if(aBob>0.0) p.y+=abs(sin(uTime*(0.06+uHype*0.12)+aBob))*(2.0+uHype*9.0);
+  if(uPump.w>0.0) p=uPump.xyz+(p-uPump.xyz)*(1.0+uPump.w);   /* speakers thump on the beat */
+  p.x+=uMove.x+(uMove.z-p.y)*uMove.w; p.y+=uMove.y;   /* props move to the beat: shift, and sway about a pivot height */
+  if(aBob>0.0){ if(uBeat.x>0.5){ float q=1.0-uBeat.y; p.y+=q*q*(3.0+uHype*9.0)*(0.6+0.4*fract(aBob*7.13)); } else p.y+=abs(sin(uTime*(0.06+uHype*0.12)+aBob))*(2.0+uHype*9.0); }
   vPos=p; vNor=aNor; vUV=aUV+uScroll; gl_Position=uProj*uView*vec4(p,1.0);
 }`;
 const R3_FS=`
@@ -3617,7 +3648,7 @@ function r3init(){
   if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   R3.gl=gl; R3.pr=pr; R3.cv=cv3;
   R3.a={}; for(const n of ['aPos','aNor','aUV','aBob']) R3.a[n]=gl.getAttribLocation(pr,n);
-  R3.u={}; for(const n of ['uProj','uView','uTime','uHype','uScroll','uMap','uEmap','uHasE','uLit','uEmis','uAlphaTest','uFog','uSpec','uOpacity','uTint','uCam','uAmbSky','uAmbGround','uFogColor','uFogRange']) R3.u[n]=gl.getUniformLocation(pr,n);
+  R3.u={}; for(const n of ['uProj','uView','uTime','uHype','uScroll','uMap','uEmap','uHasE','uLit','uEmis','uAlphaTest','uFog','uSpec','uOpacity','uTint','uCam','uAmbSky','uAmbGround','uFogColor','uFogRange','uPump','uMove','uBeat']) R3.u[n]=gl.getUniformLocation(pr,n);
   R3.uL={p:[],c:[],r:[]}; for(let i=0;i<R3_MAXL;i++){ R3.uL.p.push(gl.getUniformLocation(pr,`uLPos[${i}]`)); R3.uL.c.push(gl.getUniformLocation(pr,`uLCol[${i}]`)); R3.uL.r.push(gl.getUniformLocation(pr,`uLRng[${i}]`)); }
   R3.white=r3tex(r3canvas(4,4,x=>{ x.fillStyle='#fff'; x.fillRect(0,0,4,4); }));
   R3.ok=true; return true;
@@ -3880,12 +3911,13 @@ async function r3loadScene(id){
   for(const {m,b} of L){
     const mm=r3mat(S,{map:m.tex?tex[m.tex]:R3.white,tint:m.color?hex3(m.color):[1,1,1],lit:m.lit||0,fog:m.fog==null?1:m.fog,opacity:m.opacity==null?1:m.opacity,alphaTest:(m.alpha&&!b)?0.5:0,blend:b?(m.blend||1):0,scroll:m.scroll||null});
     const v=m.v; for(let i=0;i<v.length;i+=8) mm.v.push(v[i],v[i+1],v[i+2],v[i+3],v[i+4],v[i+5],v[i+6],v[i+7],0);
+    if(/^card_/.test(m.name)){ let x=0,y=0,z=0,n=v.length/8,top=-1e9,bot=1e9; for(let i=0;i<v.length;i+=8){ x+=v[i]; y+=v[i+1]; z+=v[i+2]; top=Math.max(top,v[i+1]); bot=Math.min(bot,v[i+1]); } mm.card={name:m.name,c:[x/n,y/n,z/n],top,bot}; }   /* props that can move to the beat (BEAT_FX) */
   }
   if(sc.screens&&sc.screens.length){ const gl=R3.gl; S.screens=[];   /* screens that play (Angel's Arcade): live canvas textures */
     for(const q of sc.screens){ const tx=r3tex(arcDraw(q.kind,0)); S.texs.push(tx); S.screens.push({k:q.kind,tx});
-      r3quad(r3mat(S,{map:tx,lit:0,fog:0.2,blend:q.add?2:0,opacity:q.add?0.95:1}),q.q[0],q.q[1],q.q[2],q.q[3],[0,0,1],[0,0,1,1]); }
+      r3quad(r3mat(S,{map:tx,lit:0,fog:0.2,blend:q.add?2:0,opacity:q.add?0.95:1,screen:1}),q.q[0],q.q[1],q.q[2],q.q[3],[0,0,1],[0,0,1,1]); }
     S.tick=t=>{ if(t%2) return; for(const o of S.screens){ gl.bindTexture(gl.TEXTURE_2D,o.tx); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,arcDraw(o.k,t)); } }; }
-  for(const g of sc.glows){ const r=g.r, mg=r3mat(S,{map:r3glowTex(),lit:0,blend:2,tint:hex3(g.color),opacity:g.opacity,flick:g.flick,fog:0.4}); r3front(mg,g.p[0]-r,g.p[0]+r,g.p[1]-r*0.62,g.p[1]+r*0.62,g.p[2]); }
+  for(const g of sc.glows){ const r=g.r, mg=r3mat(S,{map:r3glowTex(),lit:0,blend:2,tint:hex3(g.color),opacity:g.opacity,flick:g.flick,fog:0.4,gi:sc.glows.indexOf(g)}); r3front(mg,g.p[0]-r,g.p[0]+r,g.p[1]-r*0.62,g.p[1]+r*0.62,g.p[2]); }
   r3upload(S); return {scene:S,w:sc.w};
 }
 async function s3dEnsure(id){   /* called while the VS screen shows: the 3D version of this stage, if there is one */
@@ -3977,8 +4009,9 @@ function r3draw(camX,shx,shy,t){
   gl.viewport(0,0,R3.cv.width,R3.cv.height); gl.clearColor(S.fog[0],S.fog[1],S.fog[2],1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(R3.pr); const U=R3.u;
   gl.uniformMatrix4fv(U.uProj,false,proj); gl.uniformMatrix4fv(U.uView,false,view);
-  gl.uniform1f(U.uTime,t); gl.uniform1f(U.uHype,game.hype||0); gl.uniform3f(U.uCam,cx,cy,cz);
+  gl.uniform1f(U.uTime,t); gl.uniform1f(U.uHype,game.hype||0); gl.uniform3f(U.uCam,cx,cy,cz); gl.uniform2f(U.uBeat,BEATK==null?0:1,BEATPH);
   gl.uniform3fv(U.uAmbSky,S.ambSky); gl.uniform3fv(U.uAmbGround,S.ambGround); gl.uniform3fv(U.uFogColor,S.fog); gl.uniform2fv(U.uFogRange,S.fogRange);
+  const FX=BEATK!=null&&game.stage?BEAT_FX[game.stage.id]:null;   /* this stage's beat choreography, while a song is heard */
   const fl=ph=>ph==null?1:(Math.sin(t*0.37+ph*7)>0.985?0.25:(0.85+0.15*Math.sin(t*0.9+ph)));
   const L=S.lights.filter(o=>o.sun).concat(S.lights.filter(o=>!o.sun).sort((a,b)=>Math.abs(a.p[0]-cx)-Math.abs(b.p[0]-cx))).slice(0,R3_MAXL);   /* the sun always counts */
   for(let i=0;i<R3_MAXL;i++){ const o=L[i]; if(o){ const m=fl(o.flick); gl.uniform3fv(R3.uL.p[i],o.p); gl.uniform3f(R3.uL.c[i],o.c[0]*m,o.c[1]*m,o.c[2]*m); gl.uniform1f(R3.uL.r[i],o.r); } else { gl.uniform3f(R3.uL.c[i],0,0,0); gl.uniform1f(R3.uL.r[i],1); } }
@@ -3990,7 +4023,10 @@ function r3draw(camX,shx,shy,t){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,m.map); gl.uniform1i(U.uMap,0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,m.emap||R3.white); gl.uniform1i(U.uEmap,1);
     gl.uniform1f(U.uHasE,m.emap?1:0); gl.uniform1f(U.uLit,m.lit); gl.uniform1f(U.uEmis,m.emis); gl.uniform1f(U.uAlphaTest,m.alphaTest); gl.uniform1f(U.uFog,m.fog);
-    gl.uniform2f(U.uScroll,m.scroll?(m.scroll[0]*t)%1:0,m.scroll?(m.scroll[1]*t)%1:0); gl.uniform1f(U.uSpec,m.spec); gl.uniform1f(U.uOpacity,m.opacity*fl(m.flick)); gl.uniform3fv(U.uTint,m.tint);
+    gl.uniform2f(U.uScroll,m.scroll?(m.scroll[0]*t)%1:0,m.scroll?(m.scroll[1]*t)%1:0); gl.uniform1f(U.uSpec,m.spec); const gm=FX&&m.gi!=null&&FX.glows&&FX.glows[m.gi]; gl.uniform1f(U.uOpacity,m.opacity*(gm?beatGlow(gm,BEATK):fl(m.flick)));
+    if(FX&&m.screen&&FX.screens){ const b=1+0.7*BEATK; gl.uniform3f(U.uTint,m.tint[0]*b,m.tint[1]*b,m.tint[2]*b); } else gl.uniform3fv(U.uTint,m.tint);
+    let mv=null; if(FX&&m.card&&FX.cards){ for(const pre in FX.cards) if(m.card.name.startsWith(pre)){ mv=beatCard(FX.cards[pre],m.card,BEATK); break; } }
+    if(mv){ gl.uniform4f(U.uPump,m.card.c[0],m.card.c[1],m.card.c[2],mv[0]); gl.uniform4f(U.uMove,mv[1],mv[2],mv[3],mv[4]); } else { gl.uniform4f(U.uPump,0,0,0,0); gl.uniform4f(U.uMove,0,0,0,0); }
     gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);
     gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos,3,gl.FLOAT,false,36,0);
     gl.enableVertexAttribArray(A.aNor); gl.vertexAttribPointer(A.aNor,3,gl.FLOAT,false,36,12);
@@ -4033,7 +4069,7 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>({diff:settings.diff,sound:settings.sound,music:settings.music,quality:settings.quality}));
 const startApp=data=>{ if(data&&typeof data==='object') Object.assign(settings,data); boot(); };
 if(hot&&hot.ready) hot.ready(startApp); else startApp((hot&&hot.data)||{});
-window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut,beatNow,settings,wantSong};
+window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut,beatNow,settings,wantSong,s3dEnsure,get beatK(){return BEATK;}};
 </script>
 </body>
 </html>

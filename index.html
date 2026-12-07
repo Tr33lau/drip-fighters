@@ -175,6 +175,11 @@ body.gp :focus{outline:3px solid #fff !important;outline-offset:3px}
 .opt-panel>*{transform:skewX(6deg)}
 .opt-row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;font-family:var(--display);text-transform:uppercase;font-size:15px;color:var(--gold)}
 .opt-pair{display:flex;gap:8px}
+.beat-off{min-width:64px;text-align:center;align-self:center;font-family:var(--body);font-weight:800;color:var(--ink);letter-spacing:.04em}
+#beatCal{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;border:1px solid rgba(242,193,78,.4);border-radius:12px;background:rgba(0,0,0,.35);text-align:center;font-family:var(--body);color:var(--ink)}
+#beatCal[hidden]{display:none}
+#beatTap{min-width:180px;min-height:72px;font-size:24px;touch-action:manipulation}
+.beat-dots{letter-spacing:.3em;color:var(--gold);min-height:1.2em;margin:0}
 .logo.sm .l2{font-size:clamp(22px,5vh,40px);color:#fff;-webkit-text-stroke:0}
 @media (orientation:portrait){
   .t-bg{background:linear-gradient(0deg,rgba(7,6,11,.96) 0%,rgba(7,6,11,.75) 38%,rgba(7,6,11,.25) 62%,rgba(7,6,11,.75) 100%),url(stages/ceo_office.webp) 60% center/cover}
@@ -614,6 +619,8 @@ a.mbtn{text-decoration:none}
         </div></div>
       <div class="opt-row"><span>Graphics</span><button class="chip qualBtn" aria-label="Graphics quality">Quality: Auto</button></div>
       <div class="opt-row"><span>Audio</span><span class="opt-pair"><button class="chip sndBtn" aria-pressed="true">Sound on</button><button class="chip musBtn" aria-pressed="true">Music on</button></span></div>
+      <div class="opt-row"><span>Beat timing</span><span class="opt-pair"><button class="chip" id="beatMinus" aria-label="Beat timing earlier">&minus;</button><span class="beat-off" id="beatOffTxt">0 ms</span><button class="chip" id="beatPlus" aria-label="Beat timing later">+</button><button class="chip" id="beatTapBtn">Tap test</button></span></div>
+      <div id="beatCal" hidden><p id="beatCalMsg">Tap the button on every beat of the song you hear.</p><button class="btn primary" id="beatTap"><span>TAP</span></button><p class="beat-dots" id="beatDots"></p><button class="chip" id="beatCalX">Cancel</button></div>
       <button class="chip" id="s3dBtn" aria-pressed="true" hidden>3D stage</button>
       <div class="opt-row" id="d2Row" style="display:none"><span>Drip God</span><button class="chip" id="d2Btn" aria-pressed="true">2D look (test)</button></div>
       <div class="opt-row"><span>Unlock code</span><span class="opt-pair redeem"><input id="redeemIn" maxlength="16" placeholder="DF-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Unlock code"><button class="chip" id="redeemBtn">Redeem</button></span></div>
@@ -952,6 +959,15 @@ function switchSong(file,b){
   const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; s.loop=true; g.gain.setValueAtTime(0.0001,t); g.gain.setTargetAtTime(songLevel(),t+0.05,AU.fastIn?0.015:0.3);
   s.connect(g); g.connect(AU.mus); s.start(t+0.05); AU.songSrc=s; AU.songGain=g; AU.songKey=file; AU.songT0=t+0.05;
 }
+/* ---- Beat timing: each song's tempo and first beat (measured from the files). Attacks thrown on the beat fill the super meter faster. ---- */
+const SONG_BEATS={'splash.mp3':[86.67,0.2485],'yahhh.mp3':[77,0.0645],'thismy.mp3':[74.02,0.043],'flee.mp3':[125.31,0.012],'blow.mp3':[70.5,0.3865],'cantgo.mp3':[70,0.0115],'karate.mp3':[120,0.0695]};
+function beatNow(raw){   /* where the song the player hears sits against its beat: {per, ph (s since last beat), d (s from nearest beat, - = early)}; null if no song is heard */
+  const c=AU.ctx, src=AU.songSrc, g=SONG_BEATS[AU.songKey]; if(!c||!src||!g||!settings.music||AU.musicPaused||c.state!=='running') return null;
+  const per=60/g[0], dur=src.buffer.duration, lat=(c.outputLatency||c.baseLatency||0)+(raw?0:(settings.beatOff||0)/1000);
+  const pos=((c.currentTime-(AU.songT0||0)-lat)%dur+dur)%dur, ph=((pos-g[1])%per+per)%per;
+  return {per,ph,d:ph<per/2?ph:ph-per};
+}
+function beatWin(per){ return Math.min(0.1,per*0.12); }   /* ±100ms at slow tempos, a bit tighter on fast songs */
 /* Recorded effects (punch impact, special throw, block), shipped as files next to the page; the synth sounds play if they can't load */
 const SFX_FILES={punch:'sfx/punch.mp3', throw:'sfx/throw.mp3', block:'sfx/block.mp3', oowee:'sfx/oowee.mp3'}; AU.buf={};   /* oowee: Drip God's voice on Drip Splash */
 function loadSfx(){ for(const [k,u] of Object.entries(SFX_FILES)){ fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{ if(!ab||!AU.ctx) return;
@@ -1740,6 +1756,7 @@ function confetti(x,y,cols,n=40){ for(let i=0;i<n;i++){ P({x:x+rnd(-80,80),y:y+r
 let projs=[];
 function spawnProj(owner,o){
   const p={owner,x:owner.x+owner.face*(owner.ch.bw/2+18),y:o.y,yy:o.y,vx:o.vx,r:o.r,dmg:o.dmg,chip:o.chip,kind:o.kind,t:0,alive:true,groundOnly:!!o.groundOnly};
+  p.onBeat=owner.onBeat===owner.moveSerial;
   projs.push(p); if(o.kind!=='wave') owner.proj=p; return p;
 }
 function slamLand(f){
@@ -1762,6 +1779,7 @@ function updateProjs(){
     if(p.x+p.r>hr.x0&&p.x-p.r<hr.x1&&p.yy+p.r>hr.y0&&p.yy-p.r<hr.y1){
       p.alive=false;
       const h={dmg:p.dmg,chip:p.chip,level:'mid',hs:p.hs||20,bs:p.bs||14,push:p.push||7,heavy:p.heavy!==false,kd:p.kind==='wave',launch:p.kind==='wave'?{vx:5,vy:12}:null,sup:p.sup,big:p.kind==='wave'};
+      h.onBeat=p.onBeat;
       applyHit(p.owner,def,h,true,{x:p.x,y:p.yy});
       if(p.kind==='diamond'){ sauceSplash(p.x,p.yy,Math.sign(p.vx),def.state==='blockstun'); sfx.splat(); }
     }
@@ -1969,7 +1987,8 @@ class Fighter{
   startMove(m){
     { const k=m.kind, heavy=k==='kick'||k==='sweep'||k==='akick'||k==='cpunch';   /* the same kick over and over goes stale: weaker, slower to recover, barely pushes on block (so it can be punished) */
       this.stale=(heavy&&this.lastKick===k&&game.tick-this.lastKickT<180)?(this.stale||0)+1:0; if(heavy){ this.lastKick=k; this.lastKickT=game.tick; } else if(k!=='dash') this.stale=0; }
-    this.move=m; this.mt=0; this.state='attack'; this.t=0; this.hitIds.clear(); this.moveHit=false; this.moveBlocked=false; this.moveSerial++; this.landed=false; this.slam=false;
+    this.move=m; this.mt=0; this.state='attack'; this.t=0; this.hitIds.clear(); this.moveHit=false; this.moveBlocked=false; this.moveSerial++;
+    if(m.kind!=='dash'&&this.ctrl instanceof Human&&game.phase==='fight'){ const bt=beatNow(); if(bt&&Math.abs(bt.d)<=beatWin(bt.per)){ this.onBeat=this.moveSerial; this.beatT=45; } }   /* thrown on the beat */ this.landed=false; this.slam=false;
     if(!m.air&&!m.keepAir&&this.y<=0) this.vx=0;
     if(m.start) m.start(this);
     game.lastAtk=this;
@@ -2091,7 +2110,7 @@ class Fighter{
     if(S==='walk') this.walkT=(this.walkT||0)+1;
     if(S==='walk'&&this.y<=0) this.walkDist=(this.walkDist||0)+Math.abs(this.x-(this.lastX??this.x)); this.lastX=this.x;
     if(!(S==='hitstun'||S==='air'||S==='ko')) this.combo=0;
-    if(this.comboT>0) this.comboT--;
+    if(this.comboT>0) this.comboT--; if(this.beatT>0) this.beatT--; if(this.beatGain>0) this.beatGain--;
     if(this.lagDelay>0) this.lagDelay--; else if(this.hpLag>this.hp) this.hpLag=Math.max(this.hp,this.hpLag-Math.max(3,(this.hpLag-this.hp)*0.08));
     for(const g of this.ghosts) g.life--; this.ghosts=this.ghosts.filter(g=>g.life>0);
     if(S==='win'&&game.mode!=='demo'&&this.t%6===0) sparkle(this.x+rnd(-60,60),rnd(40,this.ch.h),this.ch.color);
@@ -2131,7 +2150,7 @@ function applyHit(att,def,h,isProj,pt){
   if(blocked){
     const st=!isProj&&att.stale>=2; def.setState('blockstun'); def.stun=h.bs||12; def.stunMax=def.stun; def.crouchStun=crouching; def.vx=dir*(h.push||5)*(st?0.4:0.9);
     if(h.chip){ dealDamage(def,h.chip); }
-    att.meter=Math.min(100,att.meter+h.dmg*0.035); def.meter=Math.min(100,def.meter+h.dmg*0.03);
+    const ob=isProj?h.onBeat:att.onBeat===att.moveSerial; att.meter=Math.min(100,att.meter+h.dmg*0.035*(ob?2:1)); def.meter=Math.min(100,def.meter+h.dmg*0.03); if(ob) att.beatGain=30;
     blockSpark(pt.x-dir*10,pt.y); sfx.block(); game.stop=Math.max(game.stop,5);
     if(!isProj){ att.moveBlocked=true; if(def.atWall===dir) att.vx=-att.face*(h.push||5)*0.8; }
     if(def.hp<=0) koFighter(def,att,false);
@@ -2144,7 +2163,7 @@ function applyHit(att,def,h,isProj,pt){
   const dmg=Math.max(1,Math.round(h.dmg*att.ch.power*scale*(!isProj&&att.stale>=2?Math.max(0.5,1-0.15*(att.stale-1)):1)));
   def.combo++; att.comboShow=def.combo; att.comboT=80;
   dealDamage(def,dmg);
-  att.meter=Math.min(100,att.meter+(h.sup?0:h.dmg*0.08)); def.meter=Math.min(100,def.meter+h.dmg*0.045);
+  { const ob=isProj?h.onBeat:att.onBeat===att.moveSerial; att.meter=Math.min(100,att.meter+(h.sup?0:h.dmg*0.08*(ob?2:1))); if(ob&&!h.sup) att.beatGain=30; } def.meter=Math.min(100,def.meter+h.dmg*0.045);
   def.flash=5; def.move=null;
   const col=att.ch.color;
   if(def.hp<=0){ koFighter(def,att,!!h.sup); }
@@ -2604,6 +2623,8 @@ function drawHUD(c){
     c.restore();
     const full=f.meter>=100;
     for(let i=0;i<3;i++){ const ox=pStart+dir*(tip+orR*1.6+i*(orR*2+orR*0.75)); hudOrb(c,ox,pcy2,orR,clamp(f.meter/33.34-i,0,1),full); }
+    if(f.beatGain>0){ c.save(); c.globalAlpha=f.beatGain/30; c.shadowColor='#ffe27a'; c.shadowBlur=14; c.lineWidth=2.5; c.strokeStyle='#fff1b8'; c.beginPath(); pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); c.stroke(); c.restore(); }
+    if(f.beatT>0){ const k=f.beatT/45, pop=1+0.35*clamp((f.beatT-37)/8,0,1); c.save(); c.globalAlpha=Math.min(1,k*2.5); c.translate((pStart+pEnd)/2,pcy2+(metersTop?ph*0.95:-ph*0.95)); c.scale(pop,pop); hudText(c,'ON BEAT',0,0,Math.max(14,17*u),'center','middle','#ffe27a'); c.restore(); }
     hudText(c,'SUPER',metersTop?pEnd+dir*W*0.075:(L?m:W-m),metersTop?pcy2:pcy2-ph*0.1,labSz,metersTop?(L?'left':'right'):(L?'left':'right'),metersTop?'middle':'middle',full?'#fff1b8':'#fff');
     /* combo counter */
     if(f.comboT>0&&f.comboShow>=2){ const k=f.comboT/80, pop=1+0.25*clamp((f.comboT-70)/10,0,1); c.save(); c.globalAlpha=Math.min(1,k*2); c.translate(L?m+6:W-m-6,(metersTop?pcy2+ph:ny+nameSz+rr*2)+34); c.scale(pop,pop); hudText(c,`${f.comboShow} HITS`,0,0,Math.max(22,30*u),L?'left':'right','middle',col); c.restore(); }
@@ -2615,6 +2636,9 @@ function drawHUD(c){
   c.fillStyle='#0b0a0f'; c.shadowColor='rgba(0,0,0,.6)'; c.shadowBlur=8; c.fill(); c.shadowBlur=0;
   const tg=c.createLinearGradient(0,ty,0,ty+th); tg.addColorStop(0,'#fff1b8'); tg.addColorStop(0.5,'#f2c14e'); tg.addColorStop(1,'#a8741a');
   c.lineWidth=Math.max(2.5,3.5*u); c.strokeStyle=tg; c.stroke();
+  { const bt=game.phase==='fight'?beatNow():null; if(bt){ const k=Math.exp(-bt.ph/0.11);   /* beat pulse: the timer frame flashes on every beat */
+      if(k>0.04){ c.save(); c.globalAlpha=k; c.shadowColor='#ffe27a'; c.shadowBlur=18*k; c.lineWidth=Math.max(2.5,3.5*u)+3*k; c.strokeStyle='#fff6cf'; c.stroke();
+        const e=1+0.45*(1-k); c.beginPath(); sh.forEach((p,i)=>{ const q=[tx+(p[0]-tx)*e,ty+th*0.5+(p[1]-ty-th*0.5)*e]; i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]); }); c.closePath(); c.globalAlpha=k*0.7; c.lineWidth=2; c.stroke(); c.restore(); } } }
   c.beginPath(); sh.forEach((p,i)=>{ const q=[tx+(p[0]-tx)*0.86,ty+th*0.5+(p[1]-ty-th*0.5)*0.82]; i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]); }); c.closePath(); c.lineWidth=1; c.strokeStyle='rgba(242,193,78,.35)'; c.stroke();
   const lowT=game.timer<=10&&game.phase==='fight';
   hudText(c,String(game.timer).padStart(2,'0'),tx,ty+th*0.54,th*0.62,'center','middle',lowT?(game.tick%30<15?'#ff5a5a':'#fff'):'#fff');
@@ -3190,7 +3214,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='fdeb60bce3', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='1b4a408182', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3394,6 +3418,23 @@ function bindUI(){
     document.querySelectorAll('.musBtn').forEach(b=>{ b.setAttribute('aria-pressed',String(settings.music)); setTxt(b,b.classList.contains('cbtn')?(settings.music?'Music: On':'Music: Off'):(settings.music?'Music on':'Music off')); }); };
   document.querySelectorAll('.sndBtn').forEach(b=>b.addEventListener('click',()=>{ audioInit(); settings.sound=!settings.sound; applyAudioSettings(); syncS(); saveSettings(); sfx.ui(); }));
   document.querySelectorAll('.musBtn').forEach(b=>b.addEventListener('click',()=>{ audioInit(); settings.music=!settings.music; applyAudioSettings(); syncS(); saveSettings(); sfx.ui(); })); syncS();
+  { /* beat timing: nudge by hand, or tap along to the song and let the game measure the delay of this phone/headphones */
+    const txt=()=>{ const v=Math.round(settings.beatOff||0); $('beatOffTxt').textContent=(v>0?'+':'')+v+' ms'; };
+    const nudge=d=>{ audioInit(); settings.beatOff=clamp((settings.beatOff||0)+d,-200,400); saveSettings(); txt(); sfx.ui(); };
+    $('beatMinus').addEventListener('click',()=>nudge(-10)); $('beatPlus').addEventListener('click',()=>nudge(10)); txt();
+    const cal=$('beatCal'), msg=$('beatCalMsg'), dots=$('beatDots'), NEED=10; let taps=[];
+    const open=()=>{ audioInit(); taps=[]; dots.textContent=''; cal.hidden=false;
+      msg.textContent=settings.music?'Tap the button on every beat of the song you hear ('+NEED+' taps).':'Turn music on first, then tap along to the song.'; };
+    $('beatTapBtn').addEventListener('click',open); $('beatCalX').addEventListener('click',()=>{ cal.hidden=true; sfx.ui(); });
+    $('beatTap').addEventListener('pointerdown',e=>{ e.preventDefault(); const bt=beatNow(true);
+      if(!bt){ msg.textContent=settings.music?'Waiting for the song to start, then tap along.':'Turn music on first, then tap along to the song.'; return; }
+      taps.push(bt.d/bt.per); dots.textContent='●'.repeat(taps.length)+'○'.repeat(Math.max(0,NEED-taps.length));
+      if(taps.length>=NEED){ const use=taps.slice(2);   /* the first two taps are the player finding the beat */
+        const a=Math.atan2(use.reduce((q,x)=>q+Math.sin(x*6.2832),0),use.reduce((q,x)=>q+Math.cos(x*6.2832),0));
+        const per=bt.per, ms=Math.round(a/6.2832*per*1000/5)*5, spread=Math.sqrt(use.reduce((q,x)=>{ let d=x-a/6.2832; d-=Math.round(d); return q+d*d; },0)/use.length)*per*1000;
+        if(spread>110){ taps=[]; dots.textContent=''; msg.textContent='Those taps were all over the place. Try again, tapping on each beat.'; return; }
+        settings.beatOff=clamp(ms,-200,400); saveSettings(); txt(); cal.hidden=true; sfx.confirm(); } });
+  }
   $('playBtn').addEventListener('click',()=>{ audioInit(); setModes(true); sfx.ui(); });
   $('modesX').addEventListener('click',closeModes); $('modesBg').addEventListener('click',closeModes);
   const openOpts=()=>{ audioInit(); sfx.ui(); show('options'); };
@@ -3992,7 +4033,7 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>({diff:settings.diff,sound:settings.sound,music:settings.music,quality:settings.quality}));
 const startApp=data=>{ if(data&&typeof data==='object') Object.assign(settings,data); boot(); };
 if(hot&&hot.ready) hot.ready(startApp); else startApp((hot&&hot.data)||{});
-window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut};
+window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut,beatNow,settings,wantSong};
 </script>
 </body>
 </html>

@@ -788,7 +788,7 @@ a.mbtn{text-decoration:none}
         <tr><td>Special</td><td>SP button, or ↓ ↘ → + Punch. Cancels from a punch or kick that connects. 4 per round, and it recharges for 1.5 seconds after each use.</td></tr>
         <tr><td>Super</td><td>When the gold chain is full. Fills as you hit and get hit.</td></tr>
         <tr><td>Block</td><td>Hold away from your opponent. Hold down-back to block sweeps.</td></tr>
-        <tr><td>Counter</td><td>Tap away right before a punch lands to slip it and counter. Treelau, the CEO, Malo, Angel, Draco and Older Draco have one. Once every 2 seconds.</td></tr>
+        <tr><td>Counter</td><td>Tap away right before a punch lands to slip it and counter. Treelau, the CEO, Malo, Angel, Draco and Big Draco have one. Once every 2 seconds.</td></tr>
       </table>
       <h4>Touch</h4>
       <table>
@@ -879,7 +879,7 @@ const ROSTER = [
      hit:{kick:[126.7,104,0.56,0.39], sweep:[124,92,0,0.2], akick:[72,104,0.35,0.42], apunch:[75,90,0.3,0.6], cpunch:[87.5,85,0.45,0.27]}},
    color:'#ff7a1a', stats:[4,3,4], spName:'Drip Splash', suName:'Posterized', stage:'tires',
    quotes:["Ice on my wrist, fire in my hands.","TSF. La Familia."]},
-  {id:'odraco', name:'OLDER DRACO', speak:'Older Draco', custom:true, bossOnly:true, sub:'Here to Finish the Job', style:'Flash', blurb:'Dropped in to finish what his younger self started.',
+  {id:'odraco', name:'BIG DRACO', speak:'Big Draco', custom:true, bossOnly:true, sub:'Here to Finish the Job', style:'Flash', blurb:'Dropped in to finish what his younger self started.',
    h:315, bw:62, hip:0.46, hp:1150, power:1.08, walk:3.4, jump:14.4, jx:4.3,   /* the boss after Draco: tougher, and Hard CPU */
    animCfg:{anim:ANIMS.odraco, dir:true, drawH:335.555, bodyH:323.7, ax:0.4210, footPad:0.03695, hip:0.44375, fist:{jab:[130.3,0.789],cross:[134.0,0.766],cpunch:[44.3,1.0]}, hit:{kick:[109.1,128.2,0.466,0.36],sweep:[94.0,110,0,0.3],cpunch:[96,112,0.45,0.62],akick:[127.8,110,0.395,0.36],akickF:[127.8,110,0.395,0.36],apunch:[70.1,120,0.0,0.42]}},
    color:'#ff4fa3', stats:[5,4,4], spName:'Make It Rain', suName:'Flex Mode', stage:'crank',
@@ -2082,7 +2082,8 @@ class Fighter{
   trySpecial(){ if(!this.spReady()) return false; this.startMove(this.moves.special); this.spCD=this.moves.special.cd||SP_CD; this.spLeft--; return true; }
   doSuper(){ this.meter=0; this.startMove(this.moves.super); game.flash={f:this,t:44,max:44}; game.hype=1; sfx.superFlash(); for(let i=0;i<14;i++) sparkle(this.x+rnd(-50,50),this.y+rnd(20,this.ch.h),this.ch.color); }
   update(inp,opp){
-    if(this.lockT>0){ this.lockT--; inp=NO_INPUT; if(this.lockT===0) this.ctrSlow=false; }   /* caught by a counter: frozen out of their controls until it lands */
+    if(this.lockT>0){ this.lockT--; inp=NO_INPUT; if(this.lockT===0) this.ctrSlow=false; }
+    if(this.ctrLungeX!=null){ const d=this.ctrLungeX-this.x; if(Math.abs(d)<1||this.state!=='attack') this.ctrLungeX=null; else this.x+=Math.sign(d)*Math.min(Math.abs(d),5); }   /* caught by a counter: frozen out of their controls until it lands */
     this.t++; this.age=(this.age||0)+1; this.landAge=(this.landAge??99)+1; if(this.riseT>0) this.riseT--;
     for(const b of ['p','k','s','x']){ if(inp['p'+b]) this.buf[b]=8; else if(this.buf[b]>0) this.buf[b]--; }
     const fwd=this.face>0?inp.r:inp.l, back=this.face>0?inp.l:inp.r;
@@ -2245,8 +2246,10 @@ function doCounter(def,att){
   const k=att.move.kind, vs=(k==='punch'||k==='cpunch')?'punch':'kick';
   def.counterT=game.tick; const mv=def.counterMove(vs), first=Math.min(...mv.hits.map(h=>h.from));
   for(const h of att.move.hits) att.hitIds.add(h);   /* the attack goes through empty air */
-  att.lockT=first+4; att.vx=0; att.ctrSlow=true;   /* the missed attack plays out in full at half speed, over-reaching into empty air, and the counter lands while they recover */
-  announce('COUNTER!',{max:90,size:0.7,c1:'#fff',c2:'#7df0ff',c3:'#2a7ad1'}); game.stop=Math.max(game.stop,4); slowMo(0.3,(first+2)/0.3); def.ctrFinal=true; game.koFlash={c:'#bfefff',t:10}; if(sfx.whoosh) sfx.whoosh(true);
+  att.lockT=first+4; att.vx=0; att.ctrSlow=true;
+  { const h=att.move.hits.find(h=>!(att.mt>h.to))||att.move.hits[0], reach=h.x+h.w/2, minGap=(att.ch.bw+def.ch.bw)/2-6;   /* they over-reach: a step in, so the fist goes past the slipping head (drawn behind it) */
+    att.ctrLungeX=def.x-def.face*0+(att.x<def.x?-1:1)*Math.max(minGap,reach-12); }   /* the missed attack plays out in full at half speed, over-reaching into empty air, and the counter lands while they recover */
+  announce('COUNTER!',{max:90,size:0.55,y:0.2,c1:'#fff',c2:'#7df0ff',c3:'#2a7ad1'});   /* up top, clear of the heads, so the slip reads */ game.stop=Math.max(game.stop,4); slowMo(0.3,(first+2)/0.3); def.ctrFinal=true; game.koFlash={c:'#bfefff',t:10}; if(sfx.whoosh) sfx.whoosh(true);
   def.meter=Math.min(100,def.meter+8); def.ctrWant=def.ch.bw/2+att.ch.bw/2+62; def.startMove(mv); def.vx=0;
 }
 function dealDamage(def,dmg){ def.hp=Math.max(0,def.hp-dmg); def.lagDelay=28; }
@@ -2831,7 +2834,7 @@ function drawHUD(c){
 function drawAnnounce(c){
   const a=game.ann; if(!a) return;
   const k=a.t/a.max, inT=Math.min(1,a.t/8); const scale=1.6-0.6*easeOut(inT); const alpha=k>0.8?(1-k)/0.2:1;
-  c.save(); c.globalAlpha=clamp(alpha,0,1); c.translate(VIEW_W/2,VIEW_H*0.42); c.scale(scale,scale); c.transform(1,0,-0.18,1,0,0);
+  c.save(); c.globalAlpha=clamp(alpha,0,1); c.translate(VIEW_W/2,VIEW_H*(a.y||0.42)); c.scale(scale,scale); c.transform(1,0,-0.18,1,0,0);
   let size=Math.min(96,VIEW_W*0.14)*(a.size||1); c.font=`${size}px ${FONT_D}`;
   const tw=c.measureText(a.text).width; if(tw>VIEW_W*0.9){ size*=VIEW_W*0.9/tw; c.font=`${size}px ${FONT_D}`; }
   c.textAlign='center'; c.textBaseline='middle'; c.lineJoin='round'; c.lineWidth=size*0.16; c.strokeStyle='#120a02'; c.strokeText(a.text,0,0);
@@ -3428,7 +3431,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='03b09cc6f9', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='c1d00fc2c4', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3599,9 +3602,9 @@ function bindOnline(){
   if(m){ setTimeout(()=>{ openOnline(); $('onCode').value=m[1].toUpperCase(); netJoin(m[1]); },300); }
   if(/[?&]test=odraco/.test(location.search)){   /* test link: Older Draco's intro straight into his rooftop fight (add &p=angel etc. to pick your fighter) */
     const pid=(location.search.match(/[?&]p=([a-z0-9]+)/)||[])[1]||'fresh', b=document.createElement('button');
-    b.textContent='TEST · Older Draco cutscene → fight'; b.style.cssText='position:fixed;left:0;right:0;bottom:16%;margin:auto;width:min(84vw,440px);z-index:999;padding:18px 14px;font:800 18px/1.2 system-ui,sans-serif;border-radius:14px;border:2px solid #ff4fa3;background:#1a0f1f;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+    b.textContent='TEST · Big Draco cutscene → fight'; b.style.cssText='position:fixed;left:0;right:0;bottom:16%;margin:auto;width:min(84vw,440px);z-index:999;padding:18px 14px;font:800 18px/1.2 system-ui,sans-serif;border-radius:14px;border:2px solid #ff4fa3;background:#1a0f1f;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.6)';
     b.addEventListener('click',()=>{ audioInit(); b.remove(); setBoss('draco'); sel.mode='boss'; sel.picks=[]; game.F=null; game.stage=null; setModes(false);
-      const me=ROSTER.find(c=>c.id===pid&&!c.bossOnly)||ROSTER.find(c=>c.id==='fresh'); if(!bossPhase2(me,null)) padToast('Older Draco is not ready'); });
+      const me=ROSTER.find(c=>c.id===pid&&!c.bossOnly)||ROSTER.find(c=>c.id==='fresh'); if(!bossPhase2(me,null)) padToast('Big Draco is not ready'); });
     document.body.appendChild(b); }
 }
 

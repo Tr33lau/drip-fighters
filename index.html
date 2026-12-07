@@ -64,6 +64,8 @@ button{font:inherit;color:inherit}
 #perfTip[hidden]{display:none}
 #padToast{position:absolute;left:50%;bottom:max(18px,4vh);transform:translateX(-50%);z-index:12;padding:8px 18px;border-radius:999px;background:rgba(11,11,16,.9);border:1px solid var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:14px;pointer-events:none;transition:opacity .4s}
 #padToast.hide{opacity:0}
+.tile.edlock img{filter:grayscale(1) brightness(.45)}
+.tile.edlock::after{content:'\1F512';position:absolute;right:6px;top:4px;font-size:18px;transform:skewX(6deg);filter:drop-shadow(0 1px 2px #000)}
 #netWait{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);z-index:11;padding:12px 22px;background:rgba(7,6,11,.86);border:2px solid var(--gold);font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:clamp(14px,2.6vh,20px);pointer-events:none}
 #netWait[hidden],#netPing[hidden]{display:none}
 #netPing{position:absolute;left:50%;transform:translateX(-50%);bottom:max(8px,1.2vh);z-index:9;font-weight:800;font-size:12px;letter-spacing:.08em;color:var(--muted);background:rgba(7,6,11,.6);padding:2px 8px;border-radius:999px;pointer-events:none}
@@ -914,16 +916,21 @@ const $=id=>document.getElementById(id);
 /* Editions: the same game under a partner's name and domain (fightsoulja.com -> Fight Soulja). Add ?edition=soulja to the link to see one before its domain exists. */
 const EDITIONS={
   dripfighters:{id:'dripfighters', title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3'},
-  soulja:{id:'soulja', title:'Fight Soulja', l1:'FIGHT', l2:'SOULJA', tag:'Soulja’s world. Your fight.', menuSong:'yahhh.mp3', hosts:['fightsoulja.com'], featured:'draco', partner:'Soulja Boy'},
+  dripco:{id:'dripco', title:'Dripco Fighters', l1:'DRIPCO', l2:'FIGHTERS', tag:'Soulja’s world. Your fight.', menuSong:'yahhh.mp3', hosts:['dripcofighters.com','dripcofighters.netlify.app','fightsoulja.com'], featured:'draco', partner:'Soulja Boy',
+    hide:['drip'], hideStages:['tires'],                     /* Drip God and his Sauce Factory aren't in this edition */
+    earn:{draco:['crank'], odraco:['dripco']},               /* beat them in the Boss challenge to play as them and fight at their venue */
+    earnCode:'aa0fbbc917f631eac9ada8391af5968b3a042e22cf4eb1116a92a0b2077ad1c3'},                                          /* sha256("df:"+code) of the code that unlocks both without the boss fight */
 };
+const EDITION_ALIAS={soulja:'dripco'};
 const EDITION=(()=>{ let id=null;
-  try{ const q=new URLSearchParams(location.search).get('edition'); if(q&&EDITIONS[q]){ id=q; sessionStorage.setItem('df_edition',q); } }catch(e){}
+  try{ let q=new URLSearchParams(location.search).get('edition'); q=EDITION_ALIAS[q]||q; if(q&&EDITIONS[q]){ id=q; sessionStorage.setItem('df_edition',q); } }catch(e){}
   const h=location.hostname.replace(/^www\./,''); if(!id) for(const k in EDITIONS) if((EDITIONS[k].hosts||[]).includes(h)) id=k;
-  if(!id){ try{ const v=sessionStorage.getItem('df_edition'); if(v&&EDITIONS[v]) id=v; }catch(e){} }
+  if(!id){ try{ let v=sessionStorage.getItem('df_edition'); v=EDITION_ALIAS[v]||v; if(v&&EDITIONS[v]) id=v; }catch(e){} }
   const E=EDITIONS[id||'dripfighters'];
   try{ if(!localStorage.getItem('df_first_edition')) localStorage.setItem('df_first_edition',JSON.stringify({id:E.id,t:Date.now()})); }catch(e){}   /* the edition that first brought this player in: later purchases and merch links credit that partner */
   return E; })();
 const MENU_SONG=EDITION.menuSong;
+if(EDITION.hide&&EDITION.hide.includes('drip')){ const b=document.getElementById('btnBossDrip'); if(b){ b.hidden=true; b.style.display='none'; } }
 if(EDITION.id!=='dripfighters'){ document.title=EDITION.title; document.body.classList.add('ed-'+EDITION.id);
   const am=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(am) am.content=EDITION.title;
   for(const lg of document.querySelectorAll('.logo')){ const a=lg.querySelector('.l1'), b=lg.querySelector('.l2'), t=lg.querySelector('.tag'); if(a) a.textContent=EDITION.l1; if(b) b.textContent=EDITION.l2; if(t) t.textContent=EDITION.tag; } }
@@ -2972,14 +2979,26 @@ function bindRename(){ for(const n of [1,2]){ const inp=$('csNameIn'+n), ed=$('c
 /* ---- custom fighters: a roster entry with custom:true stays off the select screen until its unlock code is entered on this
    device (codeHash = sha256 of "df:"+code), unless public:true. They live on the Community tab; ROSTER order never changes,
    so online picks (sent as roster indices) mean the same fighter on both screens. Codes: tools/new_code.py */
+/* ---- Edition locks (Dripco Fighters): hidden fighters/stages, and fighters you earn by beating them in the Boss challenge
+   (which also opens their venue), or with the edition's unlock code entered in Options. ---- */
+const EARN_KEY='dripfighters.earned.'+EDITION.id;
+let EARNED=new Set(); try{ EARNED=new Set(JSON.parse(localStorage.getItem(EARN_KEY)||'[]')); }catch(e){}
+const edHidden=ch=>!!(EDITION.hide&&EDITION.hide.includes(ch.id));
+const edEarnable=ch=>!!(EDITION.earn&&EDITION.earn[ch.id]);
+const edLocked=ch=>edEarnable(ch)&&!EARNED.has(ch.id);
+const stageOpen=id=>{ if(EDITION.hideStages&&EDITION.hideStages.includes(id)) return false; if(EDITION.earn) for(const k in EDITION.earn) if(EDITION.earn[k].includes(id)&&!EARNED.has(k)) return false; return true; };
+function stageList(){ const L=STAGE_LIST.filter(stageOpen); if(EDITION.earn) for(const k in EDITION.earn) for(const id of EDITION.earn[k]) if(!L.includes(id)&&stageOpen(id)) L.push(id); return L; }
+const cpuPool=(me,extra)=>ROSTER.map((_,i)=>i).filter(i=>i!==me&&!ROSTER[i].custom&&!edHidden(ROSTER[i])&&!edLocked(ROSTER[i])&&(!extra||extra(i)));
+function earn(ids){ let n=0; for(const id of ids) if(edEarnable({id})&&!EARNED.has(id)){ EARNED.add(id); n++; } if(!n) return false;
+  try{ localStorage.setItem(EARN_KEY,JSON.stringify([...EARNED])); }catch(e){} stg.built=false; if(typeof syncTabs==='function') syncTabs(); if(typeof buildBossTiles==='function') buildBossTiles(); return true; }
 const UNLOCK_KEY='dripfighters.unlocks';
 let UNLOCKS=new Set(); try{ UNLOCKS=new Set(JSON.parse(localStorage.getItem(UNLOCK_KEY)||'[]')); }catch(e){}
 const selVisible=ch=>!ch.custom||ch.public||UNLOCKS.has(ch.id);
-const inTab=(ch,tab)=>tab==='community'?(!!ch.custom&&selVisible(ch)):!ch.custom;
+const inTab=(ch,tab)=>edHidden(ch)?false:edEarnable(ch)?tab!=='community':tab==='community'?(!!ch.custom&&selVisible(ch)):!ch.custom;
 const tabList=()=>ROSTER.map((c,i)=>i).filter(i=>inTab(ROSTER[i],sel.tab||'main'));
 function syncTabs(){ const t=sel.tab||'main';
   document.querySelectorAll('#selTabs .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)));
-  document.querySelectorAll('#selGrid .tile').forEach((el,i)=>el.hidden=!inTab(ROSTER[i],t));
+  document.querySelectorAll('#selGrid .tile').forEach((el,i)=>{ el.hidden=!inTab(ROSTER[i],t); el.classList.toggle('edlock',edLocked(ROSTER[i])); });
   const add=$('selAdd'); if(add) add.hidden=t!=='community'; }
 function setTab(t){ if(sel.mode==='online'&&NET.myPick!=null) return; sel.tab=t; const L=tabList(); if(L.length&&!L.includes(sel.cursor)) sel.cursor=L[0]; sfx.ui(); syncTabs(); renderSelect(); }
 async function redeemCode(raw){
@@ -2988,6 +3007,8 @@ async function redeemCode(raw){
   if(!(window.crypto&&crypto.subtle)) return {ok:false,msg:"Codes can't be checked here. Open the game from its https address."};
   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('df:'+norm));
   const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(EDITION.earnCode&&hex===EDITION.earnCode){ const ids=Object.keys(EDITION.earn), fresh=earn(ids), names=ids.map(id=>ROSTER.find(c=>c.id===id).name).join(' and ');
+    return {ok:true,msg:fresh?`${names} unlocked, with their venues!`:`${names} are already unlocked on this device.`}; }
   const ch=ROSTER.find(c=>c.custom&&c.codeHash===hex);
   if(!ch) return {ok:false,msg:"That code doesn't match a fighter. Check it and try again."};
   const had=UNLOCKS.has(ch.id); UNLOCKS.add(ch.id); try{ localStorage.setItem(UNLOCK_KEY,JSON.stringify([...UNLOCKS])); }catch(e){}
@@ -3010,6 +3031,7 @@ function buildSelect(){
   syncTabs();
 }
 function lockPick(){
+  { const ch=ROSTER[sel.cursor]; if(ch&&edLocked(ch)){ sfx.ui&&sfx.ui(); padToast(`Beat ${ch.name} in the Boss challenge to unlock (or enter a code in Options)`); return; } }
   if(sel.mode==='online'){ netLockPick(); return; }
   audioInit(); sfx.confirm();
   sel.picks.push(sel.cursor);
@@ -3020,7 +3042,7 @@ function lockPick(){
   }
   if(sel.mode==='survival'){ game.surv={me:sel.picks[0],wave:1,score:0,hp:null,last:-1,fights:[]}; survNext(); return; }
   if(sel.mode==='arcade'){
-    const me=sel.picks[0]; const order=ROSTER.map((_,i)=>i).filter(i=>i!==me&&!ROSTER[i].custom).sort(()=>Math.random()-0.5);
+    const me=sel.picks[0]; const order=cpuPool(me).sort(()=>Math.random()-0.5);
     game.arcade={me,order,idx:0}; goVS(ROSTER[me],ROSTER[order[0]]); return;
   }
   if(sel.picks.length<2){ sel.step=1; const L=tabList(), k=L.indexOf(sel.cursor); if(L.length) sel.cursor=L[(k+1)%L.length]; renderSelect(); return; }
@@ -3029,7 +3051,7 @@ function lockPick(){
 /* ---- Survival: your pick against an endless line of fighters on one health bar (a little comes back between fights). Each win scores
    damage dealt, on-beat hits, best combo, time left and a perfect bonus, times a wave multiplier; the best run is kept on this device. ---- */
 function survNext(){ const S=game.surv, me=S.me;
-  const pool=ROSTER.map((_,i)=>i).filter(i=>i!==me&&!ROSTER[i].custom&&i!==S.last); const o=pool[Math.floor(Math.random()*pool.length)]; S.last=o; S.opp=o;
+  const pool=cpuPool(me,i=>i!==S.last); const o=pool[Math.floor(Math.random()*pool.length)]; S.last=o; S.opp=o;
   goVS(ROSTER[me],ROSTER[o]); }
 function survBegin(){ const S=game.surv, p=game.F[0]; S.t={dmg:0,beat:0,combo:0}; if(S.hp!=null){ p.hp=Math.max(1,Math.min(p.ch.hp,S.hp)); p.hpLag=p.hp; } S.hp0=p.hp; }
 function survTrack(att,dmg,onBeat){ const S=game.surv; if(game.mode!=='survival'||!S||!S.t||att!==game.F[0]) return; S.t.dmg+=dmg; if(onBeat) S.t.beat++; S.t.combo=Math.max(S.t.combo,att.comboShow||0); }
@@ -3061,7 +3083,7 @@ function setBoss(id){ if(!BOSSES[id]) id='draco'; const B=BOSSES[id];
   const a=document.querySelector('#scr-bsel .bs-art'); if(a) a.style.backgroundImage=`url(${B.bg})`;
   $('scr-bsel').classList.toggle('boss-drip',id==='drip'); }
 const bossCh=()=>ROSTER.find(c=>c.id===BOSS_ID)||ROSTER[ROSTER.length-1];
-const bossPicks=()=>ROSTER.map((c,i)=>i).filter(i=>ROSTER[i]!==bossCh()&&selVisible(ROSTER[i]));
+const bossPicks=()=>ROSTER.map((c,i)=>i).filter(i=>ROSTER[i]!==bossCh()&&selVisible(ROSTER[i])&&!edHidden(ROSTER[i])&&!edLocked(ROSTER[i]));
 function selMove(d){ if(sel.mode==='boss'){ const L=bossPicks(), k=L.indexOf(sel.cursor); sel.cursor=L[((k<0?0:k+d)%L.length+L.length)%L.length]; }
   else { const L=tabList(); if(!L.length) return; const k=L.indexOf(sel.cursor); sel.cursor=L[((k<0?0:k+d)%L.length+L.length)%L.length]; } sfx.ui(); renderSelect(); }
 function buildBossTiles(){
@@ -3260,7 +3282,8 @@ function stageThumb(id){
 }
 function buildStageGrid(){
   const g=$('stgGrid'); g.innerHTML='';
-  [...STAGE_LIST,'random'].forEach((id,i)=>{ const b=document.createElement('button'); b.className='stg-card';
+  if(stageList().includes(DRIPCO_STAGE)&&!STAGES[DRIPCO_STAGE]) dripcoEnsure().then(()=>{ delete stg.thumbs[DRIPCO_STAGE]; if(current==='stage'){ buildStageGrid(); renderStageSel(); } else stg.built=false; });   /* the rooftop's art loads on first need */
+  [...stageList(),'random'].forEach((id,i)=>{ const b=document.createElement('button'); b.className='stg-card';
     if(id==='random'){ b.innerHTML='<div class="rnd">?</div><span class="lbl">RANDOM</span>'; b.setAttribute('aria-label','Random stage'); }
     else { const st=STAGES[id]; b.appendChild(stageThumb(id)); const l=document.createElement('span'); l.className='lbl'; l.textContent=(st&&st.name||id).split(' · ')[0]; b.appendChild(l); b.setAttribute('aria-label',st?st.name:id); }
     b.addEventListener('click',()=>{ audioInit(); if(stg.cursor===i&&!isTouch){ pickStage(); return; } stg.cursor=i; sfx.ui(); renderStageSel(); });
@@ -3269,7 +3292,7 @@ function buildStageGrid(){
   stg.built=true;
 }
 function renderStageSel(){
-  const ids=[...STAGE_LIST,'random'], id=ids[stg.cursor];
+  const ids=[...stageList(),'random'], id=ids[stg.cursor];
   document.querySelectorAll('.stg-card').forEach((c,i)=>{ c.classList.toggle('sel',i===stg.cursor); c.setAttribute('aria-pressed',i===stg.cursor?'true':'false'); });
   if(id==='random'){ $('stgName').textContent='RANDOM'; $('stgHome').textContent='Any stage'; return; }
   $('stgName').textContent=(STAGES[id]&&STAGES[id].name)||id;
@@ -3278,13 +3301,13 @@ function renderStageSel(){
 }
 function goStage(){
   if(!stg.built) buildStageGrid();
-  const opp=ROSTER[sel.picks[1]], k=STAGE_LIST.indexOf(sel.stageId||opp.stage);
+  const opp=ROSTER[sel.picks[1]], k=stageList().indexOf(sel.stageId||opp.stage);
   stg.cursor=k>=0?k:0; show('stage'); renderStageSel();
 }
 function pickStage(){
   audioInit(); sfx.confirm();
-  const ids=[...STAGE_LIST,'random']; let id=ids[stg.cursor];
-  if(id==='random') id=STAGE_LIST[Math.floor(Math.random()*STAGE_LIST.length)];
+  const ids=[...stageList(),'random']; let id=ids[stg.cursor];
+  if(id==='random'){ const L=stageList(); id=L[Math.floor(Math.random()*L.length)]; }
   sel.stageId=id;
   if(sel.mode==='online'){ netStartMatch(id); return; }
   goVS(ROSTER[sel.picks[0]],ROSTER[sel.picks[1]]);
@@ -3349,6 +3372,7 @@ function onMatchEnd(w){
   } else if(mode==='survival'){ survEnd(won,btns); setTimeout(()=>{ if(won) confetti(game.F[0].x,300,[ch.color,'#f2c14e','#fff'],50); },100);
   } else if(mode==='boss'){
     const b=game.F[1].ch, od=b.id==='odraco';
+    if(won&&earn([b.id])) setTimeout(()=>padToast(`${b.name} unlocked: play as ${b.id==='odraco'?'him':'him'} and fight at ${b.id==='odraco'?'the DRIPCO rooftop':'the Court'} in every mode`),400);
     if(won&&b.id==='draco'&&BOSS_ID==='draco'&&bossPhase2(game.F[0].ch,b)) return;   /* beat Draco: Older Draco drops in */
     if(won){ $('resKick').textContent=`Boss beaten · you took down ${b.name}`; setTimeout(()=>confetti(game.F[0].x,300,[ch.color,'#ff4b4b','#f2c14e','#fff'],90),100); }
     else $('resKick').textContent=`${b.name} runs the ${od?'roof':'court'}`;
@@ -3431,7 +3455,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='c1d00fc2c4', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='cc88f60fd2', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3707,7 +3731,7 @@ function bindUI(){
       else if(code==='Escape') $('selBack').click();
       return;
     }
-    if(current==='stage'){ const n=STAGE_LIST.length+1;
+    if(current==='stage'){ const n=stageList().length+1;
       if(code==='ArrowRight'||code==='KeyD'||code==='ArrowDown'||code==='KeyS'){ stg.cursor=(stg.cursor+1)%n; sfx.ui(); renderStageSel(); }
       else if(code==='ArrowLeft'||code==='KeyA'||code==='ArrowUp'||code==='KeyW'){ stg.cursor=(stg.cursor+n-1)%n; sfx.ui(); renderStageSel(); }
       else if(code==='Enter'||code==='KeyJ'||code==='KeyF'){ e.preventDefault(); pickStage(); }
@@ -4261,7 +4285,7 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>({diff:settings.diff,sound:settings.sound,music:settings.music,quality:settings.quality}));
 const startApp=data=>{ if(data&&typeof data==='object') Object.assign(settings,data); boot(); };
 if(hot&&hot.ready) hot.ready(startApp); else startApp((hot&&hot.data)||{});
-window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut,beatNow,settings,wantSong,s3dEnsure,get beatK(){return BEATK;},chorusNow,songPos,get surv(){return game.surv;},lockPick,chooseMode,CLIP,clipSave};
+window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut,beatNow,settings,wantSong,s3dEnsure,get beatK(){return BEATK;},chorusNow,songPos,get surv(){return game.surv;},lockPick,chooseMode,CLIP,clipSave,redeemCode,stageList,EDITION,get EARNED(){return EARNED;},sel};
 </script>
 </body>
 </html>

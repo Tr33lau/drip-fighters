@@ -916,7 +916,7 @@ const $=id=>document.getElementById(id);
 
 /* Editions: the same game under a partner's name and domain (fightsoulja.com -> Fight Soulja). Add ?edition=soulja to the link to see one before its domain exists. */
 const EDITIONS={
-  dripfighters:{id:'dripfighters', hosts:['dripfighters.netlify.app','dripfighters.com'], title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3'},
+  dripfighters:{id:'dripfighters', hosts:['dripfighters.netlify.app','dripfighters.com','iconfighters.com'], title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3'},
   dripco:{id:'dripco', title:'Dripco Fighters', l1:'DRIPCO', l2:'FIGHTERS', tag:'Soulja’s world. Your fight.', menuSong:'yahhh.mp3', hosts:['dripcofighters.com','dripcofighters.netlify.app','fightsoulja.com'], featured:'draco', partner:'Soulja Boy',
     hide:['drip'], hideStages:['tires'],                     /* Drip God and his Sauce Factory aren't in this edition */
     earn:{draco:['crank'], odraco:['dripco']},               /* beat them in the Boss challenge to play as them and fight at their venue */
@@ -3496,7 +3496,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='3394508c2c', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='318364b367', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

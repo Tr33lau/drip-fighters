@@ -1046,7 +1046,7 @@ function beatWin(per){ return Math.min(0.1,per*0.12); }   /* ±100ms at slow tem
 /* Recorded effects (punch impact, special throw, block), shipped as files next to the page; the synth sounds play if they can't load */
 const SFX_FILES={punch:'sfx/punch.mp3', throw:'sfx/throw.mp3', block:'sfx/block.mp3', oowee:'sfx/oowee.mp3'}; AU.buf={};
 /* recorded fight sounds (cut from the user's fight pack): light punches, kicks, heavy hits, the super's big hit, and swishes for quick steps and flips */
-for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','heavy3','heavy4','bigHit','swish1','swish2','swish3']) SFX_FILES[k]='sfx/'+k+'.mp3';
+for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','heavy3','heavy4','bigHit','swish1','swish2','swish3','bodyfall1','bodyfall2','land1','land2','landFlip','slam']) SFX_FILES[k]='sfx/'+k+'.mp3';
 const SFX_LAST={};
 function sfxPick(base,n){ let i=1+Math.floor(Math.random()*n); if(n>1&&i===SFX_LAST[base]) i=i%n+1; SFX_LAST[base]=i; return base+i; }   /* a different take each time, never the same one twice in a row */   /* oowee: Drip God's voice on Drip Splash */
 function loadSfx(){ for(const [k,u] of Object.entries(SFX_FILES)){ fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{ if(!ab||!AU.ctx) return;
@@ -1106,7 +1106,8 @@ const sfx={
   whoosh(big,force){ if(!sfxOK(force))return; noise(big?0.22:0.12,big?0.35:0.2,'bandpass',500,big?3000:2200,1.4); },
   jump(){ if(!sfxOK())return; tone('sine',260,420,0.08,0.12); },
   swish(v=0.75){ if(!sfxOK())return; if(!playBuf(sfxPick('swish',3),v)) sfx.whoosh(false); },
-  thud(){ if(!sfxOK())return; tone('sine',90,38,0.2,0.6); noise(0.12,0.25,'lowpass',600,120,1); },
+  thud(ko){ if(!sfxOK())return; if(playBuf(ko?'bodyfall1':sfxPick('bodyfall',2),ko?1.15:0.95)){ if(ko) playBuf('slam',0.45,0.9,true); tone('sine',90,38,0.2,0.3); return; } tone('sine',90,38,0.2,0.6); noise(0.12,0.25,'lowpass',600,120,1); },   /* a body hitting the floor (a KO lands harder) */
+  land(flip){ if(!sfxOK())return; playBuf(flip?'landFlip':sfxPick('land',2),flip?0.7:0.6); },
   throwFx(){ if(!sfxOK())return; playBuf('throw',0.95); },
   voice(k,vol=1){ if(!sfxOK())return; playBuf(k,vol,1,true); },   /* recorded voice lines play at their real pitch */
   shoot(k){ if(!sfxOK())return;
@@ -1844,7 +1845,7 @@ function spawnProj(owner,o){
   projs.push(p); if(o.kind!=='wave') owner.proj=p; return p;
 }
 function slamLand(f){
-  game.shake=Math.max(game.shake,16); sfx.shoot('wave'); game.hype=1;
+  game.shake=Math.max(game.shake,16); sfx.shoot('wave'); if(sfxOK()) playBuf('slam',1.1); game.hype=1;
   P({x:f.x,y:4,type:'ring',r0:10,r1:180,life:20,size:8,color:'#bfe6ff',flat:0.22});
   for(let i=0;i<12;i++) dust(f.x+rnd(-40,40),2,rnd(-1,1)*2);
   for(const d of [-1,1]){ const p=spawnProj(f,{kind:'wave',vx:d*10.5,dmg:230,chip:30,r:30,y:30,groundOnly:true}); p.x=f.x+d*24; p.sup=true; }
@@ -2185,15 +2186,15 @@ class Fighter{
   onLand(){
     const S=this.state;
     if(Math.abs(this.dp.rot)>3) this.dp.rot=0;
-    if(S==='jump'){ this.setState('land'); this.stun=3; this.vx=0; this.landAge=0; this.landSet=(this.airAtk&&this.ch.anim&&this.ch.anim.jumpLand)?'jump':this.jumpSet; dust(this.x,2,0); }
+    if(S==='jump'){ this.setState('land'); this.stun=3; this.vx=0; this.landAge=0; this.landSet=(this.airAtk&&this.ch.anim&&this.ch.anim.jumpLand)?'jump':this.jumpSet; dust(this.x,2,0); sfx.land(this.flipJump); }
     else if(S==='attack'){
       const m=this.move;
       if(m.landHandler){}
       else if(m.keepAir){ if(this.mt>m.su+1) this.mt=Math.max(this.mt,m.total-8); }
-      else { this.move=null; this.setState('land'); this.stun=4; this.vx=0; this.landAge=0; this.landSet=(this.airAtk&&this.ch.anim&&this.ch.anim.jumpLand)?'jump':this.jumpSet; }
+      else { this.move=null; this.setState('land'); sfx.land(false); this.stun=4; this.vx=0; this.landAge=0; this.landSet=(this.airAtk&&this.ch.anim&&this.ch.anim.jumpLand)?'jump':this.jumpSet; }
     }
-    else if(S==='air'){ this.setState('down'); this.stun=34; this.vx*=0.3; game.shake=Math.max(game.shake,5); dust(this.x,2,0); dust(this.x-this.face*60,2,0); sfx.thud(); this.juggle=0; }
-    else if(S==='ko'){ if(!this.koLanded){ this.koLanded=true; this.koLandT=this.t; this.vx*=0.3; dust(this.x,2,0); dust(this.x-this.face*60,2,0); sfx.thud(); game.shake=Math.max(game.shake,8); } }
+    else if(S==='air'){ this.setState('down'); this.stun=34; this.vx*=0.3; game.shake=Math.max(game.shake,5); dust(this.x,2,0); dust(this.x-this.face*60,2,0); sfx.thud(false); this.juggle=0; }
+    else if(S==='ko'){ if(!this.koLanded){ this.koLanded=true; this.koLandT=this.t; this.vx*=0.3; dust(this.x,2,0); dust(this.x-this.face*60,2,0); sfx.thud(true); game.shake=Math.max(game.shake,8); } }
     else if(S==='hitstun'||S==='blockstun'){ }
     else { this.vx=0; }
   }
@@ -3504,7 +3505,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='ddb5b4c0d7', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='0381a4d099', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

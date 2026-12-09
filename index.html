@@ -568,7 +568,7 @@ body.ed-dripco .dc-left{position:absolute;left:max(16px,3vw);top:3.2vh;bottom:10
 .dc-sub{display:flex;align-items:center;gap:1.2vw;margin:1.4vh 0 1vh;font:600 clamp(9px,2.1vh,15px)/1 var(--dc-f);letter-spacing:.42em;color:#e9e6df;text-transform:uppercase;width:92%}
 .dc-sub:before,.dc-sub:after{content:'';flex:1;height:1px;background:rgba(255,255,255,.55)}
 .dc-list{display:flex;flex-direction:column;gap:.2vh;width:92%}
-.dc-b{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;padding:.55vh .9vw .55vh 1.2vw;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.28);color:#fff;font:italic 900 clamp(15px,5.2vh,40px)/1.05 var(--dc-f);text-transform:uppercase;letter-spacing:.01em;text-align:left;cursor:pointer;transition:color .12s;white-space:nowrap}
+.dc-b{text-decoration:none;position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;padding:.55vh .9vw .55vh 1.2vw;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.28);color:#fff;font:italic 900 clamp(15px,5.2vh,40px)/1.05 var(--dc-f);text-transform:uppercase;letter-spacing:.01em;text-align:left;cursor:pointer;transition:color .12s;white-space:nowrap}
 .dc-b .ar{opacity:0;font-style:normal;font-weight:800;transform:translateX(-6px);transition:opacity .12s,transform .12s}
 .dc-b:before,.dc-b:after{content:'';position:absolute;inset:0;z-index:-1;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);opacity:0;transition:opacity .12s}
 .dc-b:before{background:var(--dc-cy)}.dc-b:after{background:var(--dc-yl);transform:translate(.7vw,.9vh);z-index:-2}
@@ -722,6 +722,7 @@ body.ed-dripco #scr-select .cs-side.empty:before{display:none}
         <button class="dc-b" data-mode="versus"><span>Versus CPU</span><span class="ar">&rarr;</span></button>
         <button class="dc-b" data-mode="2p"><span>2 Players</span><span class="ar">&rarr;</span></button>
         <button class="dc-b" id="dcOnline"><span>Online</span><span class="ar">&rarr;</span></button>
+        <a class="dc-b" href="create.html"><span>Create a fighter<small>from $250</small></span><span class="ar">&rarr;</span></a>
       </nav>
     </div>
     <div class="dc-only dc-bar">
@@ -1089,7 +1090,7 @@ const EDITION=(()=>{ let id=null;   /* a site's own address always decides its e
 const MENU_SONG=EDITION.menuSong;
 if(EDITION.hide&&EDITION.hide.includes('drip')){ const b=document.getElementById('btnBossDrip'); if(b){ b.hidden=true; b.style.display='none'; } }
 const DCO=EDITION.id==='dripco';   /* the Dripco look (menus) */
-if(EDITION.id!=='dripfighters'){ document.title=EDITION.title; document.body.classList.add('ed-'+EDITION.id);
+if(EDITION.id!=='dripfighters'){ document.title=EDITION.title; document.body.classList.add('ed-'+EDITION.id); if(EDITION.id==='dripco') document.querySelectorAll('a[href="custom.html"]').forEach(a=>a.href='create.html');
   const am=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(am) am.content=EDITION.title;
   for(const lg of document.querySelectorAll('.logo')){ const a=lg.querySelector('.l1'), b=lg.querySelector('.l2'), t=lg.querySelector('.tag'); if(a) a.textContent=EDITION.l1; if(b) b.textContent=EDITION.l2; if(t) t.textContent=EDITION.tag; } }
 
@@ -3305,7 +3306,7 @@ function buildSelect(){
     b.addEventListener('dblclick',()=>lockPick());
     g.appendChild(b); });
   const rnd=document.createElement('button'); rnd.className='dc-only dc-rnd'; rnd.innerHTML='<b>?</b><span class="nm">Random</span>'; rnd.addEventListener('click',()=>$('selRandom').click()); g.appendChild(rnd);
-  const add=document.createElement('a'); add.className='addtile'; add.id='selAdd'; add.href='custom.html'; add.hidden=true;
+  const add=document.createElement('a'); add.className='addtile'; add.id='selAdd'; add.href=DCO?'create.html':'custom.html'; add.hidden=true;
   add.innerHTML='<b>+</b><span>Your fighter here</span>'; g.appendChild(add);
   syncTabs();
 }
@@ -3734,7 +3735,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='9b3f6c20e1', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='e4a17d93c2', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

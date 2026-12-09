@@ -359,9 +359,9 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
   </div>
 </div>
 
-<audio id="song" src="marvelous.mp3" loop preload="none"></audio>
+<audio id="song" src="animals.mp3" loop preload="none"></audio>
 <script>
-/* Menu song: carries on from where the game's menu was (the game leaves the spot in sessionStorage).
+/* This page's song (Animals). Opened over the game, the game plays it instead.
    Uses the game's own music and sound settings, and the button here changes them for the game too. */
 const EMBED = /[?&]embed=1/.test(location.search) && window.parent !== window;
 /* Opened over the game: the game's own music keeps playing, and "Back" closes the panel */
@@ -380,7 +380,7 @@ if(!EMBED) (() => {
   const on = () => st.music !== false && st.sound !== false;
   try{
     const h = JSON.parse(sessionStorage.getItem('dc_song') || 'null'); sessionStorage.removeItem('dc_song');
-    if(h && typeof h.t === 'number'){
+    if(h && h.file === 'animals.mp3' && typeof h.t === 'number'){
       const seek = () => { song.currentTime = (h.t + (Date.now() - h.at) / 1000) % (song.duration || 1e9); };
       if(song.readyState >= 1) seek(); else { song.addEventListener('loadedmetadata', seek, { once:true }); song.addEventListener('playing', () => { if(song.currentTime < 1) seek(); }, { once:true }); }
     }

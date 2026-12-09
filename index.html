@@ -1137,11 +1137,13 @@ function songResume(){
   s.connect(g); g.connect(AU.mus); s.start(t+0.02,h.off); AU.songSrc=s; AU.songGain=g; AU.songKey=h.key; AU.songT0=t+0.02-h.off; }
 function switchSong(file,b){
   const c=AU.ctx, t=c.currentTime; AU.songHeld=null; AU.musicPaused=false;
+  if(AU.songSrc&&AU.songKey){ const d=AU.songSrc.buffer.duration; (AU.lastPos||(AU.lastPos={}))[AU.songKey]=((t-(AU.songT0||0))%d+d)%d; }   /* where each song was, for songs that pick up again */
+  const off=AU.resumeFor===file&&AU.lastPos&&AU.lastPos[file]||0; AU.resumeFor=null;
   if(AU.songSrc){ const old=AU.songSrc, og=AU.songGain, ok=AU.songKey; try{ og.gain.cancelScheduledValues(t); }catch(e){} og.gain.setTargetAtTime(0,t,AU.fastIn?0.03:0.25); try{ old.stop(t+1.2); }catch(e){}
     if(ok&&ok!==MENU_SONG&&ok!==file) delete AU.bufs[ok]; }   /* free the old stage song's memory */
   if(smallSheets()&&file!==MENU_SONG){ delete AU.bufs[MENU_SONG]; AU.song=null; }   /* phones: the menu song is let go during a fight and loaded again after */
   const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; s.loop=true; g.gain.setValueAtTime(0.0001,t); g.gain.setTargetAtTime(songLevel(),t+0.05,AU.fastIn?0.015:0.3);
-  s.connect(g); g.connect(AU.mus); s.start(t+0.05); AU.songSrc=s; AU.songGain=g; AU.songKey=file; AU.songT0=t+0.05;
+  s.connect(g); g.connect(AU.mus); s.start(t+0.05,off); AU.songSrc=s; AU.songGain=g; AU.songKey=file; AU.songT0=t+0.05-off;
 }
 /* ---- Beat timing: each song's tempo and first beat (measured from the files). Attacks thrown on the beat fill the super meter faster. ---- */
 const SONG_BEATS={'splash.mp3':[86.67,0.2485],'marvelous.mp3':[116.67,0.08],'yahhh.mp3':[77,0.0645],'thismy.mp3':[74.02,0.043],'flee.mp3':[125.31,0.012],'blow.mp3':[70.5,0.3865],'cantgo.mp3':[70,0.0115],'karate.mp3':[120,0.0695]};
@@ -1181,9 +1183,10 @@ function beatCard(mode,cd,k){   /* -> [pump scale, dx, dy, pivotY, sway] */
 /* Where each boss song's hooks sit (seconds into the file), found by matching the song against itself. */
 const SONG_CHORUS={'yahhh.mp3':[[12.5,37.4],[62.4,87.3],[112.3,137.2]]};
 /* Create a fighter opens over the game in a panel, so the menu song keeps playing without a break */
-const CF={el:null};
+const CF={el:null}, CF_SONG='animals.mp3';   /* Create a fighter has its own song; the menu song comes back when the panel closes */
 function cfOpen(){
   if(CF.el){ CF.el.hidden=false; return; }
+  CF.prev=AU.want||MENU_SONG; AU.resumeFor=CF_SONG; wantSong(CF_SONG);
   const d=document.createElement('div'); d.id='cfPanel';
   d.innerHTML='<iframe src="create.html?embed=1" title="Create your fighter" allow="autoplay"></iframe>';
   document.body.appendChild(d); CF.el=d;
@@ -1191,7 +1194,7 @@ function cfOpen(){
   const f=d.querySelector('iframe'); f.addEventListener('load',()=>{ try{ f.contentWindow.focus(); }catch(e){} });
 }
 function cfClose(fromHistory){
-  if(!CF.el) return; CF.el.remove(); CF.el=null;
+  if(!CF.el) return; CF.el.remove(); CF.el=null; AU.resumeFor=CF.prev||MENU_SONG; wantSong(CF.prev||MENU_SONG);
   if(!fromHistory&&history.state&&history.state.cf){ try{ history.back(); }catch(e){} }
 }
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href*="create"]'); if(!a||e.metaKey||e.ctrlKey||e.shiftKey) return;
@@ -3757,7 +3760,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='3fa82c61d0', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='b26e0f47a1', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

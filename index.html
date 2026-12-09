@@ -6,7 +6,7 @@
 <title>Drip Fighters</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800;1,900&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Night street, streetwear drop: asphalt black, chain gold is the one loud color; each fighter brings an accent inside the game world */
@@ -553,6 +553,123 @@ a.mbtn{text-decoration:none}
 .sndHint[hidden]{display:none}.sndHint .ic{width:18px;height:18px}
 @keyframes sndPulse{0%,100%{opacity:.75}50%{opacity:1}}
 .ed-soulja .logo .l1{background:linear-gradient(180deg,#ffffff 0%,#ffd3d3 24%,#ff4b4b 50%,#9b1020 76%,#ff9a9a 100%);-webkit-background-clip:text;background-clip:text;letter-spacing:.02em}
+
+/* ===== DRIPCO EDITION LOOK ===== dark concrete, heavy italic caps, cyan + yellow slanted highlights, pastel-camo splashes (dripcofighters.com only) */
+.dc-only{display:none}
+body.ed-dripco{--dc-cy:#19e3f0;--dc-yl:#ffd23f;--dc-pk:#ff2e8a;--dc-cr:#f1e6d0;--dc-ink:#0b0b0f;--dc-f:"Barlow Condensed","Arial Narrow",sans-serif}
+body.ed-dripco #scr-title{background:#0d0d11 radial-gradient(120% 90% at 30% 20%,#23232a 0,#121216 55%,#0a0a0d 100%)}
+body.ed-dripco #scr-title:before{content:'';position:absolute;inset:0;opacity:.35;background:repeating-radial-gradient(circle at 17% 33%,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),repeating-radial-gradient(circle at 71% 64%,rgba(0,0,0,.25) 0 1px,transparent 1px 4px);pointer-events:none}
+body.ed-dripco #scr-title .t-left,body.ed-dripco #scr-title .t-figs,body.ed-dripco #scr-title .t-corner,body.ed-dripco #scr-title .t-bg,body.ed-dripco #scr-title .t-top{display:none!important}
+body.ed-dripco #scr-title .dc-only{display:block}
+.dc-art{position:absolute;right:0;top:0;bottom:8.5vh;width:min(82vw,calc(91.5vh*1.97));background:url(sprites/dc_title_art.webp?v=bb5804d6) right bottom/auto 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%);mask-image:linear-gradient(90deg,transparent 0,#000 18%)}
+.ph-small .dc-art{background-image:url(sprites/dc_title_artm.webp?v=426a675e)}
+body.ed-dripco .dc-left{position:absolute;left:max(16px,3vw);top:3.2vh;bottom:10vh;width:min(30vw,400px);z-index:3;display:flex!important;flex-direction:column}
+.dc-logo{height:27vh;max-width:100%;object-fit:contain;object-position:left center;align-self:flex-start;filter:drop-shadow(0 .6vh 1.2vh rgba(0,0,0,.6))}
+.dc-sub{display:flex;align-items:center;gap:1.2vw;margin:1.4vh 0 1vh;font:600 clamp(9px,2.1vh,15px)/1 var(--dc-f);letter-spacing:.42em;color:#e9e6df;text-transform:uppercase;width:92%}
+.dc-sub:before,.dc-sub:after{content:'';flex:1;height:1px;background:rgba(255,255,255,.55)}
+.dc-list{display:flex;flex-direction:column;gap:.2vh;width:92%}
+.dc-b{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;padding:.55vh .9vw .55vh 1.2vw;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.28);color:#fff;font:italic 900 clamp(15px,5.2vh,40px)/1.05 var(--dc-f);text-transform:uppercase;letter-spacing:.01em;text-align:left;cursor:pointer;transition:color .12s;white-space:nowrap}
+.dc-b .ar{opacity:0;font-style:normal;font-weight:800;transform:translateX(-6px);transition:opacity .12s,transform .12s}
+.dc-b:before,.dc-b:after{content:'';position:absolute;inset:0;z-index:-1;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);opacity:0;transition:opacity .12s}
+.dc-b:before{background:var(--dc-cy)}.dc-b:after{background:var(--dc-yl);transform:translate(.7vw,.9vh);z-index:-2}
+.dc-b.on{color:var(--dc-ink);border-bottom-color:transparent}.dc-b.on:before,.dc-b.on:after{opacity:1}.dc-b.on .ar{opacity:1;transform:none}
+.dc-b small{font:italic 800 .42em/1 var(--dc-f);letter-spacing:.06em;color:var(--dc-pk);margin-left:.6em;vertical-align:.35em}.dc-b.on small{color:var(--dc-ink)}
+body.ed-dripco .dc-bar{position:absolute;left:0;right:0;bottom:0;height:8.5vh;z-index:3;display:flex!important;align-items:center;justify-content:space-between;padding:0 max(16px,3vw);border-top:1px solid rgba(255,255,255,.28);background:linear-gradient(0deg,rgba(8,8,10,.95),rgba(8,8,10,.6))}
+.dc-bar>div{display:flex;align-items:center;gap:2.4vw}
+.dc-l{display:flex;align-items:center;gap:.8vw;background:none;border:0;color:#e9e6df;font:600 clamp(9px,2.3vh,15px)/1 var(--dc-f);letter-spacing:.32em;text-transform:uppercase;cursor:pointer;padding:1vh .4vw;text-decoration:none}
+.dc-l svg{width:3.2vh;height:3.2vh}.dc-l:hover,.dc-l:focus-visible{color:var(--dc-cy)}
+.dc-camo{width:4.2vh;height:4.2vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23111'/%3E%3Cpath d='M-2 8c8-6 16 0 14 6s-10 6-14 2z' fill='%23ff2e8a'/%3E%3Cpath d='M18 2c8-2 16 4 12 10s-12 2-14-2 0-7 2-8z' fill='%2319e3f0'/%3E%3Cpath d='M4 24c8-4 16 2 12 8s-12 4-14 0 0-6 2-8z' fill='%23ffd23f'/%3E%3Cpath d='M24 20c8-4 18 2 16 10s-14 4-16 0-2-8 0-10z' fill='%23f1e6d0'/%3E%3Cpath d='M22 34c6-2 12 2 10 6H20c-1-3 0-5 2-6z' fill='%23ff2e8a'/%3E%3C/svg%3E") center/cover;border-radius:3px}
+.dc-shop{border:1.5px solid #e9e6df;padding:1.1vh 1.6vw;letter-spacing:.28em}.dc-shop:hover,.dc-shop:focus-visible{background:var(--dc-cy);border-color:var(--dc-cy);color:var(--dc-ink)}
+.dc-b:focus,.dc-b:focus-visible{outline:none}
+body.ed-dripco #scr-title .dc-art{width:min(100vw,calc(91.5vh*1.97));-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%);mask-image:linear-gradient(90deg,transparent 0,#000 14%)}
+body.ed-dripco #scr-title .dc-left:before{content:'';position:absolute;left:-6vw;top:-4vh;bottom:-2vh;right:-3vw;z-index:-1;background:linear-gradient(90deg,rgba(10,10,13,.9) 0,rgba(10,10,13,.7) 75%,rgba(10,10,13,0) 100%);pointer-events:none}
+body.ed-dripco .sndHint{bottom:calc(8.5vh + 10px);left:auto;right:3vw;transform:none;border-radius:0;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);background:var(--dc-cy);color:var(--dc-ink);border:0;font:italic 900 clamp(11px,2.6vh,17px)/1 var(--dc-f);padding:1.2vh 2.4vw;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media (orientation:portrait){ .dc-art{width:100vw;bottom:auto;height:46vh;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 25%);mask-image:linear-gradient(0deg,transparent 0,#000 25%)} .dc-left{top:auto;bottom:10vh;width:auto;right:5vw} .dc-logo{height:15vh} .dc-b{font-size:4.4vh} }
+
+/* Dripco character select (landscape) */
+@media (orientation:landscape){
+body.ed-dripco #scr-select:not([hidden]){display:block!important}
+body.ed-dripco #scr-select{background:#0d0d11 radial-gradient(110% 90% at 25% 30%,#25252c 0,#131317 55%,#0a0a0d 100%)}
+body.ed-dripco #scr-select .dc-only{display:block}
+body.ed-dripco #scr-select .cs-bg,body.ed-dripco #scr-select .cs-logo,body.ed-dripco #scr-select .cs-foot,body.ed-dripco #scr-select .cs-arrow,body.ed-dripco #scr-select .sel-tabs,body.ed-dripco #scr-select .cs-ghost,body.ed-dripco #scr-select .cs-edit{display:none!important}
+body.ed-dripco .dc-cshead{position:absolute;left:0;right:0;top:0;height:12vh;z-index:4;display:flex!important;align-items:center;padding:0 2.4vw}
+.dc-cslogo{height:10vh;width:auto}
+.dc-cstitle{flex:1;margin:0 0 0 3vw;display:flex;align-items:center;gap:1.6vw;font:italic 900 clamp(18px,7.4vh,60px)/1 var(--dc-f);color:var(--dc-cr);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+.dc-cstitle i{color:var(--dc-cy);font-weight:400}
+.dc-back{background:none;border:2px solid #fff;color:#fff;font:italic 900 clamp(11px,3.4vh,24px)/1 var(--dc-f);text-transform:uppercase;padding:1vh 2.4vw;transform:skewX(-14deg);box-shadow:.5vw .6vh 0 var(--dc-yl);cursor:pointer}
+.dc-back span{display:inline-block;transform:skewX(14deg)}.dc-back:hover,.dc-back:focus-visible{background:#fff;color:var(--dc-ink);outline:none}
+body.ed-dripco #scr-select .cs-side{position:absolute!important;left:0;top:12vh;bottom:9vh;width:60vw;overflow:visible;--sc:var(--dc-cy)}
+body.ed-dripco #scr-select:not(.st1) #csSide2,body.ed-dripco #scr-select.st1 #csSide1{display:none!important}
+body.ed-dripco #scr-select .cs-side:before{content:attr(data-nm);position:absolute;left:1vw;top:3vh;font:italic 900 clamp(40px,min(22vh,10vw),200px)/1 var(--dc-f);color:transparent;-webkit-text-stroke:2px rgba(25,227,240,.4);text-transform:uppercase;white-space:nowrap;max-width:32vw;overflow:hidden;pointer-events:none}
+body.ed-dripco #scr-select .cs-side:after{content:'';position:absolute;left:-4vw;bottom:-2vh;width:34vw;height:56vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cpath d='M-20 60c60-40 140-10 150 30s-70 50-120 40-80-40-30-70z' fill='%23ff2e8a'/%3E%3Cpath d='M40 150c70-30 160 10 150 50s-110 40-150 20-40-50 0-70z' fill='%2319e3f0'/%3E%3Cpath d='M-30 230c60-30 130 0 130 30s-80 40-120 30-50-40-10-60z' fill='%23ffd23f'/%3E%3Cpath d='M150 70c50-20 120 10 110 40s-80 30-110 20-30-45 0-60z' fill='%23f1e6d0'/%3E%3Cpath d='M180 240c50-25 120 0 110 30s-90 30-120 20-25-35 10-50z' fill='%23ff2e8a'/%3E%3C/svg%3E") left bottom/contain no-repeat;opacity:.55;transform:rotate(-12deg);pointer-events:none;z-index:-1}
+body.ed-dripco #scr-select .cs-fig{left:0;right:auto;width:32vw;top:2vh;bottom:1vh;z-index:1}
+body.ed-dripco #scr-select .cs-p2 .cs-fig img,body.ed-dripco #scr-select .cs-p2 .cs-fig canvas{scale:1 1}
+body.ed-dripco #scr-select .cs-tag{left:33vw!important;right:auto!important;top:1vh;background:var(--dc-cy);color:var(--dc-ink);border:0;box-shadow:none;font:italic 900 clamp(11px,3.4vh,24px)/1 var(--dc-f);padding:.8vh 2vw .8vh 1.4vw}
+body.ed-dripco #scr-select .cs-tag svg{display:none}body.ed-dripco #scr-select .cs-tag:after{content:'//';margin-left:.6vw;color:var(--dc-yl);font-style:italic}
+body.ed-dripco #scr-select .cs-card{left:33vw;right:0;top:8vh;bottom:0;padding:0;background:none!important;display:flex;flex-direction:column;align-items:flex-start!important;text-align:left!important;gap:0}
+body.ed-dripco #scr-select .cs-name-row{flex-direction:row!important}
+body.ed-dripco #scr-select .cs-name{background:none!important;clip-path:none!important;padding:0;font:italic 900 clamp(30px,min(15vh,7vw),130px)/.9 var(--dc-f);color:var(--dc-cr);white-space:nowrap;text-shadow:0 .5vh 1.4vh rgba(0,0,0,.5);text-transform:uppercase;transform:none}
+body.ed-dripco #scr-select .cs-sub{font:600 clamp(10px,2.9vh,22px)/1 var(--dc-f);letter-spacing:.38em;color:#fff;margin-top:.8vh}
+body.ed-dripco #scr-select .cs-sub:after{display:block;content:'';width:6vw;height:.7vh;background:var(--dc-yl);margin-top:1.4vh}
+body.ed-dripco #scr-select .cs-side.locked .cs-sub:after{content:'READY';width:auto;height:auto;display:inline-block;margin:0 0 0 1vw;background:var(--dc-yl);color:var(--dc-ink);letter-spacing:.1em;padding:.3vh .8vw}
+.cs-blurb{margin:1.4vh 0 1.2vh;font:italic 500 clamp(11px,3vh,22px)/1.15 var(--dc-f);color:#e9e6df}
+body.ed-dripco #scr-select .stats{display:grid!important;grid-template-columns:auto 1fr;width:26vw;row-gap:1vh;direction:ltr!important}
+body.ed-dripco #scr-select .stats>span:nth-child(odd){font:italic 900 clamp(11px,3.3vh,24px)/1 var(--dc-f);text-transform:uppercase;color:#fff;border:1.5px solid rgba(255,255,255,.55);border-right:0;padding:.8vh 1vw;transform:skewX(-14deg);transform-origin:bottom}
+body.ed-dripco #scr-select .stats>span.bar5{display:flex;justify-content:flex-end;align-items:center;gap:.4vw;border:1.5px solid rgba(255,255,255,.55);border-left:0;padding:.8vh 1.2vw;transform:skewX(-14deg);transform-origin:bottom}
+body.ed-dripco #scr-select .bar5 i{width:2.3vw!important;height:2.6vh!important;background:#3a3a40!important;border:0!important;border-radius:0!important}
+body.ed-dripco #scr-select .bar5 i.on{background:var(--dc-cy)!important;box-shadow:none}
+body.ed-dripco #scr-select .moves{display:grid;gap:1vh;margin-top:1.8vh;width:27vw;white-space:nowrap}
+body.ed-dripco #scr-select .moves .mv{display:flex;align-items:center;border:1.5px solid rgba(255,255,255,.55);transform:skewX(-14deg);padding:.6vh 1vw;gap:1vw}
+body.ed-dripco #scr-select .moves em{font:italic 900 clamp(10px,2.8vh,20px)/1 var(--dc-f);text-transform:uppercase;color:#fff;padding-right:1vw;border-right:.5vw solid var(--dc-yl);min-width:6.5vw}
+body.ed-dripco #scr-select .moves b{font:italic 900 clamp(10px,2.8vh,20px)/1 var(--dc-f);text-transform:uppercase;color:#fff}
+body.ed-dripco #scr-select .cs-wait{left:33vw;right:4vw;top:10vh;bottom:10vh;border-color:rgba(25,227,240,.6)}
+body.ed-dripco #scr-select .cs-wait b{color:var(--dc-cy)}
+body.ed-dripco #scr-select .cs-gridwrap{position:absolute;right:2.4vw;top:13vh;width:38vw;max-width:none!important;padding:0;z-index:3}
+body.ed-dripco #scr-select .sel-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.9vw!important}
+body.ed-dripco #scr-select .tile{aspect-ratio:4/5.4;transform:none!important;border:2px solid rgba(255,255,255,.4);background:#141418;box-shadow:none!important}
+body.ed-dripco #scr-select .tile img{inset:0!important;width:100%!important;height:84%!important;object-position:50% 12%}
+body.ed-dripco #scr-select .tile .nm{left:0;right:0;bottom:0;top:auto;height:16%;display:flex;align-items:center;justify-content:center;padding:0!important;background:#0b0b0f!important;border-top:2px solid rgba(255,255,255,.4);font:italic 900 clamp(8px,2.6vh,20px)/1 var(--dc-f)!important;text-transform:uppercase;color:#fff;transform:none}
+body.ed-dripco #scr-select .tile.sel{border:3px solid var(--dc-cy)}
+body.ed-dripco #scr-select .tile.sel:before{content:'';position:absolute;right:4px;top:4px;width:0;height:0;border-left:2.4vh solid transparent;border-top:2.4vh solid var(--dc-yl);z-index:3}
+body.ed-dripco #scr-select .tile .tags{left:0;top:0;right:auto}
+body.ed-dripco #scr-select .tile .tg{background:var(--dc-cy)!important;color:var(--dc-ink)!important;font:italic 900 clamp(8px,2.2vh,16px)/1 var(--dc-f)!important;padding:.4vh .7vw!important;transform:none!important;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
+body.ed-dripco #scr-select .tile .tg.p2{background:var(--dc-pk)!important;color:#fff!important}
+body.ed-dripco #scr-select .tile.edlock::after{content:'';right:4px;top:4px;width:3.6vh;height:3.6vh;background:var(--dc-yl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5' fill='%230b0b0f'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%230b0b0f' stroke-width='2.4'/%3E%3C/svg%3E") center/70% no-repeat;transform:none;filter:none;font-size:0}
+.dc-rnd{position:relative;aspect-ratio:4/5.4;border:2px solid rgba(255,255,255,.4);background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cpath d='M-20 60c60-40 140-10 150 30s-70 50-120 40-80-40-30-70z' fill='%23ff2e8a'/%3E%3Cpath d='M40 150c70-30 160 10 150 50s-110 40-150 20-40-50 0-70z' fill='%2319e3f0'/%3E%3Cpath d='M-30 230c60-30 130 0 130 30s-80 40-120 30-50-40-10-60z' fill='%23ffd23f'/%3E%3Cpath d='M150 70c50-20 120 10 110 40s-80 30-110 20-30-45 0-60z' fill='%23f1e6d0'/%3E%3Cpath d='M180 240c50-25 120 0 110 30s-90 30-120 20-25-35 10-50z' fill='%23ff2e8a'/%3E%3C/svg%3E") center/220% no-repeat;cursor:pointer;padding:0}
+.dc-rnd b{position:absolute;inset:0 0 16%;display:grid;place-items:center;font:italic 900 clamp(24px,13vh,100px)/1 var(--dc-f);color:var(--dc-cr);text-shadow:0 .6vh 0 #0b0b0f}
+.dc-rnd .nm{position:absolute;left:0;right:0;bottom:0;height:16%;display:flex;align-items:center;justify-content:center;background:#0b0b0f;border-top:2px solid rgba(255,255,255,.4);font:italic 900 clamp(8px,2.6vh,20px)/1 var(--dc-f);text-transform:uppercase;color:#fff}
+.dc-rnd:hover,.dc-rnd:focus-visible{border-color:var(--dc-cy);outline:none}
+.dc-hint{position:absolute;right:2.4vw;width:38vw;top:calc(13vh + 2*(38vw - 2.7vw)/4*1.35 + 3vh);margin:0;text-align:center;font:italic 500 clamp(10px,2.7vh,19px)/1 var(--dc-f);color:#e9e6df}
+.dc-hint:empty{display:none!important}
+.dc-hint:before,.dc-hint:after{content:'';display:inline-block;width:3vw;height:.5vh;background:var(--dc-yl);vertical-align:middle;margin:0 1.2vw}
+.dc-lock{position:absolute;right:3vw;bottom:3vh;z-index:4;border:0;background:none;padding:0;cursor:pointer}
+.dc-lock span{position:relative;display:block;padding:1.4vh 4.4vw;font:italic 900 clamp(16px,7.2vh,58px)/1 var(--dc-f);text-transform:uppercase;color:var(--dc-ink)}
+.dc-lock:before,.dc-lock:after{content:'';position:absolute;inset:0;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+.dc-lock:before{background:var(--dc-cy);z-index:1}.dc-lock span{z-index:2}.dc-lock:after{background:var(--dc-yl);transform:translate(.8vw,1vh);z-index:0}
+.dc-lock:hover:before,.dc-lock:focus-visible:before{background:#fff}.dc-lock:focus-visible{outline:none}
+body.ed-dripco .dc-csfoot{position:absolute;left:2.4vw;bottom:2.4vh;right:44vw;display:flex!important;align-items:center;gap:1.2vw;color:#fff;font:italic 800 clamp(10px,2.8vh,20px)/1 var(--dc-f);letter-spacing:.06em;text-transform:uppercase;border-top:2px solid var(--dc-cy);padding-top:1.4vh;z-index:3}
+.dc-csfoot svg{width:3.4vh;height:3.4vh}
+}
+
+/* Dripco skin for the remaining screens: cyan instead of gold, heavy italic caps, concrete backgrounds */
+body.ed-dripco .screen{--gold:#19e3f0;--display:"Barlow Condensed","Arial Narrow",sans-serif}
+body.ed-dripco .screen :is(h1,h2,h3,.btn,.chip,.mbtn,.hbtn,.cs-tag,.p1badge,.opt-row>span:first-child,.l2,.on-code,.bs-name,.stg-name,.vs-name,.res-title){font-style:italic;font-weight:900;letter-spacing:.02em}
+body.ed-dripco .screen.dim,body.ed-dripco #scr-help{background:#0d0d11 radial-gradient(110% 90% at 25% 30%,#25252c 0,#131317 55%,#0a0a0d 100%)!important}
+body.ed-dripco .screen .logo.sm .crown,body.ed-dripco .screen .logo.sm .l1{display:none}
+body.ed-dripco .screen .logo.sm:before{content:'';display:block;width:min(30vw,260px);height:min(16vh,150px);background:url(sprites/dc_logo.webp?v=d29ba2e7) center/contain no-repeat;margin:0 auto}
+body.ed-dripco .screen .logo.sm .l2{display:none}
+body.ed-dripco .btn.primary,body.ed-dripco .chip[aria-pressed="true"],body.ed-dripco .seg .chip[aria-pressed="true"]{background:var(--dc-cy)!important;color:var(--dc-ink)!important;border-color:var(--dc-cy)!important;box-shadow:.5vw .6vh 0 var(--dc-yl)!important}
+body.ed-dripco .btn,body.ed-dripco .chip{border-radius:0!important;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);padding-left:1.4em!important;padding-right:1.4em!important}
+body.ed-dripco .opt-panel{background:rgba(10,10,13,.72)!important;border:1.5px solid rgba(255,255,255,.3)!important;border-radius:0!important}
+body.ed-dripco .opt-row>span:first-child{color:#fff!important;text-transform:uppercase}
+body.ed-dripco #padToast{border-radius:0;background:var(--dc-cy);color:var(--dc-ink);border:0;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);font:italic 900 clamp(11px,2.8vh,18px)/1.15 "Barlow Condensed",sans-serif;padding:1.2vh 2.4vw;bottom:14vh}
+
+body.ed-dripco .bs-cs{background:var(--dc-cy)!important}body.ed-dripco .bs-cs span{color:var(--dc-ink)}
+body.ed-dripco .bs-go{background:var(--dc-cy)!important;color:var(--dc-ink)!important;box-shadow:.6vw .8vh 0 var(--dc-yl)!important;font-style:italic;font-weight:900}
+body.ed-dripco .bs-btn:hover,body.ed-dripco .bs-btn:focus-visible{border-color:var(--dc-cy);color:var(--dc-cy)}
+body.ed-dripco .bs-tile.sel{border-color:var(--dc-cy);box-shadow:0 0 0 2px var(--dc-cy),0 0 22px rgba(25,227,240,.6),0 10px 20px rgba(0,0,0,.55)}
+body.ed-dripco .bs-stats .bar i.on{background:var(--dc-cy);box-shadow:none}
+body.ed-dripco .bs-logo-crown,body.ed-dripco .bs-rcrown{color:var(--dc-cy)}
 </style>
 </head>
 <body>
@@ -576,6 +693,23 @@ a.mbtn{text-decoration:none}
   <div id="perfTip" role="status" hidden><span>Running slow?</span><button class="chip" id="perfLower">Lower quality</button><button class="chip" id="perfX" aria-label="Dismiss">&#10005;</button></div>
 
   <section id="scr-title" class="screen" hidden>
+    <div class="dc-only dc-art" aria-hidden="true"></div>
+    <div class="dc-only dc-left">
+      <img class="dc-logo" src="sprites/dc_logo.webp?v=d29ba2e7" alt="Dripco Fighters">
+      <div class="dc-sub">Main menu</div>
+      <nav class="dc-list" aria-label="Main menu">
+        <button class="dc-b on" data-mode="arcade"><span>Arcade</span><span class="ar">&rarr;</span></button>
+        <button class="dc-b" data-mode="boss" data-boss="draco"><span>Boss fight<small id="dcBossNm">DRACO</small></span><span class="ar">&rarr;</span></button>
+        <button class="dc-b" data-mode="survival"><span>Survival</span><span class="ar">&rarr;</span></button>
+        <button class="dc-b" data-mode="versus"><span>Versus CPU</span><span class="ar">&rarr;</span></button>
+        <button class="dc-b" data-mode="2p"><span>2 Players</span><span class="ar">&rarr;</span></button>
+        <button class="dc-b" id="dcOnline"><span>Online</span><span class="ar">&rarr;</span></button>
+      </nav>
+    </div>
+    <div class="dc-only dc-bar">
+      <div><button class="dc-l" id="dcOpts"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings</button><button class="dc-l" id="dcHelp">How to play</button></div>
+      <div><i class="dc-camo" aria-hidden="true"></i><span class="dc-l" style="cursor:default">Dripco collection</span><a class="dc-l dc-shop" href="https://souljaboydripco.com/" target="_blank" rel="noopener">Shop</a></div>
+    </div>
     <div class="t-bg"></div>
     <div class="t-figs" aria-hidden="true"><img class="t-art" src="sprites/title_art.webp?v=58ca6245" alt=""></div>
     <button class="sndHint" id="sndHint" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Tap anywhere for sound</span></button>
@@ -660,13 +794,17 @@ a.mbtn{text-decoration:none}
 
   <section id="scr-select" class="screen" hidden>
     <div class="cs-bg"></div>
+    <div class="dc-only dc-cshead"><img class="dc-cslogo" src="sprites/dc_logo.webp?v=d29ba2e7" alt=""><h2 class="dc-cstitle"><i>/</i><span id="dcSelTitle">Choose your fighter</span><i>/</i></h2><button class="dc-back" id="dcSelBack"><span>Back</span></button></div>
+    <p class="dc-only dc-hint" id="dcSelHint"></p>
+    <button class="dc-only dc-lock" id="dcSelGo"><span>Lock in &rarr;</span></button>
+    <div class="dc-only dc-csfoot"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg><span>Select fighter</span></div>
     <div class="cs-side cs-p1" id="csSide1">
       <img class="cs-ghost" id="csGhost1" alt="">
       <div class="cs-tag"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.3"/><path d="M3.5 21.5c0-4.7 3.8-8.3 8.5-8.3s8.5 3.6 8.5 8.3z"/></svg><span id="csTag1">Player 1</span></div>
       <div class="cs-fig" id="csFig1"><img id="csImg1" alt=""><canvas id="csAnim1" hidden aria-hidden="true"></canvas><div class="cs-wait" id="csWait1" hidden><b>?</b><span></span></div></div>
       <div class="cs-card" id="csCard1">
         <div class="cs-name-row"><div class="cs-name" id="csName1"></div><input class="cs-name cs-name-in" id="csNameIn1" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Fighter name" hidden><button class="chip cs-edit" id="csEdit1" aria-label="Rename this fighter">&#9998;</button></div>
-        <div class="cs-sub" id="csSub1"></div>
+        <div class="cs-sub" id="csSub1"></div><p class="dc-only cs-blurb" id="csBlurb1"></p>
         <div class="stats" id="csStats1"></div>
         <div class="moves" id="csMoves1"></div>
       </div>
@@ -690,7 +828,7 @@ a.mbtn{text-decoration:none}
       <div class="cs-fig" id="csFig2"><img id="csImg2" alt=""><canvas id="csAnim2" hidden aria-hidden="true"></canvas><div class="cs-wait" id="csWait2" hidden><b>?</b><span></span></div></div>
       <div class="cs-card" id="csCard2">
         <div class="cs-name-row"><div class="cs-name" id="csName2"></div><input class="cs-name cs-name-in" id="csNameIn2" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Fighter name" hidden><button class="chip cs-edit" id="csEdit2" aria-label="Rename this fighter">&#9998;</button></div>
-        <div class="cs-sub" id="csSub2"></div>
+        <div class="cs-sub" id="csSub2"></div><p class="dc-only cs-blurb" id="csBlurb2"></p>
         <div class="stats" id="csStats2"></div>
         <div class="moves" id="csMoves2"></div>
       </div>
@@ -932,6 +1070,7 @@ const EDITION=(()=>{ let id=null;   /* a site's own address always decides its e
   return E; })();
 const MENU_SONG=EDITION.menuSong;
 if(EDITION.hide&&EDITION.hide.includes('drip')){ const b=document.getElementById('btnBossDrip'); if(b){ b.hidden=true; b.style.display='none'; } }
+const DCO=EDITION.id==='dripco';   /* the Dripco look (menus) */
 if(EDITION.id!=='dripfighters'){ document.title=EDITION.title; document.body.classList.add('ed-'+EDITION.id);
   const am=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(am) am.content=EDITION.title;
   for(const lg of document.querySelectorAll('.logo')){ const a=lg.querySelector('.l1'), b=lg.querySelector('.l2'), t=lg.querySelector('.tag'); if(a) a.textContent=EDITION.l1; if(b) b.textContent=EDITION.l2; if(t) t.textContent=EDITION.tag; } }
@@ -2988,14 +3127,14 @@ function startDemo(){
   const i=Math.floor(Math.random()*pool.length); let j=Math.floor(Math.random()*(pool.length-1)); if(j>=i) j++;
   startMatch(pool[i],pool[j],new AI(1),new AI(1),pool[j].stage);
 }
-function goTitle(){ clipStop(); wantSong(MENU_SONG); game.mode='demo'; game.F=null; game.stage=null; setModes(false); show('title'); setTimeout(()=>{ const b=$('playBtn'); if(b&&finePointer) b.focus({preventScroll:true}); },50); }   /* menus are drawn over a still background: no fight runs behind them */
+function goTitle(){ clipStop(); wantSong(MENU_SONG); game.mode='demo'; game.F=null; game.stage=null; setModes(false); show('title'); setTimeout(()=>{ const b=document.body.classList.contains('ed-dripco')?document.querySelector('.dc-b'):$('playBtn'); if(b&&finePointer) b.focus({preventScroll:true}); },50); }   /* menus are drawn over a still background: no fight runs behind them */
 function setModes(open){ const m=$('modes'); m.hidden=!open; $('playBtn').setAttribute('aria-expanded',String(open));
   for(const el of $('scr-title').children) if(el!==m) el.inert=open;   /* the popup is modal: nothing behind it takes focus or clicks */
   if(open&&(finePointer||gp.active)){ const f=m.querySelector('.mcard:not([hidden])'); if(f) f.focus({preventScroll:true}); } }
 function closeModes(){ if($('modes').hidden) return; setModes(false); sfx.ui(); $('playBtn').focus({preventScroll:true}); }
 const sel={mode:null,step:0,cursor:0,picks:[]};
 function chooseMode(mode){ sfx.confirm(); wantSong(mode==='boss'?songFor(BOSS_STAGE):MENU_SONG); game.F=null; game.stage=null; sel.mode=mode; sel.step=0; sel.picks=[]; sel.cursor=0; sel.tab='main'; syncTabs();
-  if(EDITION.featured&&mode!=='boss'){ const fi=ROSTER.findIndex(c=>c.id===EDITION.featured); if(fi>=0&&tabList().includes(fi)) sel.cursor=fi; }   /* a partner edition starts on its partner's fighter */
+  if(EDITION.featured&&mode!=='boss'){ const fi=ROSTER.findIndex(c=>c.id===EDITION.featured); if(fi>=0&&tabList().includes(fi)&&!edLocked(ROSTER[fi])) sel.cursor=fi; }   /* a partner edition starts on its partner's fighter */
   if(mode==='boss'){ cutPrime(); sel.cursor=bossPicks()[0]; }   /* Yahhh starts as soon as the mode is picked */
   show('select'); renderSelect(); }
 let FIG_ASPECT=0.66;   /* widest fighter picture (width / height), measured at boot */
@@ -3046,7 +3185,8 @@ function renderSide(s){
   $('csEdit'+n).hidden=on?(s!==0||NET.myPick!=null):s!==sel.step;
   $('csSub'+n).textContent=f.sub;
   $('csStats'+n).innerHTML=['Power','Speed','Health'].map((l,i)=>`<span>${l}</span><span class="bar5">${[0,1,2,3,4].map(k=>`<i class="${k<f.stats[i]?'on':''}"></i>`).join('')}</span>`).join('');
-  $('csMoves'+n).innerHTML=`Special <b>${f.spName}</b> · Super <b>${f.suName}</b>`;
+  $('csMoves'+n).innerHTML=DCO?`<span class="mv"><em>Special</em><b>${f.spName}</b></span><span class="mv"><em>Super</em><b>${f.suName}</b></span>`:`Special <b>${f.spName}</b> · Super <b>${f.suName}</b>`;
+  if(DCO){ $('csBlurb'+n).textContent=f.blurb||''; el.dataset.nm=f.name; }
 }
 function renderSelect(){
   if(sel.mode==='boss'){ renderBossSel(); return; }
@@ -3059,6 +3199,9 @@ function renderSelect(){
   const boss=sel.mode==='boss', bi=ROSTER.indexOf(bossCh());
   $('selTitle').innerHTML=boss?'<em>Boss</em> · Choose your fighter':sel.step===0?(two?'<em>P1</em> · Character select':'Character select'):(two?'<em>P2</em> · Character select':'Choose your opponent');
   renderSide(0); renderSide(1); drawSelIdle(performance.now());
+  if(DCO){ const sc=$('scr-select'); sc.classList.toggle('st1',sel.step===1);
+    $('dcSelTitle').textContent=sel.step===0?(two?'P1 · Choose your fighter':'Choose your fighter'):(two?'P2 · Choose your fighter':'Choose your opponent');
+    const c=ROSTER[sel.cursor]; $('dcSelHint').textContent=c&&edLocked(c)?`Beat ${c.name} in the Boss fight to unlock`:''; }
   const p1=sel.step===0?sel.cursor:sel.picks[0], p2=boss?bi:sel.step===1?sel.cursor:-1;
   document.querySelectorAll('#selGrid .tile').forEach((t,i)=>{ t.classList.toggle('p1',i===p1); t.classList.toggle('p2',i===p2); t.classList.toggle('sel',i===sel.cursor); t.setAttribute('aria-pressed',i===sel.cursor?'true':'false');
     const tags=[]; if(i===p1) tags.push(`<span class="tg">P1</span>`); if(i===p2&&!(boss&&i===p1)) tags.push(boss?'<span class="tg p2 boss">BOSS</span>':`<span class="tg p2">${two?'P2':'CPU'}</span>`);
@@ -3132,6 +3275,7 @@ function buildSelect(){
     b.addEventListener('click',()=>{ audioInit(); if(sel.mode==='online'&&NET.myPick!=null) return; if(sel.cursor===i&&!isTouch){ lockPick(); return; } sel.cursor=i; sfx.ui(); renderSelect(); });
     b.addEventListener('dblclick',()=>lockPick());
     g.appendChild(b); });
+  const rnd=document.createElement('button'); rnd.className='dc-only dc-rnd'; rnd.innerHTML='<b>?</b><span class="nm">Random</span>'; rnd.addEventListener('click',()=>$('selRandom').click()); g.appendChild(rnd);
   const add=document.createElement('a'); add.className='addtile'; add.id='selAdd'; add.href='custom.html'; add.hidden=true;
   add.innerHTML='<b>+</b><span>Your fighter here</span>'; g.appendChild(add);
   syncTabs();
@@ -3561,7 +3705,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='e05b0255ca', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='42e866a554', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3791,11 +3935,13 @@ function bindUI(){
   $('selNext').addEventListener('click',()=>{ audioInit(); if(renaming) return; selMove(1); });
   bindBossSel();
   $('helpBtn').addEventListener('click',()=>{ audioInit(); show('help'); });
+  $('dcOpts').addEventListener('click',openOpts); $('dcHelp').addEventListener('click',()=>{ audioInit(); show('help'); }); $('dcOnline').addEventListener('click',()=>{ audioInit(); openOnline(); });
+  document.querySelectorAll('.dc-b').forEach(b=>{ const on=()=>{ document.querySelectorAll('.dc-b.on').forEach(x=>x!==b&&x.classList.remove('on')); if(!b.classList.contains('on')){ b.classList.add('on'); sfx.ui&&sfx.ui(); } }; b.addEventListener('pointerenter',on); b.addEventListener('focus',on); });
   $('helpClose').addEventListener('click',()=>{ show('title'); });
   $('stgBack').addEventListener('click',()=>{ audioInit(); sfx.ui(); if(sel.mode==='online'){ NET.myPick=null; netSend({t:'pick',id:null}); show('select'); renderSelect(); return; } sel.cursor=sel.picks.pop()??0; sel.step=1; show('select'); renderSelect(); });
   $('stgGo').addEventListener('click',()=>pickStage());
   $('selBack').addEventListener('click',()=>{ if(sel.mode==='online'){ if(NET.myPick!=null){ NET.myPick=null; netSend({t:'pick',id:null}); sfx.ui(); renderSelect(); } else netLeave(); return; } if(sel.step===1){ sel.step=0; sel.cursor=sel.picks.pop()??0; renderSelect(); } else goTitle(); });
-  $('selGo').addEventListener('click',lockPick);
+  $('selGo').addEventListener('click',lockPick); $('dcSelGo').addEventListener('click',lockPick); $('dcSelBack').addEventListener('click',()=>$('selBack').click());
   $('selRandom').addEventListener('click',()=>{ audioInit(); const L=tabList(); sel.cursor=L.length?pick(L):sel.cursor; renderSelect(); lockPick(); });
   $('scr-vs').addEventListener('click',beginMatch);
   bindCutscene();

@@ -126,6 +126,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cy)}
 .faq summary{cursor:pointer;font-weight:800;font-size:20px}
 .faq p{margin:8px 0 0;color:var(--muted)}
 .hidden{display:none!important}
+body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:none!important}
+.tier li b{color:var(--yl)}
 
 @media (max-width:720px){
   body{font-size:18px}
@@ -150,12 +152,12 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cy)}
 
   <header class="hero">
     <h1>Create your <em>fighter</em></h1>
-    <p>Pick your Dripco fit and send a photo. In 48 hours you're a playable fighter with your face and your name, and we ship you the real clothes too.</p>
+    <p>Pick your Dripco fit and send a photo. In 48 hours you're a playable fighter with your face and your name.</p>
   </header>
   <ul class="perks">
     <li><b>Your face</b>Built from your photo</li>
     <li><b>Your fit</b>A Dripco top and bottom</li>
-    <li><b>The real clothes</b>Shipped to your door</li>
+    <li><b>Free shirt</b>With the Full Fighter</li>
     <li><b>48 hours</b>From payment to playable</li>
   </ul>
 
@@ -173,8 +175,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cy)}
         <input type="radio" name="package" value="Quick Fighter" data-price="250" data-key="quick" checked>
         <div class="nm">Quick Fighter</div>
         <div class="price">$250</div>
-        <div class="eta">Playable in 48 hours · clothes included</div>
-        <ul><li>Your face, your name, your Dripco fit</li><li>Fight stance and walk</li><li>Punch combo and kick</li><li>Block, getting hit, knockdown</li><li>Your own win pose</li></ul>
+        <div class="eta">Playable in 48 hours</div>
+        <ul><li>Your face, your name, your Dripco fit</li><li>Fight stance and walk</li><li>Punch combo and kick</li><li>Block, getting hit, knockdown</li></ul>
         <div class="note">Jumps, crouch and sweep use stand-in moves. Upgrade to Full any time for the $200 difference.</div>
       </label>
       <label class="tier">
@@ -182,8 +184,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cy)}
         <input type="radio" name="package" value="Full Fighter" data-price="450" data-key="full">
         <div class="nm">Full Fighter</div>
         <div class="price">$450</div>
-        <div class="eta">Playable in 48 hours · clothes included</div>
-        <ul><li>Everything in Quick</li><li>Sweep, jump and jump attacks</li><li>Crouch and crouch punch</li><li>Your own signature special move</li><li>A super finisher</li></ul>
+        <div class="eta">Playable in 48 hours · free shirt</div>
+        <ul><li>Everything in Quick, plus sweep, jumps and crouch</li><li>Your own fight intro</li><li>Your own win pose</li><li>Your signature special move and a super finisher</li><li><b>Free Dripco shirt</b>: the top you pick, shipped to you</li></ul>
       </label>
     </div>
 
@@ -214,11 +216,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cy)}
     </div>
     <p class="tips">Good light, facing the camera, hair and accessories how you want them in the game. You don't need to be wearing Dripco. We dress your fighter in the fit you picked.</p>
 
-    <h2><span class="n">6</span>Your name and signature</h2>
+    <h2><span class="n">6</span>Your name and moves</h2>
     <div class="grid">
       <div class="field"><label for="fname">Fighter name <i>(on the select screen)</i></label><input type="text" id="fname" name="fighter_name" maxlength="16" required></div>
-      <div class="field full"><label for="win">Your win pose <i>(what you do after a KO: a dance, a flex, a taunt)</i></label><textarea id="win" name="win_pose" maxlength="600" placeholder="e.g. hits the Crank That, then points at the camera"></textarea></div>
-      <div class="field full hidden" id="specialField"><label for="special">Your signature special move <i>(Full Fighter: a projectile, a dash, a move you're known for)</i></label><textarea id="special" name="special_move" maxlength="600"></textarea></div>
+      <div class="field full fullOnly"><label for="intro">Your fight intro <i>(how you walk in before the fight)</i></label><textarea id="intro" name="fight_intro" maxlength="600" placeholder="e.g. walks in counting money, tosses it in the air"></textarea></div>
+      <div class="field full fullOnly"><label for="win">Your win pose <i>(what you do after a KO: a dance, a flex, a taunt)</i></label><textarea id="win" name="win_pose" maxlength="600" placeholder="e.g. hits the Crank That, then points at the camera"></textarea></div>
+      <div class="field full fullOnly"><label for="special">Your signature special move <i>(a projectile, a dash, a move you're known for)</i></label><textarea id="special" name="special_move" maxlength="600"></textarea></div>
+      <p class="tips field full quickOnly">Want your own fight intro, win pose and special move? Go Full Fighter.</p>
     </div>
 
     <h2><span class="n">7</span>Who can play it?</h2>
@@ -232,27 +236,32 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cy)}
       <div class="field hidden" id="creditField" style="margin-top:10px"><label for="credit">Credit me as <i>(name or @handle on the card)</i></label><input type="text" id="credit" name="credit_as" maxlength="30" placeholder="@yourhandle"></div>
     </div>
 
-    <h2><span class="n">8</span>Contact and shipping</h2>
+    <h2><span class="n">8</span><span id="contactTtl">Contact</span></h2>
     <div class="grid">
       <div class="field"><label for="name">Full name</label><input type="text" id="name" name="name" autocomplete="name" required></div>
       <div class="field"><label for="email">Email <i>(your unlock code goes here)</i></label><input type="email" id="email" name="email" autocomplete="email" required></div>
-      <div class="field full"><label for="addr1">Street address</label><input type="text" id="addr1" name="address_1" autocomplete="address-line1" required></div>
+    </div>
+    <div class="fullOnly" id="shipBox">
+    <p class="tips" style="margin:14px 0 8px">Where should we ship your free shirt?</p>
+    <div class="grid">
+      <div class="field full"><label for="addr1">Street address</label><input type="text" id="addr1" name="address_1" autocomplete="address-line1"></div>
       <div class="field full"><label for="addr2">Apt, suite <i>(optional)</i></label><input type="text" id="addr2" name="address_2" autocomplete="address-line2"></div>
     </div>
     <div class="grid g3" style="margin-top:12px">
-      <div class="field"><label for="city">City</label><input type="text" id="city" name="city" autocomplete="address-level2" required></div>
-      <div class="field"><label for="state">State</label><input type="text" id="state" name="state" autocomplete="address-level1" maxlength="20" required></div>
-      <div class="field"><label for="zip">ZIP</label><input type="text" id="zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></div>
+      <div class="field"><label for="city">City</label><input type="text" id="city" name="city" autocomplete="address-level2"></div>
+      <div class="field"><label for="state">State</label><input type="text" id="state" name="state" autocomplete="address-level1" maxlength="20"></div>
+      <div class="field"><label for="zip">ZIP</label><input type="text" id="zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"></div>
     </div>
     <div class="grid" style="margin-top:12px">
       <div class="field"><label for="phone">Phone <i>(for the shipping label, optional)</i></label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
+    </div>
     </div>
 
     <h2><span class="n">9</span>The rules</h2>
     <div class="panel">
       <ul class="rules">
         <li><b>Real people only, with a yes.</b> The photos have to be you, someone 18+ who agreed, or your own child. No celebrities, and no characters from movies, games or shows.</li>
-        <li><b>48 hours starts when payment clears</b>, for both packages. Your clothes ship separately, usually within a week.</li>
+        <li><b>48 hours starts when payment clears</b>, for both packages. A Full Fighter's free shirt ships separately, usually within a week.</li>
         <li><b>One round of changes</b> is included once you see your fighter.</li>
         <li><b>Full refund</b> if we can't take your order. US shipping only for now.</li>
         <li>Your fighter comes as an <b>unlock code</b> by email. Enter it in the game's Settings to play, on any device.</li>
@@ -283,8 +292,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cy)}
 
   <h2>Questions</h2>
   <div class="faq">
-    <details><summary>Do I get the real clothes?</summary><p>Yes. The top and bottoms you pick ship to you in the size you choose. They're included in both packages.</p></details>
-    <details><summary>Can I upgrade a Quick Fighter later?</summary><p>Yes, for the $200 difference. We add the rest of the moves, your special and a super to the same fighter.</p></details>
+    <details><summary>Do I get the real clothes?</summary><p>Full Fighters get the top they picked as a free Dripco shirt, shipped in their size. Want the bottoms too? They're in the <a href="https://souljaboydripco.com/" target="_blank" rel="noopener">Dripco store</a>.</p></details>
+    <details><summary>Can I upgrade a Quick Fighter later?</summary><p>Yes, for the $200 difference. We add the rest of the moves, your intro, win pose, special and super to the same fighter, and send your free shirt.</p></details>
     <details><summary>Can I play my fighter online?</summary><p>Yes. Pick your fighter in an online match and your opponent sees it too.</p></details>
     <details><summary>What if I don't like how it came out?</summary><p>You get one round of changes. Tell us what's off and we'll fix it.</p></details>
     <details><summary>Can I switch between private and public later?</summary><p>Any time. Ask, and we add your fighter to the public roster or take it off. You keep playing it with your code either way.</p></details>
@@ -344,7 +353,7 @@ function buildItems(list, box, optBox, kind){
     optBox.innerHTML =
       `<div class="row"><span class="lb">Color</span><span class="chips">${p.colors.map(c => `<label><input type="radio" name="${kind}_color" value="${esc(c)}"${p.colors.length === 1 ? ' checked' : ''}><span>${esc(c)}</span></label>`).join('')}</span>
         <a class="shop" href="${STORE + p.url}" target="_blank" rel="noopener">See it in the store ↗</a></div>
-       <div class="row"><span class="lb">Size</span><span class="chips">${p.sizes.map(s => `<label><input type="radio" name="${kind}_size" value="${s}"><span>${s}</span></label>`).join('')}</span></div>`;
+       ${kind === 'top' ? `<div class="row sizeRow"><span class="lb">Shirt size</span><span class="chips">${p.sizes.map(s => `<label><input type="radio" name="${kind}_size" value="${s}"><span>${s}</span></label>`).join('')}</span></div>` : ''}`;
     optBox.classList.remove('hidden'); update();
   });
   optBox.addEventListener('change', e => {
@@ -357,7 +366,7 @@ function buildItems(list, box, optBox, kind){
 buildItems(TOPS, $('tops'), $('topOpts'), 'top');
 buildItems(BOTTOMS, $('bottoms'), $('bottomOpts'), 'bottom');
 
-const desc = k => { const p = pick[k]; return p.item ? `${p.item.name}${p.color ? ', ' + p.color : ''}${p.size ? ', ' + p.size : ''}` : ''; };
+const desc = k => { const p = pick[k], sz = k === 'top' && pkg().dataset.key === 'full' && p.size; return p.item ? `${p.item.name}${p.color ? ', ' + p.color : ''}${sz ? ', size ' + p.size : ''}` : ''; };
 const pkg = () => form.querySelector('input[name=package]:checked');
 const isKid = () => form.querySelector('input[name=based_on]:checked').value.startsWith('My child');
 function update(){
@@ -367,7 +376,8 @@ function update(){
   $('kidNote').classList.toggle('hidden', !kid);
   $('creditField').classList.toggle('hidden', !pubR.checked);
   const pk = pkg();
-  $('specialField').classList.toggle('hidden', pk.dataset.key !== 'full');
+  document.body.classList.toggle('pk-full', pk.dataset.key === 'full'); document.body.classList.toggle('pk-quick', pk.dataset.key !== 'full');
+  $('contactTtl').textContent = pk.dataset.key === 'full' ? 'Contact and shipping' : 'Contact';
   $('sum').textContent = '$' + pk.dataset.price;
   $('topField').value = desc('top'); $('bottomField').value = desc('bottom'); $('totalField').value = pk.dataset.price;
   const t = desc('top'), b = desc('bottom');
@@ -409,20 +419,22 @@ function fail(msg, el){ $('err').textContent = msg; (el || $('err')).scrollIntoV
 
 form.addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = '';
+  const full = pkg().dataset.key === 'full';
   for(const [k, label, box] of [['top', 'top', 'tops'], ['bottom', 'bottoms', 'bottoms']]){
     const p = pick[k];
     if(!p.item) return fail(`Pick your ${label}.`, $(box));
     if(!p.color) return fail(`Pick a color for your ${label}.`, $(k + 'Opts'));
-    if(!p.size) return fail(`Pick a size for your ${label}.`, $(k + 'Opts'));
+    if(k === 'top' && full && !p.size) return fail('Pick a size for your free shirt.', $(k + 'Opts'));
   }
   if(!shrunk.photo1) return fail('Add a front, full-body photo.', form.querySelector('.photos'));
   if(!shrunk.photo2) return fail('Add a face close-up.', form.querySelector('.photos'));
-  const need = [['fname', 'a fighter name'], ['name', 'your full name'], ['email', 'your email'], ['addr1', 'your street address'], ['city', 'your city'], ['state', 'your state'], ['zip', 'your ZIP code']].find(([id]) => !$(id).value.trim());
+  const need = [['fname', 'a fighter name'], ['name', 'your full name'], ['email', 'your email']].concat(full ? [['addr1', 'your street address'], ['city', 'your city'], ['state', 'your state'], ['zip', 'your ZIP code']] : []).find(([id]) => !$(id).value.trim());
   if(need) return fail('Add ' + need[1] + '.', $(need[0]));
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())) return fail('That email doesn’t look right.', $('email'));
   if(!$('agree').checked) return fail('Agree to the rules to place your order.', $('agree'));
   update(); const id = orderId(); $('orderId').value = id;
   const fd = new FormData(form);
+  if(!full) for(const n of ['address_1', 'address_2', 'city', 'state', 'zip', 'fight_intro', 'win_pose', 'special_move', 'top_size']) fd.delete(n);
   for(const n of ['photo1', 'photo2', 'photo3']){ fd.delete(n); if(shrunk[n]) fd.append(n, shrunk[n], `${id}-${n}.jpg`); }
   const go = $('go'); go.disabled = true; go.textContent = 'Sending…';
   try{

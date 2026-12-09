@@ -41,6 +41,12 @@ h2 small{font:600 17px var(--f);color:var(--muted);text-transform:none}
 /* clothes */
 .items{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .items.b3{grid-template-columns:repeat(5,1fr)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cats button{font:800 16px var(--f);letter-spacing:.03em;text-transform:uppercase;color:var(--ink);background:rgba(22,22,28,.9);border:1px solid #47444f;padding:6px 12px;cursor:pointer}
+.cats button span{color:var(--muted);font-weight:600}
+.cats button.on{background:var(--yl);border-color:var(--yl);color:var(--dark)}
+.cats button.on span{color:rgba(0,0,0,.55)}
+.item.off{display:none}
 .item{position:relative;display:flex;flex-direction:column;cursor:pointer;background:var(--panel);border:2px solid var(--line);padding:0 0 8px;transition:border-color .12s,transform .12s;text-align:left;color:inherit;font:inherit}
 .item:hover{border-color:#55525f;transform:translateY(-2px)}
 .item input{position:absolute;opacity:0;pointer-events:none}
@@ -133,8 +139,11 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
   body{font-size:18px}
   .top img{height:40px}
   .perks{grid-template-columns:1fr 1fr}
-  .items{grid-template-columns:repeat(5,minmax(124px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -18px;padding-left:18px;padding-right:18px}
-  .items.b3{grid-template-columns:repeat(3,minmax(124px,1fr))}
+  .items,.items.b3{grid-template-columns:repeat(3,1fr);gap:8px}
+  .item .nm{font-size:15px;padding:6px 7px 1px}
+  .item .pr{font-size:13px;padding:0 7px}
+  .cats{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 12px;padding:0 18px 4px}
+  .cats button{white-space:nowrap;font-size:15px}
   .item{scroll-snap-align:start}
   .grid,.grid.g3,.tiers{grid-template-columns:1fr}
   .bar .sum{font-size:28px}
@@ -190,6 +199,13 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
     </div>
 
     <h2><span class="n">2</span>Pick your top</h2>
+    <div class="cats" id="topCats" role="tablist">
+      <button type="button" data-cat="all" class="on">All <span></span></button>
+      <button type="button" data-cat="hoodie">Hoodies &amp; sweatshirts <span></span></button>
+      <button type="button" data-cat="tee">Tees <span></span></button>
+      <button type="button" data-cat="tank">Tanks <span></span></button>
+      <button type="button" data-cat="women">Women's <span></span></button>
+    </div>
     <div class="items" id="tops"></div>
     <div class="opts" id="topOpts"></div>
 
@@ -310,21 +326,78 @@ const PAY = {
 const STORE = 'https://souljaboydripco.com/products/';
 const IMG = 'https://imgproxy.fourthwall.dev/';
 const TOPS = [
-  { id:'camo-hoodie', name:'Camo Hoodie', price:80, url:'souljaboydripco-unisex-camo-hoodie',
+  { cat:'hoodie', id:'camo-hoodie', name:"Camo Hoodie", price:80, url:'souljaboydripco-unisex-camo-hoodie',
     img:'SDy2tmj91apLSXyuzzKKqgZn3e9HuwGbDikk0T3Aqx8/w:1200/sm:1/enc/tTl8SkbtlWkghjLy/1-cu9EdjLQfhjs6R/Vs8QWJ86u0saLPOF/AVbeDLAsU7fsHwAa/9VOaaNB9scdEgLR-/fhX8j6KApWBTYN4_/StLkL-RT4EDFGcl2/JSfkfVyIcTIaoZzd/GdgfmIp3Hszv5H-j/BLPdDm5pav-twQol/IB6dLT0fJZ8yduR0/nsNIGPfSB4dwTV47/m-AylmcxE46iNdan/3KiQrg.png',
-    colors:['All-over camo print'], sizes:['2XS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL'] },
-  { id:'graffiti-sweatshirt', name:'Graffiti Logo Sweatshirt', price:50, url:'dripco-graffiti-logo-sweatshirt',
-    img:'VHMt56nshtuc7nboTEolemFxFGZdOQifrgWWqm9A_PQ/w:1200/sm:1/enc/IYXub_O5gN930pkG/Ze4IUWr0DnDSbpy3/adgpqEVsxrYvrZzO/e9uniXh4loceRJIE/uirdINnvm4Yv7Kmv/6q_OlBSM17IUvfmH/5-fj0OpeOxKrMay4/dOGNQAWwTWw7L36D/ntokajn_3cw-yqd1/94RH0idOvCXOtoCj/c3xxP2cCC_ULylFo/6VwdiGmiSaYPnJoA/8H5wKXbLpEuO85xg/xqqogwE0t35qTTbi/7TKjmqFOm3E.png',
-    colors:['Black','White','Royal Blue','Red','Bottle Green','Deep Charcoal Grey','French Navy','Grey Melange'], sizes:['S','M','L','XL','XXL'] },
-  { id:'logo-tee', name:'DRIPCO Logo Tee', price:40, url:'dripco-logo-tee-3',
-    img:'Y243eDTZInzKSd5EaeXoRzmJ4zuV7xdCmlC3F_WERkA/w:1200/sm:1/enc/eLGZaXoyoQp-IKHC/19De2DVyVWkLA2-u/scL4IsGl0p5a2NzT/jS-WMfFCqYkksgbR/B89kHT3Xc7M8-Ia_/_WsStfCDQd-5uWK7/6A0PxV2voB1BROQu/qkSmlqmkW7388LVG/GxNqtqATOVn3xTyA/TRrOmC_7iGwPLAvI/-Psj9ok-sL-UJrrp/9TvnjXaQqr1N8pS0/gdbLn9_rBzbCdAps/6YXfKQ.png',
-    colors:['Black','Crunchberry','Burnt Orange','Red','Mystic Blue','Violet','Chalky Mint'], sizes:['S','M','L','XL','2XL','3XL','4XL'] },
-  { id:'atlanta-hoodie', name:'Atlanta Hoodie', price:100, url:'dripco-atlanta-hoodie',
+    colors:["All-over camo print"], sizes:["2XS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"] },
+  { cat:'hoodie', id:'atlanta-hoodie', name:"Atlanta Hoodie", price:100, url:'dripco-atlanta-hoodie',
     img:'OKxzS_SysiIx-8OQkLKz3iXjHsA9UTaBu7i1wz4WAaQ/w:1200/sm:1/enc/OFpMzi9mac1wSHrz/-Jk-2tAgaO1mWKOq/Z0HdD8FTse5W9wKV/PlqXHlVsfDHF4QJG/IqV62zmKtpIHtFV5/n2uZbxl5oe_AdT58/JMi_pE5SrB7N6iGa/B2_h_deX5Zlv-SXC/BqypD1EyscyY3YUU/O9yBnmxC3AkanpQg/wI4FYnknNMFqz5Jb/Y3tx6kP1A4mBmaUT/K0sZpOzNPG-B3KNE/4NvhypRppARTx3n4/w7e1-CUj5CM.png',
-    colors:['Black','French Navy','White'], sizes:['S','M','L','XL','2XL'] },
-  { id:'luxury-tank', name:'Luxury Tank', price:40, url:'dripco-luxury-tank',
+    colors:["Black", "French Navy", "White"], sizes:["S", "M", "L", "XL", "2XL"] },
+  { cat:'hoodie', id:'logo-hoodie', name:"DRIPCO Logo Hoodie", price:60, url:'dripco-logo-hoodie-2',
+    img:'ZR0VM8VBCW-h3KW5tpKLul8OoyjCDaSyf3tQe13Z7vY/w:1200/sm:1/enc/JT-7XHCfOQf6AFP8/NRzc0fZDfGsHVyn9/tnIM7I8RURlZEdrc/BFKq7SaT5SnqtU5D/qchhdeMtgpcK9ntx/OrwTf9qeERfmPoQh/F8SMiGbpPUNCn5Ta/Ft2sQNf3HJ72EDE8/Z3-k3paC95DoyhCJ/QFXcPqNzbKc090ma/VySR0AvBRZl70UQB/2e9MtjVdGprR9knB/2sE9r-vazwcJuAaH/9a8mOg.png',
+    colors:["Black", "Light Pink", "Sky Blue", "Dusty Rose", "Purple", "Team Royal", "Team Red", "Team Gold", "Forest Green", "Carbon Grey", "Military Green"], sizes:["S", "M", "L", "XL", "2XL", "3XL"] },
+  { cat:'hoodie', id:'drip-hoodie', name:"DRIP Hoodie", price:49, url:'drip-hoodie',
+    img:'opVHfhuM1jfYL6LXHpLtttg7637IN12SpjaMOYmYj9o/w:1200/sm:1/enc/dIyQ-mNU6DncmF60/MRzcNYvL7XNrhffj/pmCHUXnf8PsBRy3x/jLZFuz4mBY-MjzMk/Ryzv5IUgOB8-77hJ/D-_Qlorjk5MmarCT/GWfUxPBTcU4qgKhI/PbqgXAXzfQmXuo96/8Q4C5ZdcA8mUIc4a/D0P7OrsAKWteKPDU/Rr_vciGfIrj28Q3j/yVK34u4x53RHp6H7/StntBC2dQ2cXNI_B/JhB_iu1_alo0Jv3M/bOkdmCvQWBU.png',
+    colors:["Team Royal", "Carbon Grey", "Black", "Forest Green", "Purple", "Military Green", "Team Red", "Adobe", "Dusty Rose", "Team Gold", "Sky Blue"], sizes:["S", "M", "L", "XL", "2XL", "3XL"] },
+  { cat:'hoodie', id:'luxury-sweatshirt', name:"Luxury Sweatshirt", price:80, url:'dripco-luxury-sweatshirt',
+    img:'5uTziOVamUMZ5TszyRvCYwYRH_o7RcHBx3ylZOv7Sqk/w:1200/sm:1/enc/mPDZ5Zg3f2Fk2x-l/dInNHRBFBFSRGg7z/WnEV5JbB9S036_t6/4VaVzk123Gr1yf6v/bw7qGMgw8JfsTAPc/XVfE6IuRpN16572d/fFKnsNCxbvqBLEZy/W1FvVFCaXfE9GBoB/bD-KN3ymktOOuQke/OzxHiVf-_fLJPDAW/detJ7NSq586-X47e/OBeTCLx3a0u5utrx/f7394VN7-pOFBmDO/Y7FOHuuPxeX6qdA2/bVJl3Dbk0Kg.png',
+    colors:["Black", "Navy", "Maroon", "Green", "Purple", "Royal", "Red"], sizes:["S", "M", "L", "XL", "2XL"] },
+  { cat:'hoodie', id:'graffiti-sweatshirt', name:"Graffiti Logo Sweatshirt", price:50, url:'dripco-graffiti-logo-sweatshirt',
+    img:'VHMt56nshtuc7nboTEolemFxFGZdOQifrgWWqm9A_PQ/w:1200/sm:1/enc/IYXub_O5gN930pkG/Ze4IUWr0DnDSbpy3/adgpqEVsxrYvrZzO/e9uniXh4loceRJIE/uirdINnvm4Yv7Kmv/6q_OlBSM17IUvfmH/5-fj0OpeOxKrMay4/dOGNQAWwTWw7L36D/ntokajn_3cw-yqd1/94RH0idOvCXOtoCj/c3xxP2cCC_ULylFo/6VwdiGmiSaYPnJoA/8H5wKXbLpEuO85xg/xqqogwE0t35qTTbi/7TKjmqFOm3E.png',
+    colors:["Black", "White", "Royal Blue", "Red", "Bottle Green", "Deep Charcoal Grey", "French Navy", "Grey Melange"], sizes:["S", "M", "L", "XL", "XXL"] },
+  { cat:'hoodie', id:'monogram-sweatshirt', name:"White Monogram Sweatshirt", price:50, url:'white-dripco-monogram-sweatshirt',
+    img:'wM7qds_E7A6lnqg5L3lwb5u3lOMYl8yGxoaX005oVOY/w:1200/sm:1/enc/9svS_HLwWDSQ6C_u/XQGiQjUc64RJIHbG/krYcRJSi-mO8Xyn5/ae803I0tCh-4mdmh/9tvyqU2bUReMI7Ly/A8quht7iBVH57xVe/4Q-BaNTq1cGpa7Lf/IqpqJkJAZRvT5sBl/GbhFrGfOgQdHy7hT/m1-qNxQ9cvKxMD7w/OS2Uyo7Q7vnduyA3/xWShMMXFHJouU9Q4/EP8HfeYszggccz78/mHFPPA.png',
+    colors:["All-over monogram print"], sizes:["2XS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"] },
+  { cat:'hoodie', id:'trap-birds-sweatshirt', name:"Trap Birds Sweatshirt", price:50, url:'trap-birds-sweatshirt',
+    img:'vXOSV8D6vLMVp-jstvIaSdQfIcxYcfpLMQvCYn-BGqQ/w:1200/sm:1/enc/CIBdRmuDGDRpFutv/gcUASkFkuNsokGUx/zPH4lwKw7vGAPBEA/tP69otCrPE2MdmbD/cC4ekZHyRinwZuyV/7oHIxUAn5G4dTBTo/DDPIfK0On71-aE5U/qIxbidnvdu162t0M/Yeub0fn3tZLI1Nz0/pLHImp2NOlIOGKjM/htB66MbgUWBXHWtz/-cqDehBfrkTTVIrc/ADQNWkhTjTYf5tsh/YnZm3A.png',
+    colors:["Black", "Carbon Grey", "Team Red", "Forest Green", "Dusty Rose", "Khaki", "Team Royal", "Adobe"], sizes:["S", "M", "L", "XL", "2XL", "3XL"] },
+  { cat:'tee', id:'logo-tee', name:"DRIPCO Logo Tee", price:40, url:'dripco-logo-tee-3',
+    img:'Y243eDTZInzKSd5EaeXoRzmJ4zuV7xdCmlC3F_WERkA/w:1200/sm:1/enc/eLGZaXoyoQp-IKHC/19De2DVyVWkLA2-u/scL4IsGl0p5a2NzT/jS-WMfFCqYkksgbR/B89kHT3Xc7M8-Ia_/_WsStfCDQd-5uWK7/6A0PxV2voB1BROQu/qkSmlqmkW7388LVG/GxNqtqATOVn3xTyA/TRrOmC_7iGwPLAvI/-Psj9ok-sL-UJrrp/9TvnjXaQqr1N8pS0/gdbLn9_rBzbCdAps/6YXfKQ.png',
+    colors:["Black", "Crunchberry", "Burnt Orange", "Red", "Mystic Blue", "Violet", "Chalky Mint"], sizes:["S", "M", "L", "XL", "2XL", "3XL", "4XL"] },
+  { cat:'tee', id:'logo-tee-classic', name:"DRIPCO Logo Tee (Classic)", price:30, url:'dripco-logo-tee-2',
+    img:'LSmZlSqfqJNTSlMI_MAdZh2WWHrLtnGLh9X4O8ALfY0/w:1200/sm:1/enc/py1qZu2fTp6FeDQK/cXRmsNJt29brT5L_/MWwmok5VMKdzRL3V/Znh3byykxgisw7cy/NZFsWUbjJgyaCRZu/38NRgxdnTtgFMt1u/yu2hwu5Ypk_cbfgJ/zTwuy1xE5zCNeq6F/Ye0gsdZknvhnk-qJ/lI5dOnavPS9XSPGu/I4M-D9SCD0vPx3TX/-J9S-D_HXVYDNzMh/8rdYWnBKG0f7YKt6/Cj9phjC-M98REQMV/iBVgvkRkPHc.png',
+    colors:["Black", "Charity Pink", "Heather Kelly", "Heather Team Purple", "Mint", "Red", "True Royal", "Orange", "Heather Yellow Gold", "Turquoise"], sizes:["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"] },
+  { cat:'tee', id:'tiktok-tee', name:"DRIPCO TikTok Tee", price:40, url:'dripco-tee-tiktok',
+    img:'PrIllZhGsba6VLSHpcM9q2_snQNFpA-wPzZD-t29MGU/w:1200/sm:1/enc/-KAd2f-ayHNq3zDI/cn48z7z1u7veaFC5/1EeVnRf80hCoTZZK/S9CTVy8DoTFChiuf/R3zGeXsXsrFc6BBz/to5Wok3EoSP9Jx6m/iVJUaN6V9XGDqnd5/XV-TyewJ2SJOTy9L/gv8DPnZzOKqGYP67/L0XyVZgfENp5qHnc/sHjQE06NSF4OO1hv/L9grMugwfK-CSnIU/dw0dmSjKTcHAMhUR/Nt2afw.png',
+    colors:["Black", "Crunchberry", "White", "Red", "Flo Blue", "Mustard", "Burnt Orange", "Bay", "Lagoon Blue"], sizes:["S", "M", "L", "XL", "2XL", "3XL", "4XL"] },
+  { cat:'tee', id:'luxury-tee', name:"Luxury Tee", price:50, url:'dripco-luxury-tee',
+    img:'5BFUUPjLpWp-q6-M90vmCMdqYRAReJ9Qn7GcSS-CcLs/w:1200/sm:1/enc/zF4hVYUgbF19xd-h/C6mzWNTzDku5AilS/A27aJZDO8-Tg7g3W/j3Qx3wfwmvT7ZG5Y/HiHvKlQ_e-8d9hn5/CZcN7RmgsSnWM83b/sMwfogDpDTSEQAst/4eAqPCZS4ucn4cI0/WR2V54XbK0yjAV0U/VoMYKzjrrULsSxJV/-kWk9eJNUTgQhFN2/NbEGNNW78NLTGhZP/C6o31fcDcdg5nSgz/urt5nIX2zTZ7rkdF/F4KE8vXvAvg.png',
+    colors:["Black", "French Navy", "Heather Grey", "Stone", "White"], sizes:["S", "M", "L", "XL", "2XL"] },
+  { cat:'tee', id:'camo-box-tee', name:"Camo Box Tee", price:60, url:'souljaboydripco-camo-box-t-shirt',
+    img:'WR1gnZtUKETfM16R815OrjXb3ZraeFShRQlvQZIEpdQ/w:1200/sm:1/enc/OS-z0_TD52bf76-D/itcAq4mewIEMlVmu/QNoGAk1V-bAIEx0t/1NC4Kvcg0fx548Qw/Zt6W-DHj4G5qp05-/5vkSk_HWtJY89ydC/L29ggQ-u5hZd24S1/R-PZuVsMtUbLAWWO/XUfgPlRh9ttpxBhs/jaAa6hYDud-f1SQb/J8h17iq6tOPWyUZe/TlLToc3Z7EtKKvok/na2kiouykZpUOyWT/kWev-A.png',
+    colors:["All-over camo print"], sizes:["XS", "S", "M", "L", "XL", "2XL"] },
+  { cat:'tee', id:'heart-tee', name:"Heart Tee", price:30, url:'souljaboydripco-heart-tee',
+    img:'85Bha4T5Dfr294vyyeJoBtCdgxwRQbc1TGOLktz1QTg/w:1200/sm:1/enc/tbT5t7gtA2VCzXzu/clmOw8fBEyM4WTZH/N8piRNNPt98DWNSV/cpqQdJFdMDoN2YND/BFE1S1g4elbYRHsL/fgVwV5j0kgTSLbLg/FT5uRq1qIMPVuGI7/v0FtAqL1cr4ak9YR/qloJxjjdVI1k11ym/2xfVwksTjth2pNqs/EaJrnBDGF2bL8U3K/RTStIRLgk56hfu-t/2qnR5MHI7CmBeZGG/UAj7bA.png',
+    colors:["Black", "Crunchberry", "Violet", "Burnt Orange", "Red"], sizes:["S", "M", "L", "XL", "2XL", "3XL", "4XL"] },
+  { cat:'tee', id:'smiley-tee', name:"Smiley Face Tee", price:30, url:'souljaboydripco-smiley-face-tee',
+    img:'deX3hK7s24UattQZQ9DgxZM1JpyVubROvUCgC-LR7l8/w:1200/sm:1/enc/wxQG5zLUS6_9esUG/zxWUoANFLasCCZ0T/4nPMJcOdjTGJ4lqO/W9nCCdshNBqelLS5/dzwQ--NPmWeNjdyg/poJ6LvLNA7a1jovJ/lHLgwnSxGNe9uAY_/fpefX0eIl4aZAM-T/0ceeRA683a3pdYky/l03N9Wn3Vlm8tkuW/LYspoXDODa-leEAA/HM7taXxUKKhHVHJy/HOC5BBUpvczdyMBN/Id-Nt_84Ugr_UbA5/ehy0sDK8C1A.png',
+    colors:["Black", "Crunchberry", "Grey", "White", "Violet", "Red", "Mystic Blue", "Moss", "Flo Blue", "Light Green", "Burnt Orange", "Bay", "Chalky Mint"], sizes:["S", "M", "L", "XL", "2XL", "3XL", "4XL"] },
+  { cat:'tee', id:'crown-tee', name:"Soulja Crown Tee", price:27, url:'soulja-crown-t-shirt',
+    img:'vs2ESoHbn5TBZMrvhHVT76s7Z4yeMisM66GMvS2dMSI/w:1200/sm:1/enc/ApblUcqAsGIb7dbZ/9BGBITaKrqlwAccY/k9Q0EbtWUt7HGCLJ/ey-__lgTP2TWIIWq/YE3e-i2zdtRKQ1ln/1miKZSorBIt3sYS9/p1gnTGejSzHfeNne/V_Se2PRZMDHqArLl/JLX4z9UbzEJOnZbq/IgKsFWYtuVvwFRpX/QGknRwgxZGi8xMgr/jNrz6MKaYwCBjAO7/uta-_tfxMdwZSCzN/WcSE-PEBrhi1GA6s/fn5Ei-IViNY.png',
+    colors:["Espresso", "Granite", "Black", "Red", "Mystic Blue", "Flo Blue", "Grey", "Violet", "Neon Pink", "Washed Denim", "Mustard", "Chalky Mint"], sizes:["S", "M", "L", "XL", "2XL", "3XL", "4XL"] },
+  { cat:'tee', id:'drip-tee', name:"DRIP Tee", price:29, url:'drip-t-shirt',
+    img:'7zRqgLnb-kEbc6gALOKUj9teKcPKoyhp01At_ilZknE/w:1200/sm:1/enc/BlAXsQ7rExaNaGIV/SFfa8O7A2fdPLgL1/KM16q6ntSVuapLg9/S0bUchRHaAVf-Sq-/Z5e0e4SKkswwIygW/5REVtEPXsv7oaKex/Ato29xxZGAFULMam/JWfbNmWLXukcVahu/1rowBKsOOhqsku1F/2Ie1mVX4MAETN_Z3/TLLBnv2QvdJLK1xI/cXIrTTZRgnpZI7bL/qzFVMYvFD88bK7kB/VPDqRaCj96uqVP92/Yt5y5Ypl9JE.png',
+    colors:["Red", "Flo Blue", "Black", "Violet", "Neon Pink", "Burnt Orange", "Chalky Mint", "Neon Lemon"], sizes:["S", "M", "L", "XL", "2XL", "3XL", "4XL"] },
+  { cat:'tee', id:'drip-emoji-tee', name:"DRIP Emoji Tee", price:29, url:'drip-emoji-t-shirt',
+    img:'K3g8jzRUWTaZg4A2DS1Ur9s46S1uKF1kAmCUilIN5r4/w:1200/sm:1/enc/ODRasTKSVPcG6HRC/KA4_VHDNhskd6et4/hkBhu45b54BpJngE/WFFGJxIx7kt2WOOv/Cd0jPhEr0L4_SdkA/JUo-Zx9Gt2Ty0Nos/DFyfN5eyDtdP3y8D/LahPpnlSwQgg0AXw/gkQXDX8Iy-6Kkpa5/-fP6hvKSOVauLzg8/Pvkkh5ptwMcqluKq/1LH6eHwTv4YN942P/KKYKAYOdKXXbguB0/O33-I8Ia5o5LkXlw/YCgJzb1pIGM.png',
+    colors:["Neon Lemon", "Flo Blue", "Red", "Black", "Yam", "Violet", "Neon Pink", "Burnt Orange", "Crunchberry", "Washed Denim", "Mustard", "Chalky Mint", "White"], sizes:["S", "M", "L", "XL", "2XL", "3XL", "4XL"] },
+  { cat:'tank', id:'luxury-tank', name:"Luxury Tank", price:40, url:'dripco-luxury-tank',
     img:'SIbXtONfNeqlzlMBJ3LEpVSQUuH6WvxyQv1I1mJEYyc/w:1200/sm:1/enc/l0nXtDt38E_U7wJp/XIoAgOCEfTHFXO_T/s_qRRXTi_OveNtRc/YNn3aj0jUITLkelb/yLm1HijzS55ZR4YX/GWNnfIOoGb3D0lY0/JTJK6yxcz3hEzJDP/YN4TkBFLKnv8A5Vj/1YazKdmriQztcO63/YclROKHsUsqFA3f2/-vBXkzd1ZSMdbl7O/oJBfNmUccTTMAAPC/zqHCKF7f12CkoZla/7LuSylJI2Dw4lV5l/JwY8afp4VmA.png',
-    colors:['Black','Navy','Cypress','White'], sizes:['S','M','L','XL','2XL','3XL'] }
+    colors:["Black", "Navy", "Cypress", "White"], sizes:["S", "M", "L", "XL", "2XL", "3XL"] },
+  { cat:'women', id:'womens-cropped-hoodie', name:"Women's Cropped Hoodie", price:60, url:'dripco-womens-cropped-hoodie',
+    img:'2i4J69EzIgq3Lz1iABCxu1eJNjswW573zmpZqu6YI1Q/w:1200/sm:1/enc/cEmNqWs4jXkUrrvC/bsiXBhLw4DqL7Kke/G3nJ0oYEc1GWDtim/f7ORiwHuuk6IhGlN/QJl613vHNj6UCQTn/_UOwroDoMYGRSOl4/D0GCl_y7a5BABy3L/mISdsKm45MDOEaba/isPH-8ecWraFFP9J/bI-_LYa-8PZf88Ao/v8Y1qzFfxeqh6S_1/3sL0vsh6hfDyHgr_/PfB2XQyCqwnkbxFG/20nYcy6Dj4PmP25l/GspVl0FWwV0.png',
+    colors:["Storm", "Military Green", "Black"], sizes:["S", "M", "L", "XL", "2XL"] },
+  { cat:'women', id:'womens-windbreaker', name:"Women's Cropped Windbreaker", price:39, url:'dripco-womens-cropped-wind-breaker-tiktok',
+    img:'niSofVRYZpKy0sp8kF0-RNpHbQK4UPki4r7Z00TDivo/w:1200/sm:1/enc/I_wZLi78WXZTwsuR/sRGNj-D1Oxx1PM_Z/1GLV3EHSqv1LQ-Rz/QMInGWbx4jiwCYNn/PqvHtTz7Gbm8lcCp/_A1vsxre5XJykDHS/ekaHmLJ-WP3LiFeg/NMFFb_BqXxz1tHe3/l8R6tSrQ_wBhBAEZ/IMbTIkVRlQbvk5kO/KTL1S8Z2hSLJQvd0/9dlg7ed9OxMtQKTU/bq4fpioooop1M9H-/hq8u1ZN857q8l7a5/nAP15NST5N4.png',
+    colors:["All-over print (black)"], sizes:["XS", "S", "M", "L", "XL", "2XL"] },
+  { cat:'women', id:'womens-cropped-tee', name:"Women's Cropped Tee", price:35, url:'dripco-womens-cropped-tee',
+    img:'Kcr_CPLHYXAYpFoCm3J8gER0dR3Xt3Sx-2a-iFqYI20/w:1200/sm:1/enc/OHYGUtcXYxxGmllk/eANiPaS1ASo-C4_a/xaX_jnGdRRxs8gyE/dIoEI7IbvKIyr8gL/-VEQlpXXqczmelzT/75-hmNbEjlm0DaY0/2taBNzKfnxI6k_pg/Il7GucHTnLYhzsCM/zBBcs55Q0UuVDnBi/Kg3IMb6PUpy8c5h0/VAnQdWvaKJ93Bquo/jf-CIVfq0nYdHidj/f_UlA-DHyYPGcrXF/up5pifc6Rut50Mbq/7-PVXcgq6N0.png',
+    colors:["Black", "Orchid", "Ecru", "White", "Navy"], sizes:["XS", "S", "M", "L", "XL", "2XL"] },
+  { cat:'women', id:'womens-rib-tank', name:"Women's Micro-Rib Tank", price:30, url:'dripco-womens-micro-rib-tank-top',
+    img:'bGv4UMB_UNh19s6zPzCBzZf-qC9eLfNQYni2X2VCiag/w:1200/sm:1/enc/4I5tO5ZTyo5-nNSk/OJr2Xboia7Lbc1yt/_txNx59cnL59LMw_/WHidNvWF4MjZWR5L/tRQAOGwov17bCrxV/FBGARdoBbeBg8Ra1/opwZFoWcTtL9mAGC/MB0LhQqw2sftwPZs/KrGoVFAsdTKSOn6b/b31LdwIdjyEA6ZPp/ORm6lCy4slZwzKpL/IEUzMR7itkO4NU_f/kTULeN76HCzViLRE/g0pBAVuyFpX8rENR/S__FcFCzceo.png',
+    colors:["Solid Black", "Solid Pink", "Solid Navy", "Athletic Heather", "Solid Baby Blue", "Solid White"], sizes:["XS", "S", "M", "L", "XL", "2XL"] },
+  { cat:'women', id:'womens-racerback', name:"Women's Racerback Tank", price:25, url:'dripco-womens-racerback-tank-top',
+    img:'KP7HF8qg4PZ8WfFQID7VYsEgbCZ8Ea3JL7BlyL19pVs/w:1200/sm:1/enc/-WE0v_YcPqUMWG-2/-UsURs8ylnfJE5mG/8Hd70-OPU0Ce14zN/_OboXkFsNYp9ENgt/wGA9y4QsqGgcdcsf/61QiFcB8oF_mtPeT/cPMieZA2MrsKQ7uA/jkAJIuCboq1rvZY_/Hubrw7FDRcqmp9pF/3PET9NVVxevF5TqN/PUXfc1ilopqDtnJ-/s-akN9VYxNBovIv-/yWSYYn9b8P6ryYq-/mfWlOfDhf6jOYDZ8/wHmeUWSGiQc.png',
+    colors:["Black", "Hot Pink", "Light Orange", "Cancun", "Heather Gray", "Tahiti Blue", "White"], sizes:["XS", "S", "M", "L", "XL", "2XL"] }
 ];
 const BOTTOMS = [
   { id:'camo-joggers', name:'Camo Joggers', price:35, url:'souljaboydripco-camo-joggers',
@@ -343,7 +416,7 @@ const pick = { top:{}, bottom:{} };
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function buildItems(list, box, optBox, kind){
-  box.innerHTML = list.map(p => `<label class="item"><input type="radio" name="${kind}_item" value="${p.id}">
+  box.innerHTML = list.map(p => `<label class="item" data-cat="${p.cat || ''}"><input type="radio" name="${kind}_item" value="${p.id}">
     <span class="pic"><img src="${IMG + p.img}" alt="" loading="lazy" onerror="this.remove()"></span>
     <span class="nm">${esc(p.name)}</span><span class="pr">$${p.price} in the store</span></label>`).join('');
   box.addEventListener('change', e => {
@@ -364,6 +437,13 @@ function buildItems(list, box, optBox, kind){
   optBox.classList.add('hidden');
 }
 buildItems(TOPS, $('tops'), $('topOpts'), 'top');
+$('topCats').querySelectorAll('button').forEach(b => {
+  const c = b.dataset.cat; b.querySelector('span').textContent = c === 'all' ? TOPS.length : TOPS.filter(p => p.cat === c).length;
+  b.addEventListener('click', () => {
+    $('topCats').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    $('tops').querySelectorAll('.item').forEach(it => it.classList.toggle('off', c !== 'all' && it.dataset.cat !== c && !it.querySelector('input').checked));
+  });
+});
 buildItems(BOTTOMS, $('bottoms'), $('bottomOpts'), 'bottom');
 
 const desc = k => { const p = pick[k], sz = k === 'top' && pkg().dataset.key === 'full' && p.size; return p.item ? `${p.item.name}${p.color ? ', ' + p.color : ''}${sz ? ', size ' + p.size : ''}` : ''; };

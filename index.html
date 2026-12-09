@@ -1224,21 +1224,21 @@ function beatCard(mode,cd,k){   /* -> [pump scale, dx, dy, pivotY, sway] */
 const SONG_CHORUS={'yahhh.mp3':[[12.5,37.4],[62.4,87.3],[112.3,137.2]]};
 /* Create a fighter opens over the game in a panel, so the menu song keeps playing without a break */
 const CF={el:null}, CF_SONG='animals.mp3';   /* Create a fighter has its own song; the menu song comes back when the panel closes */
-function cfOpen(){
+function cfOpen(page){
   if(CF.el){ CF.el.hidden=false; return; }
-  CF.prev=AU.want||MENU_SONG; AU.resumeFor=CF_SONG; wantSong(CF_SONG);
+  CF.prev=AU.want||MENU_SONG; if(DCO){ AU.resumeFor=CF_SONG; wantSong(CF_SONG); }   /* Dripco's order page has its own song; IconFighters keeps the menu song */
   const d=document.createElement('div'); d.id='cfPanel';
-  d.innerHTML='<iframe src="create.html?embed=1" title="Create your fighter" allow="autoplay"></iframe>';
+  d.innerHTML=`<iframe src="${page||'create.html'}?embed=1" title="Create your fighter" allow="autoplay"></iframe>`;
   document.body.appendChild(d); CF.el=d;
   try{ history.pushState({cf:1},'',location.href); }catch(e){}
   const f=d.querySelector('iframe'); f.addEventListener('load',()=>{ try{ f.contentWindow.focus(); }catch(e){} });
 }
 function cfClose(fromHistory){
-  if(!CF.el) return; CF.el.remove(); CF.el=null; AU.resumeFor=CF.prev||MENU_SONG; wantSong(CF.prev||MENU_SONG);
+  if(!CF.el) return; CF.el.remove(); CF.el=null; if(DCO){ AU.resumeFor=CF.prev||MENU_SONG; wantSong(CF.prev||MENU_SONG); }
   if(!fromHistory&&history.state&&history.state.cf){ try{ history.back(); }catch(e){} }
 }
-document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href*="create"]'); if(!a||e.metaKey||e.ctrlKey||e.shiftKey) return;
-  e.preventDefault(); e.stopPropagation(); try{ sfx.confirm(); }catch(er){} cfOpen(); },true);
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href*="create"],a[href*="custom"]'); if(!a||e.metaKey||e.ctrlKey||e.shiftKey) return;
+  e.preventDefault(); e.stopPropagation(); try{ sfx.confirm(); }catch(er){} cfOpen(/custom/.test(a.getAttribute('href'))?'custom.html':'create.html'); },true);
 addEventListener('message',e=>{ if(e.origin===location.origin&&e.data==='cf-close') cfClose(); });
 addEventListener('popstate',()=>{ if(CF.el) cfClose(true); });
 addEventListener('keydown',e=>{ if(!CF.el) return; e.stopImmediatePropagation(); if(e.key==='Escape') cfClose(); },true);   /* the game ignores keys while the panel is open */
@@ -3800,7 +3800,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='d58c1e09b4', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='a07c3e95f1', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

@@ -2425,12 +2425,16 @@ class Fighter{
 }
 
 /* ================= COMBAT ================= */
-function hitRect(att,h){ const cx=att.x+att.face*h.x; return {x0:cx-h.w/2,x1:cx+h.w/2,y0:att.y+h.y,y1:att.y+h.y+h.h}; }
+const REACH_PAD=14;   /* fists and feet read a little longer on screen than their boxes: stretch every hit box's front edge */
+function hitRect(att,h){ const cx=att.x+att.face*h.x, f=att.face>0?REACH_PAD:0, b=att.face<0?REACH_PAD:0;
+  return {x0:cx-h.w/2-b,x1:cx+h.w/2+f,y0:att.y+h.y,y1:att.y+h.y+h.h}; }
+const HURT_PAD=16, BODY_GAP=30;
 function hurtRect(f){
   const S=f.state; if(S==='down'||S==='ko'||S==='getup'||f.invuln>0) return null;
   if(S==='air'&&f.juggle>10) return null;
   const H=f.ch.h; let h=f.isCrouching()?H*0.66:H*0.92; if(S==='air') h=H*0.75;
-  return {x0:f.x-f.ch.bw/2,x1:f.x+f.ch.bw/2,y0:f.y,y1:f.y+h};
+  const hw=f.ch.bw/2+HURT_PAD;   /* the drawn body is wider than bw: a fist that visibly lands on the shoulder or hip counts */
+  return {x0:f.x-hw,x1:f.x+hw,y0:f.y,y1:f.y+h};
 }
 function checkHits(att,def){
   if(att.state!=='attack') return;
@@ -2541,7 +2545,7 @@ function koFighter(def,att,superKO){
 }
 function resolvePush(a,b){
   if(['down','ko','getup'].includes(a.state)||['down','ko','getup'].includes(b.state)) return;
-  const minD=(a.ch.bw+b.ch.bw)/2*0.82;
+  const minD=(a.ch.bw+b.ch.bw)/2+BODY_GAP;   /* bodies meet, they don't stack: (bw alone let two fighters stand inside each other) */
   if(Math.abs(a.y-b.y)>Math.min(a.ch.h,b.ch.h)*0.6) return;
   const dx=b.x-a.x, ad=Math.abs(dx);
   if(ad<minD){ const s=dx>0?1:dx<0?-1:(a.face||1); const push=(minD-ad)/2; a.x-=s*push; b.x+=s*push; }
@@ -3729,7 +3733,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='99374be127', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='7fb7e486e3r', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

@@ -1177,6 +1177,9 @@ function beatCard(mode,cd,k){   /* -> [pump scale, dx, dy, pivotY, sway] */
   return null; }
 /* Where each boss song's hooks sit (seconds into the file), found by matching the song against itself. */
 const SONG_CHORUS={'yahhh.mp3':[[12.5,37.4],[62.4,87.3],[112.3,137.2]]};
+/* Create a fighter is its own page: hand it where the menu song is so it carries on from the same spot */
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href*="create"]'); if(!a) return;
+  try{ const p=AU.songKey===MENU_SONG?songPos():null; sessionStorage.setItem('dc_song',JSON.stringify({file:MENU_SONG,t:p,at:Date.now()})); }catch(er){} },true);
 function songPos(){ const c=AU.ctx, src=AU.songSrc; if(!c||!src||!settings.music||AU.musicPaused||c.state!=='running') return null;
   const dur=src.buffer.duration, lat=(c.outputLatency||c.baseLatency||0)+(settings.beatOff||0)/1000; return ((c.currentTime-(AU.songT0||0)-lat)%dur+dur)%dur; }
 function chorusNow(){   /* {on, left (s to the end of this hook) | next (s to the next hook)} for the song playing, or null */
@@ -3735,7 +3738,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='e4a17d93c2', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='71c0d5a2e8', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

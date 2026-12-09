@@ -24,6 +24,10 @@ a{color:var(--cy)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top img{height:54px;display:block}
 .back{font:italic 800 16px var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 14px;white-space:nowrap;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+.topr{display:flex;align-items:center;gap:8px}
+.mus{font:italic 800 15px var(--f);letter-spacing:.04em;color:var(--ink);background:none;border:1px solid rgba(255,255,255,.3);padding:6px 10px;cursor:pointer;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+.mus .off,.mus.muted .on{display:none}.mus.muted .off{display:inline}.mus.muted{color:var(--muted)}
+.mus:hover{border-color:var(--cy);color:var(--cy)}
 .back:hover{background:var(--cy);color:var(--dark);border-color:var(--cy)}
 
 .hero{margin:26px 0 6px}
@@ -182,7 +186,10 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
 <div class="wrap">
   <div class="top">
     <a href="/"><img src="sprites/dc_logo.webp" alt="Dripco Fighters"></a>
-    <a class="back" href="/">← Back to the game</a>
+    <div class="topr">
+      <button type="button" class="mus" id="mus" aria-label="Music on" title="Music"><span class="on">♪ ON</span><span class="off">♪ OFF</span></button>
+      <a class="back" href="/">← Back to the game</a>
+    </div>
   </div>
 
   <header class="hero">
@@ -351,7 +358,35 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
   </div>
 </div>
 
+<audio id="song" src="marvelous.mp3" loop preload="auto"></audio>
 <script>
+/* Menu song: carries on from where the game's menu was (the game leaves the spot in sessionStorage).
+   Uses the game's own music and sound settings, and the button here changes them for the game too. */
+(() => {
+  const song = document.getElementById('song'), btn = document.getElementById('mus'), KEY = 'dripfighters', VOL = 0.3;
+  let st = {}; try{ st = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){}
+  const on = () => st.music !== false && st.sound !== false;
+  try{
+    const h = JSON.parse(sessionStorage.getItem('dc_song') || 'null'); sessionStorage.removeItem('dc_song');
+    if(h && typeof h.t === 'number'){
+      const seek = () => { song.currentTime = (h.t + (Date.now() - h.at) / 1000) % (song.duration || 1e9); };
+      if(song.readyState >= 1) seek(); else song.addEventListener('loadedmetadata', seek, { once:true });
+    }
+  }catch(e){}
+  const play = () => { if(on()){ song.volume = VOL; const p = song.play(); if(p && p.catch) p.catch(() => {}); } };
+  const kick = e => { if(e.target.closest && e.target.closest('#mus')) return; if(song.paused) play(); if(!song.paused || !on()) ['pointerdown', 'keydown', 'touchend'].forEach(t => removeEventListener(t, kick, true)); };
+  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, kick, true));   /* browsers wait for a first tap before sound */
+  const show = () => { btn.classList.toggle('muted', !on()); btn.setAttribute('aria-label', on() ? 'Music on' : 'Music off'); };
+  btn.addEventListener('click', () => {
+    if(on()){ st.music = false; song.pause(); } else { st.music = true; st.sound = true; play(); }
+    try{ const cur = JSON.parse(localStorage.getItem(KEY) || '{}'); localStorage.setItem(KEY, JSON.stringify({ ...cur, music:st.music, sound:st.sound })); }catch(e){}
+    show();
+  });
+  document.addEventListener('visibilitychange', () => { if(document.hidden) song.pause(); else if(on() && song.dataset.started) play(); });
+  song.addEventListener('playing', () => { song.dataset.started = 1; });
+  show(); play();
+})();
+
 /* Stripe Payment Links: paste each link here. Empty = we email the buyer a payment link instead. */
 const PAY = {
   quick: '',   // $250 Quick Fighter

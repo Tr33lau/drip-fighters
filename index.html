@@ -1073,7 +1073,7 @@ const $=id=>document.getElementById(id);
 /* Editions: the same game under a partner's name and domain (fightsoulja.com -> Fight Soulja). Add ?edition=soulja to the link to see one before its domain exists. */
 const EDITIONS={
   dripfighters:{id:'dripfighters', hosts:['dripfighters.netlify.app','dripfighters.com','iconfighters.com'], title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3'},
-  dripco:{id:'dripco', title:'Dripco Fighters', l1:'DRIPCO', l2:'FIGHTERS', tag:'Soulja’s world. Your fight.', menuSong:'yahhh.mp3', hosts:['dripcofighters.com','dripcofighters.netlify.app','fightsoulja.com'], featured:'draco', partner:'Soulja Boy',
+  dripco:{id:'dripco', title:'Dripco Fighters', l1:'DRIPCO', l2:'FIGHTERS', tag:'Soulja’s world. Your fight.', menuSong:'marvelous.mp3', hosts:['dripcofighters.com','dripcofighters.netlify.app','fightsoulja.com'], featured:'draco', partner:'Soulja Boy',
     hide:['drip'], hideStages:['tires'],                     /* Drip God and his Sauce Factory aren't in this edition */
     earn:{draco:['crank'], odraco:['dripco']},               /* beat them in the Boss challenge to play as them and fight at their venue */
     earnCode:'aa0fbbc917f631eac9ada8391af5968b3a042e22cf4eb1116a92a0b2077ad1c3'},                                          /* sha256("df:"+code) of the code that unlocks both without the boss fight */
@@ -1140,7 +1140,7 @@ function switchSong(file,b){
   s.connect(g); g.connect(AU.mus); s.start(t+0.05); AU.songSrc=s; AU.songGain=g; AU.songKey=file; AU.songT0=t+0.05;
 }
 /* ---- Beat timing: each song's tempo and first beat (measured from the files). Attacks thrown on the beat fill the super meter faster. ---- */
-const SONG_BEATS={'splash.mp3':[86.67,0.2485],'yahhh.mp3':[77,0.0645],'thismy.mp3':[74.02,0.043],'flee.mp3':[125.31,0.012],'blow.mp3':[70.5,0.3865],'cantgo.mp3':[70,0.0115],'karate.mp3':[120,0.0695]};
+const SONG_BEATS={'splash.mp3':[86.67,0.2485],'marvelous.mp3':[116.67,0.08],'yahhh.mp3':[77,0.0645],'thismy.mp3':[74.02,0.043],'flee.mp3':[125.31,0.012],'blow.mp3':[70.5,0.3865],'cantgo.mp3':[70,0.0115],'karate.mp3':[120,0.0695]};
 function beatNow(raw){   /* where the song the player hears sits against its beat: {per, ph (s since last beat), d (s from nearest beat, - = early)}; null if no song is heard */
   const c=AU.ctx, src=AU.songSrc, g=SONG_BEATS[AU.songKey]; if(!c||!src||!g||!settings.music||AU.musicPaused||c.state!=='running') return null;
   const per=60/g[0], dur=src.buffer.duration, lat=(c.outputLatency||c.baseLatency||0)+(raw?0:(settings.beatOff||0)/1000);
@@ -3734,7 +3734,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='a41c9e72d5', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='5e8d21f4b7', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

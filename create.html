@@ -47,6 +47,24 @@ h2 small{font:600 17px var(--f);color:var(--muted);text-transform:none}
 .cats button.on{background:var(--yl);border-color:var(--yl);color:var(--dark)}
 .cats button.on span{color:rgba(0,0,0,.55)}
 .item.off{display:none}
+.seg{display:inline-flex;border:2px solid var(--line);background:#0f0f14;padding:3px;margin:0 0 18px}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;font:italic 900 22px var(--f);text-transform:uppercase;letter-spacing:.03em;padding:8px 30px;color:var(--muted);transition:background .15s,color .15s}
+.seg input:checked+span{background:var(--yl);color:var(--dark)}
+.seg input:focus-visible+span{outline:2px solid var(--cy)}
+.pickhead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 8px}
+.pickhead h3{margin:0;font:italic 900 24px/1 var(--f);text-transform:uppercase}
+.pickhead .count{color:var(--muted);font-weight:700;font-size:16px}
+.car{position:relative}
+.car .items{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:calc((100% - 24px)/3);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain;padding:4px 2px 10px}
+.car .items::-webkit-scrollbar{display:none}
+.car .item{scroll-snap-align:start}
+.car .item:hover{transform:none}
+.arw{position:absolute;top:calc(50% - 46px);z-index:2;width:46px;height:46px;border-radius:50%;border:0;background:var(--yl);color:var(--dark);font:900 34px/1 var(--f);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.55);display:grid;place-items:center;padding-bottom:4px;transition:opacity .15s,transform .15s}
+.arw:hover{transform:scale(1.08)}
+.arw.prev{left:-20px}.arw.next{right:-20px}
+.arw[disabled]{opacity:0;pointer-events:none}
 .more{display:block;margin:12px auto 0;font:800 17px var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:none;border:1px solid #55525f;padding:9px 22px;cursor:pointer}
 .more:hover{border-color:var(--cy);color:var(--cy)}
 .opts .wait{color:var(--muted);font-weight:700}
@@ -143,6 +161,10 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
   .top img{height:40px}
   .perks{grid-template-columns:1fr 1fr}
   .items,.items.b3{grid-template-columns:repeat(3,1fr);gap:8px}
+  .car .items{grid-template-columns:none;grid-auto-columns:calc((100% - 16px)/3)}
+  .arw{width:38px;height:38px;font-size:28px;top:calc(50% - 40px)}
+  .arw.prev{left:-12px}.arw.next{right:-12px}
+  .seg span{padding:7px 24px;font-size:20px}
   .item .nm{font-size:15px;padding:6px 7px 1px}
   .item .pr{font-size:13px;padding:0 7px}
   .cats{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 12px;padding:0 18px 4px}
@@ -151,7 +173,8 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
   .grid,.grid.g3,.tiers{grid-template-columns:1fr}
   .bar .sum{font-size:28px}
   .go{font-size:19px;padding:11px 18px}
-  .bar .what{font-size:14px}
+  .bar .what{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .bar .what br{display:none}
 }
 </style>
 </head>
@@ -201,19 +224,31 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
       </label>
     </div>
 
-    <h2><span class="n">2</span>Pick your top</h2>
+    <h2><span class="n">2</span>Pick your fit</h2>
+    <div class="seg" role="radiogroup" aria-label="Shop for">
+      <label><input type="radio" name="fit_for" value="Male" checked><span>Male</span></label>
+      <label><input type="radio" name="fit_for" value="Female"><span>Female</span></label>
+    </div>
+
+    <div class="pickhead"><h3>Top</h3><span class="count" id="topCount"></span></div>
     <div class="cats" id="topCats"></div>
-    <div class="items" id="tops"></div>
-    <button type="button" class="more hidden" id="topMore"></button>
+    <div class="car">
+      <button type="button" class="arw prev" id="topPrev" aria-label="Previous tops">&#8249;</button>
+      <div class="items" id="tops"></div>
+      <button type="button" class="arw next" id="topNext" aria-label="Next tops">&#8250;</button>
+    </div>
     <div class="opts" id="topOpts"></div>
 
-    <h2><span class="n">3</span>Pick your bottoms</h2>
+    <div class="pickhead"><h3>Bottoms</h3><span class="count" id="bottomCount"></span></div>
     <div class="cats" id="bottomCats"></div>
-    <div class="items" id="bottoms"></div>
-    <button type="button" class="more hidden" id="bottomMore"></button>
+    <div class="car">
+      <button type="button" class="arw prev" id="bottomPrev" aria-label="Previous bottoms">&#8249;</button>
+      <div class="items" id="bottoms"></div>
+      <button type="button" class="arw next" id="bottomNext" aria-label="Next bottoms">&#8250;</button>
+    </div>
     <div class="opts" id="bottomOpts"></div>
 
-    <h2><span class="n">4</span>Who's the fighter?</h2>
+    <h2><span class="n">3</span>Who's the fighter?</h2>
     <div class="panel">
       <div class="field"><label>This fighter is based on</label>
         <div class="radios" role="radiogroup">
@@ -224,7 +259,7 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
       </div>
     </div>
 
-    <h2><span class="n">5</span>Photos</h2>
+    <h2><span class="n">4</span>Photos</h2>
     <div class="photos">
       <label class="drop req"><input type="file" name="photo1" accept="image/*"><span>Front, full body</span><button type="button" class="x" aria-label="Remove photo">×</button></label>
       <label class="drop req"><input type="file" name="photo2" accept="image/*"><span>Face close-up</span><button type="button" class="x" aria-label="Remove photo">×</button></label>
@@ -232,7 +267,7 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
     </div>
     <p class="tips">Good light, facing the camera, hair and accessories how you want them in the game. You don't need to be wearing Dripco. We dress your fighter in the fit you picked.</p>
 
-    <h2><span class="n">6</span>Your name and moves</h2>
+    <h2><span class="n">5</span>Your name and moves</h2>
     <div class="grid">
       <div class="field"><label for="fname">Fighter name <i>(on the select screen)</i></label><input type="text" id="fname" name="fighter_name" maxlength="16" required></div>
       <div class="field full fullOnly"><label for="intro">Your fight intro <i>(how you walk in before the fight)</i></label><textarea id="intro" name="fight_intro" maxlength="600" placeholder="e.g. walks in counting money, tosses it in the air"></textarea></div>
@@ -241,7 +276,7 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
       <p class="tips field full quickOnly">Want your own fight intro, win pose and special move? Go Full Fighter.</p>
     </div>
 
-    <h2><span class="n">7</span>Who can play it?</h2>
+    <h2><span class="n">6</span>Who can play it?</h2>
     <div class="panel">
       <div class="radios" role="radiogroup" id="visWrap">
         <label><input type="radio" name="visibility" value="Private" checked> Private · only you, with your code</label>
@@ -252,7 +287,7 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
       <div class="field hidden" id="creditField" style="margin-top:10px"><label for="credit">Credit me as <i>(name or @handle on the card)</i></label><input type="text" id="credit" name="credit_as" maxlength="30" placeholder="@yourhandle"></div>
     </div>
 
-    <h2><span class="n">8</span><span id="contactTtl">Contact</span></h2>
+    <h2><span class="n">7</span><span id="contactTtl">Contact</span></h2>
     <div class="grid">
       <div class="field"><label for="name">Full name</label><input type="text" id="name" name="name" autocomplete="name" required></div>
       <div class="field"><label for="email">Email <i>(your unlock code goes here)</i></label><input type="email" id="email" name="email" autocomplete="email" required></div>
@@ -273,7 +308,7 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
     </div>
     </div>
 
-    <h2><span class="n">9</span>The rules</h2>
+    <h2><span class="n">8</span>The rules</h2>
     <div class="panel">
       <ul class="rules">
         <li><b>Real people only, with a yes.</b> The photos have to be you, someone 18+ who agreed, or your own child. No celebrities, and no characters from movies, games or shows.</li>
@@ -422,24 +457,35 @@ const CATS = {
   top:    [['all', 'All'], ['hoodie', 'Hoodies & sweatshirts'], ['tee', 'Tees'], ['tank', 'Tanks'], ['outer', 'Jackets'], ['women', "Women's"]],
   bottom: [['all', 'All'], ['pants', 'Joggers & pants'], ['shorts', 'Shorts'], ['women', "Women's"]]
 };
-const SHOW = 15, SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+const SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
 const norm = list => list.map(p => p.url ? { ...p, id:p.url, img:IMG + p.img } : p);   /* backup entries -> store shape */
-const LISTS = { top:norm(TOPS), bottom:norm(BOTTOMS) }, VIEW = { top:{ cat:'all', all:false }, bottom:{ cat:'all', all:false } };
+const LISTS = { top:norm(TOPS), bottom:norm(BOTTOMS) }, VIEW = { top:{ cat:'all' }, bottom:{ cat:'all' } };
+const female = () => form.querySelector('input[name=fit_for]:checked').value === 'Female';
+/* Male: everything but the women's cuts. Female: women's cuts first, then the unisex pieces. */
+const forFit = list => female() ? [...list.filter(p => p.cat === 'women'), ...list.filter(p => p.cat !== 'women')] : list.filter(p => p.cat !== 'women');
 const optCache = {};
 
-function render(kind){
-  const list = LISTS[kind], box = $(kind + 's'), v = VIEW[kind], chosen = pick[kind].item && pick[kind].item.id;
+function render(kind, keepScroll){
+  const list = forFit(LISTS[kind]), box = $(kind + 's'), v = VIEW[kind], chosen = pick[kind].item && pick[kind].item.id;
+  const cats = CATS[kind].filter(([c]) => c !== 'women' || !female());   /* the women's tab is the whole list in Female */
   const counts = list.reduce((a, p) => (a[p.cat] = (a[p.cat] || 0) + 1, a), {});
-  $(kind + 'Cats').innerHTML = CATS[kind].filter(([c]) => c === 'all' || counts[c]).map(([c, l]) =>
+  if(v.cat !== 'all' && !counts[v.cat]) v.cat = 'all';
+  $(kind + 'Cats').innerHTML = cats.filter(([c]) => c === 'all' || counts[c]).map(([c, l]) =>
     `<button type="button" data-cat="${c}" class="${c === v.cat ? 'on' : ''}">${esc(l)} <span>${c === 'all' ? list.length : counts[c]}</span></button>`).join('');
   const shown = list.filter(p => v.cat === 'all' || p.cat === v.cat);
-  const vis = v.all ? shown : shown.slice(0, SHOW);
-  if(chosen && !vis.some(p => p.id === chosen)){ const c = list.find(p => p.id === chosen); if(c) vis.unshift(c); }
-  box.innerHTML = vis.map(p => `<label class="item"><input type="radio" name="${kind}_item" value="${esc(p.id)}"${p.id === chosen ? ' checked' : ''}>
+  box.innerHTML = shown.map(p => `<label class="item"><input type="radio" name="${kind}_item" value="${esc(p.id)}"${p.id === chosen ? ' checked' : ''}>
     <span class="pic">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>
-    <span class="nm">${esc(p.name)}</span><span class="pr">$${(+p.price).toFixed(p.price % 1 ? 2 : 0)} in the store</span></label>`).join('');
-  const more = $(kind + 'More'), left = shown.length - vis.length;
-  more.classList.toggle('hidden', v.all || left <= 0); more.textContent = `Show ${left} more`;
+    <span class="nm">${esc(p.name)}</span><span class="pr">$${(+p.price).toFixed(p.price % 1 ? 2 : 0)}</span></label>`).join('');
+  box.dataset.n = shown.length;
+  if(!keepScroll){ box.style.scrollBehavior = 'auto'; box.scrollLeft = 0; box.style.scrollBehavior = ''; }
+  arrows(kind);
+}
+function arrows(kind){
+  const box = $(kind + 's'), n = +box.dataset.n || 0, max = box.scrollWidth - box.clientWidth;
+  const w = box.firstElementChild ? box.firstElementChild.getBoundingClientRect().width + 12 : 1;
+  const first = Math.round(box.scrollLeft / w) + 1, last = Math.min(n, first + 2);
+  $(kind + 'Prev').disabled = box.scrollLeft < 4; $(kind + 'Next').disabled = box.scrollLeft > max - 4;
+  $(kind + 'Count').textContent = n ? (n > 3 ? `${first}–${last} of ${n}` : `${n} ${n === 1 ? 'style' : 'styles'}`) : 'Loading…';
 }
 async function options(p){
   if(p.colors && p.sizes) return p;
@@ -459,8 +505,11 @@ function showOpts(kind, p, o){
 for(const kind of ['top', 'bottom']){
   const box = $(kind + 's'), optBox = $(kind + 'Opts');
   optBox.classList.add('hidden');
-  $(kind + 'Cats').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; VIEW[kind] = { cat:b.dataset.cat, all:false }; render(kind); });
-  $(kind + 'More').addEventListener('click', () => { VIEW[kind].all = true; render(kind); });
+  $(kind + 'Cats').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; VIEW[kind] = { cat:b.dataset.cat }; render(kind); });
+  const page = d => box.scrollBy({ left:d * box.clientWidth });
+  $(kind + 'Prev').addEventListener('click', () => page(-1)); $(kind + 'Next').addEventListener('click', () => page(1));
+  box.addEventListener('scroll', () => arrows(kind), { passive:true });
+  addEventListener('resize', () => arrows(kind));
   box.addEventListener('change', async e => {
     if(e.target.name !== kind + '_item') return;
     const p = LISTS[kind].find(x => x.id === e.target.value); if(!p) return;
@@ -476,10 +525,18 @@ for(const kind of ['top', 'bottom']){
   });
   render(kind);
 }
+form.querySelectorAll('input[name=fit_for]').forEach(r => r.addEventListener('change', () => {
+  for(const k of ['top', 'bottom']){
+    const c = pick[k].item;
+    if(c && !forFit(LISTS[k]).some(p => p.id === c.id)){ pick[k] = {}; $(k + 'Opts').classList.add('hidden'); $(k + 'Opts').innerHTML = ''; }
+    VIEW[k] = { cat:'all' }; render(k);
+  }
+  update();
+}));
 fetch(CATALOG).then(r => r.ok ? r.json() : null).then(d => {
   if(!d || !d.tops || !d.tops.length) return;
   LISTS.top = d.tops; LISTS.bottom = d.bottoms && d.bottoms.length ? d.bottoms : LISTS.bottom;
-  for(const k of ['top', 'bottom']){ const c = pick[k].item; if(c && !LISTS[k].some(p => p.id === c.id)) LISTS[k].unshift(c); render(k); }
+  for(const k of ['top', 'bottom']){ const c = pick[k].item; if(c && !LISTS[k].some(p => p.id === c.id)) LISTS[k].unshift(c); render(k, true); }
 }).catch(() => {});
 
 const desc = k => { const p = pick[k], sz = k === 'top' && pkg().dataset.key === 'full' && p.size; return p.item ? `${p.item.name}${p.color ? ', ' + p.color : ''}${sz ? ', size ' + p.size : ''}` : ''; };
@@ -497,7 +554,7 @@ function update(){
   $('sum').textContent = '$' + pk.dataset.price;
   $('topField').value = desc('top'); $('bottomField').value = desc('bottom'); $('totalField').value = pk.dataset.price;
   const t = desc('top'), b = desc('bottom');
-  $('what').innerHTML = `<b>${esc(pk.value)}</b> · ` + (t || b ? `${esc(t || 'pick a top')}<br>${esc(b || 'pick bottoms')}` : 'fighter + the real clothes, shipped');
+  $('what').innerHTML = `<b>${esc(pk.value)}</b> · ` + (t || b ? `${esc(t || 'pick a top')}<br>${esc(b || 'pick bottoms')}` : (pk.dataset.key === 'full' ? 'fighter + a free Dripco shirt' : 'your own playable fighter'));
 }
 form.addEventListener('change', e => { if(!/_(item|color|size)$/.test(e.target.name)) update(); });
 form.addEventListener('input', () => { $('err').textContent = ''; });

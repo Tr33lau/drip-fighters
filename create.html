@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your fighter · Dripco Fighters</title>
+<meta name="description" content="Pick your Dripco fit, send a photo, and get a playable Dripco Fighters character in 48 hours, plus the real clothes shipped to you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0d11; --panel:#16161c; --line:#2d2d36; --ink:#f4efe4; --muted:#a3a0ad;
+  --cy:#19e3f0; --yl:#ffd23f; --pk:#ff2e8a; --dark:#0b0b0f;
+  --f:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:500 19px/1.35 var(--f);background:#0d0d11 url(sprites/dc_bg.webp) center top/cover fixed}
+body:before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(10,10,13,.72),rgba(10,10,13,.93) 40%);pointer-events:none;z-index:-1}
+a{color:var(--cy)}
+.wrap{max-width:900px;margin:0 auto;padding:16px 18px 120px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top img{height:54px;display:block}
+.back{font:italic 800 16px var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 14px;white-space:nowrap;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+.back:hover{background:var(--cy);color:var(--dark);border-color:var(--cy)}
+
+.hero{margin:26px 0 6px}
+.hero h1{font:italic 900 clamp(44px,9vw,84px)/.9 var(--f);text-transform:uppercase;margin:0 0 12px;letter-spacing:-.01em}
+.hero h1 em{font-style:inherit;color:var(--dark);background:var(--yl);padding:0 .14em;box-shadow:.12em .12em 0 var(--pk);display:inline-block;transform:skew(-6deg)}
+.hero p{margin:0;color:var(--muted);font-size:22px;max-width:38ch}
+.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0 8px;padding:0;list-style:none}
+.perks li{background:rgba(22,22,28,.85);border-left:4px solid var(--cy);padding:10px 12px;font-weight:700;font-size:17px;line-height:1.15}
+.perks li b{display:block;font:italic 900 26px/1 var(--f);color:var(--yl);text-transform:uppercase}
+
+h2{display:flex;align-items:baseline;gap:10px;font:italic 900 30px/1 var(--f);text-transform:uppercase;margin:40px 0 14px}
+h2 .n{font-style:normal;color:var(--dark);background:var(--cy);font-size:20px;padding:3px 9px;transform:skew(-8deg)}
+h2 small{font:600 17px var(--f);color:var(--muted);text-transform:none}
+
+/* clothes */
+.items{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.items.b3{grid-template-columns:repeat(5,1fr)}
+.item{position:relative;display:flex;flex-direction:column;cursor:pointer;background:var(--panel);border:2px solid var(--line);padding:0 0 8px;transition:border-color .12s,transform .12s;text-align:left;color:inherit;font:inherit}
+.item:hover{border-color:#55525f;transform:translateY(-2px)}
+.item input{position:absolute;opacity:0;pointer-events:none}
+.item .pic{aspect-ratio:1;background:#ece9e4;overflow:hidden;display:grid;place-items:center}
+.item .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.item .nm{font:italic 800 17px/1.05 var(--f);text-transform:uppercase;padding:8px 9px 2px}
+.item .pr{font-size:15px;color:var(--muted);padding:0 9px}
+.item:has(input:checked){border-color:var(--yl);box-shadow:5px 5px 0 var(--pk)}
+.item:has(input:checked):after{content:'✓';position:absolute;top:6px;right:6px;width:26px;height:26px;display:grid;place-items:center;background:var(--yl);color:var(--dark);font-weight:900}
+.item:has(input:focus-visible){outline:3px solid var(--cy);outline-offset:3px}
+.opts{margin-top:12px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;display:grid;gap:10px}
+.opts .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.opts .lb{font:800 15px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:56px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;border:1px solid #47444f;padding:5px 12px;font-weight:700;font-size:16px}
+.chips input:checked+span{background:var(--cy);border-color:var(--cy);color:var(--dark)}
+.chips input:focus-visible+span{outline:2px solid var(--yl);outline-offset:2px}
+.shop{font-size:15px;font-weight:700;text-decoration:none;margin-left:auto}
+
+.panel{background:rgba(22,22,28,.92);border:1px solid var(--line);padding:16px}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--yl);flex:none}
+.check b{display:block;font-size:20px}
+.check span{color:var(--muted);font-size:17px}
+.check.off{opacity:.45;cursor:not-allowed}
+.radios{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.radios label{display:flex;align-items:center;gap:8px;border:1px solid #47444f;padding:7px 14px;cursor:pointer;font-weight:700}
+.radios label:has(input:checked){border-color:var(--yl);background:rgba(255,210,63,.1)}
+.radios input{accent-color:var(--yl)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid.g3{grid-template-columns:2fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+.field label{font:800 15px var(--f);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.field label i{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
+input[type=text],input[type=email],input[type=tel],textarea,select{font:inherit;font-size:18px;color:var(--ink);background:#0f0f14;border:1px solid var(--line);padding:10px 12px;width:100%;border-radius:0}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cy)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.drop{position:relative;aspect-ratio:3/4;border:2px dashed #4a4755;display:grid;place-items:center;text-align:center;color:var(--muted);font-weight:700;font-size:16px;cursor:pointer;overflow:hidden;background:#0f0f14;padding:8px}
+.drop:hover{border-color:var(--cy);color:var(--ink)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop .x{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;border:none;background:rgba(0,0,0,.7);color:#fff;font-size:18px;cursor:pointer;display:none}
+.drop.has .x{display:block}
+.drop.req::after{content:"Required";position:absolute;bottom:6px;left:0;right:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--yl)}
+.drop.has.req::after{display:none}
+.tips{margin:8px 0 0;color:var(--muted);font-size:16px}
+.rules{margin:0;padding-left:20px;color:var(--muted);font-size:17px}
+.rules li{margin:4px 0}
+.rules b{color:var(--ink)}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(11,11,15,.96);border-top:2px solid var(--yl);backdrop-filter:blur(6px)}
+.bar .in{max-width:900px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.bar .sum{font:italic 900 34px/1 var(--f);color:var(--yl)}
+.bar .what{color:var(--muted);font-size:16px;line-height:1.2;flex:1;min-width:0}
+.bar .what b{color:var(--ink)}
+.go{font:italic 900 22px var(--f);text-transform:uppercase;letter-spacing:.02em;color:var(--dark);background:var(--cy);border:0;padding:12px 26px;cursor:pointer;box-shadow:5px 5px 0 var(--yl);white-space:nowrap}
+.go:hover{background:#6ff2fa}
+.go:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--yl)}
+.go[disabled]{filter:grayscale(.6) brightness(.7);cursor:wait}
+.err{color:#ff7a8f;font-weight:800;margin:12px 0 0;min-height:1em}
+.done{text-align:center;padding:30px 18px;margin-top:30px}
+.done h2{justify-content:center;margin-top:0;font-size:40px;color:var(--yl)}
+.done .oid{font:italic 900 26px var(--f);letter-spacing:.06em;border:2px dashed var(--cy);display:inline-block;padding:8px 16px;margin:8px 0 14px}
+.faq details{border-bottom:1px solid var(--line);padding:10px 0}
+.faq summary{cursor:pointer;font-weight:800;font-size:20px}
+.faq p{margin:8px 0 0;color:var(--muted)}
+.hidden{display:none!important}
+
+@media (max-width:720px){
+  body{font-size:18px}
+  .top img{height:40px}
+  .perks{grid-template-columns:1fr 1fr}
+  .items{grid-template-columns:repeat(5,minmax(124px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -18px;padding-left:18px;padding-right:18px}
+  .items.b3{grid-template-columns:repeat(3,minmax(124px,1fr))}
+  .item{scroll-snap-align:start}
+  .grid,.grid.g3{grid-template-columns:1fr}
+  .bar .sum{font-size:28px}
+  .go{font-size:19px;padding:11px 18px}
+  .bar .what{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="/"><img src="sprites/dc_logo.webp" alt="Dripco Fighters"></a>
+    <a class="back" href="/">← Back to the game</a>
+  </div>
+
+  <header class="hero">
+    <h1>Create your <em>fighter</em></h1>
+    <p>Pick your Dripco fit and send a photo. In 48 hours you're a playable fighter with your face and your name. We ship you the real clothes too.</p>
+  </header>
+  <ul class="perks">
+    <li><b>Your face</b>Built from your photo</li>
+    <li><b>Your fit</b>A Dripco top and bottom</li>
+    <li><b>The real clothes</b>Shipped to your door</li>
+    <li><b>48 hours</b>From payment to playable</li>
+  </ul>
+
+  <form id="order" name="dripco-fighter" method="POST" action="/create.html" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="form-name" value="dripco-fighter">
+    <input type="hidden" name="order_id" id="orderId">
+    <input type="hidden" name="total" id="totalField">
+    <input type="hidden" name="top" id="topField">
+    <input type="hidden" name="bottom" id="bottomField">
+    <p class="hidden"><label>Leave this empty <input name="bot-field"></label></p>
+
+    <h2><span class="n">1</span>Pick your top</h2>
+    <div class="items" id="tops"></div>
+    <div class="opts" id="topOpts"></div>
+
+    <h2><span class="n">2</span>Pick your bottoms</h2>
+    <div class="items b3" id="bottoms"></div>
+    <div class="opts" id="bottomOpts"></div>
+
+    <h2><span class="n">3</span>Who's the fighter?</h2>
+    <div class="panel">
+      <div class="field"><label>This fighter is based on</label>
+        <div class="radios" role="radiogroup">
+          <label><input type="radio" name="based_on" value="Me" checked> Me</label>
+          <label><input type="radio" name="based_on" value="Someone else (18+, said yes)"> Someone else, 18+, who said yes</label>
+          <label><input type="radio" name="based_on" value="My child (I'm the parent/guardian)"> My child (I'm their parent or guardian)</label>
+        </div>
+      </div>
+    </div>
+
+    <h2><span class="n">4</span>Photos</h2>
+    <div class="photos">
+      <label class="drop req"><input type="file" name="photo1" accept="image/*"><span>Front, full body</span><button type="button" class="x" aria-label="Remove photo">×</button></label>
+      <label class="drop req"><input type="file" name="photo2" accept="image/*"><span>Face close-up</span><button type="button" class="x" aria-label="Remove photo">×</button></label>
+      <label class="drop"><input type="file" name="photo3" accept="image/*"><span>Side view<br><i>(optional)</i></span><button type="button" class="x" aria-label="Remove photo">×</button></label>
+    </div>
+    <p class="tips">Good light, facing the camera, hair and accessories how you want them in the game. You don't need to be wearing Dripco. We dress your fighter in the fit you picked.</p>
+
+    <h2><span class="n">5</span>Your name and signature</h2>
+    <div class="grid">
+      <div class="field"><label for="fname">Fighter name <i>(on the select screen)</i></label><input type="text" id="fname" name="fighter_name" maxlength="16" required></div>
+      <div class="field"><label>Your signature</label>
+        <div class="radios" role="radiogroup">
+          <label><input type="radio" name="signature_type" value="Signature move" checked> A special move</label>
+          <label><input type="radio" name="signature_type" value="Win pose"> A win pose</label>
+        </div>
+      </div>
+      <div class="field full"><label for="sig" id="sigLbl">Describe it <i>(a dance, a flex, a taunt, a move you're known for)</i></label><textarea id="sig" name="signature_idea" maxlength="600" placeholder="e.g. hits the Crank That, then points at the camera"></textarea></div>
+    </div>
+
+    <h2><span class="n">6</span>Who can play it?</h2>
+    <div class="panel">
+      <div class="radios" role="radiogroup" id="visWrap">
+        <label><input type="radio" name="visibility" value="Private" checked> Private · only you, with your code</label>
+        <label id="pubOpt"><input type="radio" name="visibility" value="Public"> Public · everyone can play it</label>
+      </div>
+      <p class="tips" id="visNote">Private fighters stay hidden until you enter your code. Public fighters show up for every player with "Created by" you on the card. You can switch any time.</p>
+      <p class="tips hidden" id="kidNote">Fighters based on kids are always private.</p>
+      <div class="field hidden" id="creditField" style="margin-top:10px"><label for="credit">Credit me as <i>(name or @handle on the card)</i></label><input type="text" id="credit" name="credit_as" maxlength="30" placeholder="@yourhandle"></div>
+    </div>
+
+    <h2><span class="n">7</span>Contact and shipping</h2>
+    <div class="grid">
+      <div class="field"><label for="name">Full name</label><input type="text" id="name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="email">Email <i>(your unlock code goes here)</i></label><input type="email" id="email" name="email" autocomplete="email" required></div>
+      <div class="field full"><label for="addr1">Street address</label><input type="text" id="addr1" name="address_1" autocomplete="address-line1" required></div>
+      <div class="field full"><label for="addr2">Apt, suite <i>(optional)</i></label><input type="text" id="addr2" name="address_2" autocomplete="address-line2"></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="field"><label for="city">City</label><input type="text" id="city" name="city" autocomplete="address-level2" required></div>
+      <div class="field"><label for="state">State</label><input type="text" id="state" name="state" autocomplete="address-level1" maxlength="20" required></div>
+      <div class="field"><label for="zip">ZIP</label><input type="text" id="zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div class="field"><label for="phone">Phone <i>(for the shipping label, optional)</i></label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
+    </div>
+
+    <h2><span class="n">8</span>The rules</h2>
+    <div class="panel">
+      <ul class="rules">
+        <li><b>Real people only, with a yes.</b> The photos have to be you, someone 18+ who agreed, or your own child. No celebrities, and no characters from movies, games or shows.</li>
+        <li><b>48 hours starts when payment clears.</b> Your clothes ship separately, usually within a week.</li>
+        <li><b>One round of changes</b> is included once you see your fighter.</li>
+        <li><b>Full refund</b> if we can't take your order. US shipping only for now.</li>
+        <li>Your fighter comes as an <b>unlock code</b> by email. Enter it in the game's Settings to play, on any device.</li>
+      </ul>
+      <label class="check" style="margin-top:14px">
+        <input type="checkbox" name="agree" value="Yes" id="agree" required>
+        <div><b>I agree, and I have the right to use these photos</b></div>
+      </label>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+
+    <div class="bar">
+      <div class="in">
+        <div class="sum">$300</div>
+        <div class="what" id="what">Pick a top and bottoms</div>
+        <button class="go" type="submit" id="go">Place order</button>
+      </div>
+    </div>
+  </form>
+
+  <section class="panel done hidden" id="done" aria-live="polite">
+    <h2>Order received</h2>
+    <p>Your order number</p>
+    <div class="oid" id="doneId">DC-</div>
+    <p>We'll email you a secure payment link within 24 hours. Your 48 hours start as soon as it's paid.</p>
+    <p><a href="/">← Back to the game</a></p>
+  </section>
+
+  <h2>Questions</h2>
+  <div class="faq">
+    <details><summary>Do I get the real clothes?</summary><p>Yes. The top and bottoms you pick ship to you in the size you choose. They're included in the $300.</p></details>
+    <details><summary>Can I play my fighter online?</summary><p>Yes. Pick your fighter in an online match and your opponent sees it too.</p></details>
+    <details><summary>What if I don't like how it came out?</summary><p>You get one round of changes. Tell us what's off and we'll fix it.</p></details>
+    <details><summary>Can I switch between private and public later?</summary><p>Any time. Ask, and we add your fighter to the public roster or take it off. You keep playing it with your code either way.</p></details>
+  </div>
+</div>
+
+<script>
+/* Payment link (Stripe Payment Link, $300). Empty = we email the buyer a payment link instead. */
+const PAY_LINK = '';
+const PRICE = 300;
+
+const STORE = 'https://souljaboydripco.com/products/';
+const IMG = 'https://imgproxy.fourthwall.dev/';
+const TOPS = [
+  { id:'camo-hoodie', name:'Camo Hoodie', price:80, url:'souljaboydripco-unisex-camo-hoodie',
+    img:'SDy2tmj91apLSXyuzzKKqgZn3e9HuwGbDikk0T3Aqx8/w:1200/sm:1/enc/tTl8SkbtlWkghjLy/1-cu9EdjLQfhjs6R/Vs8QWJ86u0saLPOF/AVbeDLAsU7fsHwAa/9VOaaNB9scdEgLR-/fhX8j6KApWBTYN4_/StLkL-RT4EDFGcl2/JSfkfVyIcTIaoZzd/GdgfmIp3Hszv5H-j/BLPdDm5pav-twQol/IB6dLT0fJZ8yduR0/nsNIGPfSB4dwTV47/m-AylmcxE46iNdan/3KiQrg.png',
+    colors:['All-over camo print'], sizes:['2XS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL'] },
+  { id:'graffiti-sweatshirt', name:'Graffiti Logo Sweatshirt', price:50, url:'dripco-graffiti-logo-sweatshirt',
+    img:'VHMt56nshtuc7nboTEolemFxFGZdOQifrgWWqm9A_PQ/w:1200/sm:1/enc/IYXub_O5gN930pkG/Ze4IUWr0DnDSbpy3/adgpqEVsxrYvrZzO/e9uniXh4loceRJIE/uirdINnvm4Yv7Kmv/6q_OlBSM17IUvfmH/5-fj0OpeOxKrMay4/dOGNQAWwTWw7L36D/ntokajn_3cw-yqd1/94RH0idOvCXOtoCj/c3xxP2cCC_ULylFo/6VwdiGmiSaYPnJoA/8H5wKXbLpEuO85xg/xqqogwE0t35qTTbi/7TKjmqFOm3E.png',
+    colors:['Black','White','Royal Blue','Red','Bottle Green','Deep Charcoal Grey','French Navy','Grey Melange'], sizes:['S','M','L','XL','XXL'] },
+  { id:'logo-tee', name:'DRIPCO Logo Tee', price:40, url:'dripco-logo-tee-3',
+    img:'Y243eDTZInzKSd5EaeXoRzmJ4zuV7xdCmlC3F_WERkA/w:1200/sm:1/enc/eLGZaXoyoQp-IKHC/19De2DVyVWkLA2-u/scL4IsGl0p5a2NzT/jS-WMfFCqYkksgbR/B89kHT3Xc7M8-Ia_/_WsStfCDQd-5uWK7/6A0PxV2voB1BROQu/qkSmlqmkW7388LVG/GxNqtqATOVn3xTyA/TRrOmC_7iGwPLAvI/-Psj9ok-sL-UJrrp/9TvnjXaQqr1N8pS0/gdbLn9_rBzbCdAps/6YXfKQ.png',
+    colors:['Black','Crunchberry','Burnt Orange','Red','Mystic Blue','Violet','Chalky Mint'], sizes:['S','M','L','XL','2XL','3XL','4XL'] },
+  { id:'atlanta-hoodie', name:'Atlanta Hoodie', price:100, url:'dripco-atlanta-hoodie',
+    img:'OKxzS_SysiIx-8OQkLKz3iXjHsA9UTaBu7i1wz4WAaQ/w:1200/sm:1/enc/OFpMzi9mac1wSHrz/-Jk-2tAgaO1mWKOq/Z0HdD8FTse5W9wKV/PlqXHlVsfDHF4QJG/IqV62zmKtpIHtFV5/n2uZbxl5oe_AdT58/JMi_pE5SrB7N6iGa/B2_h_deX5Zlv-SXC/BqypD1EyscyY3YUU/O9yBnmxC3AkanpQg/wI4FYnknNMFqz5Jb/Y3tx6kP1A4mBmaUT/K0sZpOzNPG-B3KNE/4NvhypRppARTx3n4/w7e1-CUj5CM.png',
+    colors:['Black','French Navy','White'], sizes:['S','M','L','XL','2XL'] },
+  { id:'luxury-tank', name:'Luxury Tank', price:40, url:'dripco-luxury-tank',
+    img:'SIbXtONfNeqlzlMBJ3LEpVSQUuH6WvxyQv1I1mJEYyc/w:1200/sm:1/enc/l0nXtDt38E_U7wJp/XIoAgOCEfTHFXO_T/s_qRRXTi_OveNtRc/YNn3aj0jUITLkelb/yLm1HijzS55ZR4YX/GWNnfIOoGb3D0lY0/JTJK6yxcz3hEzJDP/YN4TkBFLKnv8A5Vj/1YazKdmriQztcO63/YclROKHsUsqFA3f2/-vBXkzd1ZSMdbl7O/oJBfNmUccTTMAAPC/zqHCKF7f12CkoZla/7LuSylJI2Dw4lV5l/JwY8afp4VmA.png',
+    colors:['Black','Navy','Cypress','White'], sizes:['S','M','L','XL','2XL','3XL'] }
+];
+const BOTTOMS = [
+  { id:'camo-joggers', name:'Camo Joggers', price:35, url:'souljaboydripco-camo-joggers',
+    img:'eosc-ssfbOIWhysh867QbneHh3YqNS2QGp8_HAoWuJw/w:1200/sm:1/enc/Si5VX1O-BtJ7IhkJ/66vfiuw1XaVjOg8k/2l4aoqL6k_YarDdH/xB1tyP5CUbHNGAyd/8jvOIOCfTtOHk0yl/Xl48N9T7vB4OV0ia/nKto7YA7WA4MWSPb/z0pemNGS0TKKQur7/Ox1hgcyhSt-4L6Go/eFPKdbZGlvM8bKDo/zwMBYFAklifIvxf0/LkzO44izQFYvymvF/o5nmAWsKtayMU7rT/ebjM-g.png',
+    colors:['All-over camo print'], sizes:['2XS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL'] },
+  { id:'luxury-joggers', name:'Luxury Joggers', price:70, url:'dripco-luxury-joggers',
+    img:'vWm3DWUrxH3xxpXIpE-7dX3_lQ1Z5Ioa1r0d3k5mAck/w:1200/sm:1/enc/cB2kJjQ5bvTfTVtb/gb5chNNRKBy2juCL/XhJMluVJX3P8EL29/qf5ICyPChA-g0v6a/lJ2ZchQXFIhd0knu/XFdGpl7eYeDro-AQ/7KKyk35EONpLl_UA/KJns9zRayeE15zsU/2WA0_b4OM1XS6jWu/hIcdRJe0pIlQs9kS/tpP2m_VUgD-WvhFs/VbVybYy0DfMAZQwQ/hiMw4FJdd1lvG3LI/KxyXIPO7Ht4GJ_OU/rEexd_PlWbE.png',
+    colors:['Black','Ink Blue','Shadow','Athletic Heather','Bone'], sizes:['S','M','L','XL','2XL','3XL'] },
+  { id:'womens-shorts', name:"Women's Shorts", price:31, url:'dripco-womens-shorts',
+    img:'CL1q5QJp5gaI93hm4dsv14tMQrS3qTTYnal4DCpHr44/w:1200/sm:1/enc/Iy_NiIjHdZzNrJI8/aHVJkKJuQI7GnTNq/eBY2ynp6uBqHwR6X/8HA6YpWuMMT6eF7M/jNDvAHPx6irkA92z/XuVZmc-CjJS9VjJ2/IaDT1VZJO1KhhEll/1XSf8pdDo1KS9HVG/rmPBtIUvjagF-QPn/YJ62QqCaU6Fyx7c3/Z8BEzUersyH60Bfd/vWaLsLKebHpqCHai/8RX1Bk4fG_I7DmHW/98UluIMBEd-DtIme/ny-nZjfK88A.png',
+    colors:['Washed Black','Light Washed Denim','Vintage White'], sizes:['S','M','L','XL','2XL'] }
+];
+
+const $ = id => document.getElementById(id), form = $('order');
+const pick = { top:{}, bottom:{} };
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function buildItems(list, box, optBox, kind){
+  box.innerHTML = list.map(p => `<label class="item"><input type="radio" name="${kind}_item" value="${p.id}">
+    <span class="pic"><img src="${IMG + p.img}" alt="" loading="lazy" onerror="this.remove()"></span>
+    <span class="nm">${esc(p.name)}</span><span class="pr">$${p.price} in the store</span></label>`).join('');
+  box.addEventListener('change', e => {
+    if(e.target.name !== kind + '_item') return;
+    const p = list.find(x => x.id === e.target.value);
+    pick[kind] = { item:p, color:p.colors.length === 1 ? p.colors[0] : null, size:null };
+    optBox.innerHTML =
+      `<div class="row"><span class="lb">Color</span><span class="chips">${p.colors.map(c => `<label><input type="radio" name="${kind}_color" value="${esc(c)}"${p.colors.length === 1 ? ' checked' : ''}><span>${esc(c)}</span></label>`).join('')}</span>
+        <a class="shop" href="${STORE + p.url}" target="_blank" rel="noopener">See it in the store ↗</a></div>
+       <div class="row"><span class="lb">Size</span><span class="chips">${p.sizes.map(s => `<label><input type="radio" name="${kind}_size" value="${s}"><span>${s}</span></label>`).join('')}</span></div>`;
+    optBox.classList.remove('hidden'); update();
+  });
+  optBox.addEventListener('change', e => {
+    if(e.target.name === kind + '_color') pick[kind].color = e.target.value;
+    if(e.target.name === kind + '_size') pick[kind].size = e.target.value;
+    update();
+  });
+  optBox.classList.add('hidden');
+}
+buildItems(TOPS, $('tops'), $('topOpts'), 'top');
+buildItems(BOTTOMS, $('bottoms'), $('bottomOpts'), 'bottom');
+
+const desc = k => { const p = pick[k]; return p.item ? `${p.item.name}${p.color ? ', ' + p.color : ''}${p.size ? ', ' + p.size : ''}` : ''; };
+const isKid = () => form.querySelector('input[name=based_on]:checked').value.startsWith('My child');
+function update(){
+  const kid = isKid(), pubR = form.querySelector('input[name=visibility][value=Public]');
+  if(kid && pubR.checked) form.querySelector('input[name=visibility][value=Private]').checked = true;
+  pubR.disabled = kid; $('pubOpt').style.opacity = kid ? .45 : '';
+  $('kidNote').classList.toggle('hidden', !kid);
+  $('creditField').classList.toggle('hidden', !pubR.checked);
+  const sigWin = form.querySelector('input[name=signature_type]:checked').value === 'Win pose';
+  $('sigLbl').innerHTML = sigWin ? 'Describe your win pose <i>(what you do after a KO)</i>' : 'Describe your move <i>(a dance, a flex, a taunt, a move you\'re known for)</i>';
+  $('topField').value = desc('top'); $('bottomField').value = desc('bottom'); $('totalField').value = PRICE;
+  const t = desc('top'), b = desc('bottom');
+  $('what').innerHTML = t || b ? `<b>${esc(t || 'Pick a top')}</b><br>${esc(b || 'Pick bottoms')}` : 'Fighter + the real clothes, shipped';
+}
+form.addEventListener('change', e => { if(!/_(item|color|size)$/.test(e.target.name)) update(); });
+form.addEventListener('input', () => { $('err').textContent = ''; });
+update();
+
+/* photo previews; shrunk in the browser before upload (Netlify takes 8 MB per submission) */
+const shrunk = {};
+form.querySelectorAll('.drop').forEach(drop => {
+  const input = drop.querySelector('input'), x = drop.querySelector('.x');
+  input.addEventListener('change', async () => {
+    const f = input.files[0]; if(!f) return;
+    const old = drop.querySelector('img'); if(old) old.remove();
+    try{
+      const blob = await shrink(f, 1600, 0.86); shrunk[input.name] = blob;
+      const img = new Image(); img.src = URL.createObjectURL(blob); img.alt = ''; drop.appendChild(img); drop.classList.add('has');
+    }catch(e){ delete shrunk[input.name]; input.value = ''; $('err').textContent = "That photo couldn't be read. Try a JPG or PNG."; }
+  });
+  x.addEventListener('click', e => { e.preventDefault(); input.value = ''; delete shrunk[input.name]; const i = drop.querySelector('img'); if(i) i.remove(); drop.classList.remove('has'); });
+});
+function shrink(file, max, q){
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onerror = rej;
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', q); URL.revokeObjectURL(img.src); };
+    img.src = URL.createObjectURL(file);
+  });
+}
+function orderId(){
+  const d = new Date(), p = n => String(n).padStart(2, '0'), A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let r = ''; for(let i = 0; i < 4; i++) r += A[Math.floor(Math.random() * A.length)];
+  return `DC-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${r}`;
+}
+function fail(msg, el){ $('err').textContent = msg; (el || $('err')).scrollIntoView({ behavior:'smooth', block:'center' }); if(el && el.focus) el.focus({ preventScroll:true }); }
+
+form.addEventListener('submit', async e => {
+  e.preventDefault(); $('err').textContent = '';
+  for(const [k, label, box] of [['top', 'top', 'tops'], ['bottom', 'bottoms', 'bottoms']]){
+    const p = pick[k];
+    if(!p.item) return fail(`Pick your ${label}.`, $(box));
+    if(!p.color) return fail(`Pick a color for your ${label}.`, $(k + 'Opts'));
+    if(!p.size) return fail(`Pick a size for your ${label}.`, $(k + 'Opts'));
+  }
+  if(!shrunk.photo1) return fail('Add a front, full-body photo.', form.querySelector('.photos'));
+  if(!shrunk.photo2) return fail('Add a face close-up.', form.querySelector('.photos'));
+  const need = [['fname', 'a fighter name'], ['name', 'your full name'], ['email', 'your email'], ['addr1', 'your street address'], ['city', 'your city'], ['state', 'your state'], ['zip', 'your ZIP code']].find(([id]) => !$(id).value.trim());
+  if(need) return fail('Add ' + need[1] + '.', $(need[0]));
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())) return fail('That email doesn’t look right.', $('email'));
+  if(!$('agree').checked) return fail('Agree to the rules to place your order.', $('agree'));
+  update(); const id = orderId(); $('orderId').value = id;
+  const fd = new FormData(form);
+  for(const n of ['photo1', 'photo2', 'photo3']){ fd.delete(n); if(shrunk[n]) fd.append(n, shrunk[n], `${id}-${n}.jpg`); }
+  const go = $('go'); go.disabled = true; go.textContent = 'Sending…';
+  try{
+    const r = await fetch('/create.html', { method:'POST', body:fd });
+    if(!r.ok) throw new Error(r.status);
+  }catch(x){ go.disabled = false; go.textContent = 'Place order'; return fail('Your order didn’t send. Check your connection and try again.'); }
+  if(PAY_LINK){
+    const u = new URL(PAY_LINK); u.searchParams.set('client_reference_id', id); u.searchParams.set('prefilled_email', $('email').value.trim());
+    location.href = u.toString(); return;
+  }
+  form.classList.add('hidden'); $('done').classList.remove('hidden'); $('doneId').textContent = id;
+  scrollTo({ top:$('done').offsetTop - 20, behavior:'smooth' });
+});
+</script>
+</body>
+</html>

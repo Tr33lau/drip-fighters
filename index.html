@@ -680,6 +680,14 @@ body.ed-dripco #scr-select .tile{transition:transform .12s,border-color .12s,box
 body.ed-dripco #scr-select .tile.sel,body.ed-dripco #scr-select .tile:hover,body.ed-dripco .dc-rnd:hover,body.ed-dripco .dc-rnd:focus-visible{border:3px solid var(--dc-cy);box-shadow:.5vw .7vh 0 var(--dc-yl)!important;transform:translateY(-.8vh)!important}
 body.ed-dripco #scr-select .tile.sel .nm,body.ed-dripco #scr-select .tile:hover .nm,body.ed-dripco .dc-rnd:hover .nm,body.ed-dripco .dc-rnd:focus-visible .nm{background:var(--dc-cy)!important;color:var(--dc-ink)!important;border-top-color:var(--dc-cy)}
 body.ed-dripco #scr-select .tile.edlock:hover{border-color:var(--dc-yl)}
+
+.tile.mystery img{visibility:hidden}
+.tile .myq{position:absolute;inset:0 0 16%;display:grid;place-items:center;font:italic 900 clamp(28px,14vh,120px)/1 "Barlow Condensed",sans-serif;color:transparent;-webkit-text-stroke:2px rgba(25,227,240,.8);z-index:1;pointer-events:none}
+body.ed-dripco #scr-select .cs-side.empty .cs-card{display:none!important}
+body.ed-dripco #scr-select .cs-wait{left:1vw!important;right:auto!important;width:31vw;top:6vh!important;bottom:4vh!important;border:0!important;background:none!important}
+body.ed-dripco #scr-select .cs-wait b{font:italic 900 clamp(60px,46vh,360px)/1 "Barlow Condensed",sans-serif;color:transparent;-webkit-text-stroke:3px var(--dc-cy)}
+body.ed-dripco #scr-select .cs-wait span{font:italic 900 clamp(12px,4vh,30px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#fff}
+body.ed-dripco #scr-select .cs-side.empty:before{display:none}
 </style>
 </head>
 <body>
@@ -3185,6 +3193,8 @@ function renderSide(s){
   el.classList.toggle('locked',on?(s===0?NET.myPick!=null:NET.oppPick!=null):(s===0&&sel.step===1)||(boss&&s===1));
   if(!f){ el.classList.add('empty'); S.id=null; $('csImg'+n).hidden=true; $('csAnim'+n).hidden=true; $('csGhost'+n).hidden=true;
     const w=$('csWait'+n); w.hidden=false; w.querySelector('span').textContent=on?'Opponent is choosing…':sel.mode==='arcade'?'Every fighter, one by one':sel.mode==='survival'?'They keep coming':(two?'Waiting for player 2':'CPU picks next'); return; }
+  if(edMystery(f)){ el.classList.add('empty'); S.id=null; $('csImg'+n).hidden=true; $('csAnim'+n).hidden=true; $('csGhost'+n).hidden=true; el.dataset.nm='???';
+    const w=$('csWait'+n); w.hidden=false; w.querySelector('span').textContent='Hidden fighter'; return; }
   el.classList.remove('empty'); $('csWait'+n).hidden=true;
   const g=$('csGhost'+n); g.hidden=false; g.src=IMG_SRC[f.id+'_face'];
   const sk=selKey(f), m=SEL_IDLE[sk], sh=m&&f.animCfg?selIdleSheet(sk):null, anim=!!(sh&&sh.naturalWidth), img=$('csImg'+n), cv2=$('csAnim'+n);
@@ -3211,7 +3221,7 @@ function renderSelect(){
   renderSide(0); renderSide(1); drawSelIdle(performance.now());
   if(DCO){ const sc=$('scr-select'); sc.classList.toggle('st1',sel.step===1);
     $('dcSelTitle').textContent=sel.step===0?(two?'P1 · Choose your fighter':'Choose your fighter'):(two?'P2 · Choose your fighter':'Choose your opponent');
-    const c=ROSTER[sel.cursor]; $('dcSelHint').textContent=c&&edLocked(c)?`Beat ${c.name} in the Boss fight to unlock`:''; }
+    const c=ROSTER[sel.cursor]; $('dcSelHint').textContent=c&&edMystery(c)?'A hidden fighter. Win the Boss fight to find out who.':c&&edLocked(c)?`Beat ${c.name} in the Boss fight to unlock`:''; }
   const p1=sel.step===0?sel.cursor:sel.picks[0], p2=boss?bi:sel.step===1?sel.cursor:-1;
   document.querySelectorAll('#selGrid .tile').forEach((t,i)=>{ t.classList.toggle('p1',i===p1); t.classList.toggle('p2',i===p2); t.classList.toggle('sel',i===sel.cursor); t.setAttribute('aria-pressed',i===sel.cursor?'true':'false');
     const tags=[]; if(i===p1) tags.push(`<span class="tg">P1</span>`); if(i===p2&&!(boss&&i===p1)) tags.push(boss?'<span class="tg p2 boss">BOSS</span>':`<span class="tg p2">${two?'P2':'CPU'}</span>`);
@@ -3224,7 +3234,7 @@ function loadNames(){ let m={}; try{ m=JSON.parse(localStorage.getItem(NAME_KEY)
 function saveNames(){ const m={}; for(const ch of ROSTER) if(ch.name!==ch.defName) m[ch.id]=ch.name; try{ localStorage.setItem(NAME_KEY,JSON.stringify(m)); }catch(e){} }
 function setFighterName(ch,n){ n=(n||'').replace(/\s+/g,' ').trim().toUpperCase().slice(0,12);
   if(!n||n===ch.defName){ ch.name=ch.defName; ch.speak=ch.defSpeak; } else { ch.name=n; ch.speak=undefined; }
-  saveNames(); syncBossName(); document.querySelectorAll('#selGrid .tile').forEach((t,i)=>{ const c=ROSTER[i]; t.querySelector('.nm').textContent=c.name; t.setAttribute('aria-label',c.name); }); }
+  saveNames(); syncBossName(); document.querySelectorAll('#selGrid .tile').forEach((t,i)=>{ const c=ROSTER[i]; t.querySelector('.nm').textContent=edMystery(c)?'???':c.name; t.setAttribute('aria-label',edMystery(c)?'Locked fighter':c.name); }); }
 let renaming=false;
 function startRename(){ if(renaming) return; renaming=true; const n=sel.step+1, ch=ROSTER[sel.cursor], inp=$('csNameIn'+n);
   inp.value=ch.name; inp.placeholder=ch.defName; inp.hidden=false; $('csName'+n).hidden=true; $('csEdit'+n).textContent='Save'; inp.focus(); inp.select(); }
@@ -3245,6 +3255,7 @@ let EARNED=new Set(); try{ EARNED=new Set(JSON.parse(localStorage.getItem(EARN_K
 const edHidden=ch=>!!(EDITION.hide&&EDITION.hide.includes(ch.id));
 const edEarnable=ch=>!!(EDITION.earn&&EDITION.earn[ch.id]);
 const edLocked=ch=>edEarnable(ch)&&!EARNED.has(ch.id);
+const edMystery=ch=>!!(EDITION.id==='dripco'&&ch&&ch.id==='odraco'&&edLocked(ch));   /* Big Draco stays a complete mystery in Dripco until he's beaten: no name, no picture */
 const stageOpen=id=>{ if(EDITION.hideStages&&EDITION.hideStages.includes(id)) return false; if(EDITION.earn) for(const k in EDITION.earn) if(EDITION.earn[k].includes(id)&&!EARNED.has(k)) return false; return true; };
 function stageList(){ const L=STAGE_LIST.filter(stageOpen); if(EDITION.earn) for(const k in EDITION.earn) for(const id of EDITION.earn[k]) if(!L.includes(id)&&stageOpen(id)) L.push(id); return L; }
 const cpuPool=(me,extra)=>ROSTER.map((_,i)=>i).filter(i=>i!==me&&!ROSTER[i].custom&&!edHidden(ROSTER[i])&&!edLocked(ROSTER[i])&&(!extra||extra(i)));
@@ -3257,7 +3268,9 @@ const inTab=(ch,tab)=>edHidden(ch)?false:edEarnable(ch)?tab!=='community':tab===
 const tabList=()=>ROSTER.map((c,i)=>i).filter(i=>inTab(ROSTER[i],sel.tab||'main'));
 function syncTabs(){ const t=sel.tab||'main';
   document.querySelectorAll('#selTabs .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)));
-  document.querySelectorAll('#selGrid .tile').forEach((el,i)=>{ el.hidden=!inTab(ROSTER[i],t); el.classList.toggle('edlock',edLocked(ROSTER[i])); });
+  document.querySelectorAll('#selGrid .tile').forEach((el,i)=>{ const c=ROSTER[i], my=edMystery(c); el.hidden=!inTab(c,t); el.classList.toggle('edlock',edLocked(c)); el.classList.toggle('mystery',my);
+    if(my&&!el.querySelector('.myq')){ const q=document.createElement('b'); q.className='myq'; q.textContent='?'; el.appendChild(q); } else if(!my){ const q=el.querySelector('.myq'); if(q) q.remove(); }
+    el.querySelector('.nm').textContent=my?'???':c.name; el.setAttribute('aria-label',my?'Locked fighter':c.name); });
   const add=$('selAdd'); if(add) add.hidden=t!=='community'; }
 function setTab(t){ if(sel.mode==='online'&&NET.myPick!=null) return; sel.tab=t; const L=tabList(); if(L.length&&!L.includes(sel.cursor)) sel.cursor=L[0]; sfx.ui(); syncTabs(); renderSelect(); }
 async function redeemCode(raw){
@@ -3292,7 +3305,7 @@ function buildSelect(){
   syncTabs();
 }
 function lockPick(){
-  { const ch=ROSTER[sel.cursor]; if(ch&&edLocked(ch)){ sfx.ui&&sfx.ui(); padToast(`Beat ${ch.name} in the Boss challenge to unlock (or enter a code in Options)`); return; } }
+  { const ch=ROSTER[sel.cursor]; if(ch&&edLocked(ch)){ sfx.ui&&sfx.ui(); padToast(edMystery(ch)?'Hidden fighter. Win the Boss fight to find out who (or enter a code in Options)':`Beat ${ch.name} in the Boss challenge to unlock (or enter a code in Options)`); return; } }
   if(sel.mode==='online'){ netLockPick(); return; }
   audioInit(); sfx.confirm();
   sel.picks.push(sel.cursor);
@@ -3716,7 +3729,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='1610bbfa45', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='99374be127', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

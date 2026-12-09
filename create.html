@@ -24,6 +24,7 @@ a{color:var(--cy)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top img{height:54px;display:block}
 .back{font:italic 800 16px var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 14px;white-space:nowrap;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+.embed .mus{display:none}
 .topr{display:flex;align-items:center;gap:8px}
 .mus{font:italic 800 15px var(--f);letter-spacing:.04em;color:var(--ink);background:none;border:1px solid rgba(255,255,255,.3);padding:6px 10px;cursor:pointer;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
 .mus .off,.mus.muted .on{display:none}.mus.muted .off{display:inline}.mus.muted{color:var(--muted)}
@@ -358,19 +359,30 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
   </div>
 </div>
 
-<audio id="song" src="marvelous.mp3" loop preload="auto"></audio>
+<audio id="song" src="marvelous.mp3" loop preload="none"></audio>
 <script>
 /* Menu song: carries on from where the game's menu was (the game leaves the spot in sessionStorage).
    Uses the game's own music and sound settings, and the button here changes them for the game too. */
-(() => {
-  const song = document.getElementById('song'), btn = document.getElementById('mus'), KEY = 'dripfighters', VOL = 0.3;
+const EMBED = /[?&]embed=1/.test(location.search) && window.parent !== window;
+/* Opened over the game: the game's own music keeps playing, and "Back" closes the panel */
+if(EMBED){
+  document.documentElement.classList.add('embed');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href="/"]'); if(!a) return;
+    e.preventDefault(); parent.postMessage('cf-close', location.origin);
+  });
+  addEventListener('keydown', e => { if(e.key === 'Escape' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) parent.postMessage('cf-close', location.origin); });
+}
+if(!EMBED) (() => {
+  const song = document.getElementById('song'); song.preload = 'auto';
+  const btn = document.getElementById('mus'), KEY = 'dripfighters', VOL = 0.3;
   let st = {}; try{ st = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){}
   const on = () => st.music !== false && st.sound !== false;
   try{
     const h = JSON.parse(sessionStorage.getItem('dc_song') || 'null'); sessionStorage.removeItem('dc_song');
     if(h && typeof h.t === 'number'){
       const seek = () => { song.currentTime = (h.t + (Date.now() - h.at) / 1000) % (song.duration || 1e9); };
-      if(song.readyState >= 1) seek(); else song.addEventListener('loadedmetadata', seek, { once:true });
+      if(song.readyState >= 1) seek(); else { song.addEventListener('loadedmetadata', seek, { once:true }); song.addEventListener('playing', () => { if(song.currentTime < 1) seek(); }, { once:true }); }
     }
   }catch(e){}
   const play = () => { if(on()){ song.volume = VOL; const p = song.play(); if(p && p.catch) p.catch(() => {}); } };
@@ -652,7 +664,7 @@ form.addEventListener('submit', async e => {
   const link = PAY[pkg().dataset.key];
   if(link){
     const u = new URL(link); u.searchParams.set('client_reference_id', id); u.searchParams.set('prefilled_email', $('email').value.trim());
-    location.href = u.toString(); return;
+    (EMBED ? top : window).location.href = u.toString(); return;   /* checkout can't open inside the game's panel */
   }
   form.classList.add('hidden'); $('done').classList.remove('hidden'); $('doneId').textContent = id;
   scrollTo({ top:$('done').offsetTop - 20, behavior:'smooth' });

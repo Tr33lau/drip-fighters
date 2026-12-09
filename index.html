@@ -688,6 +688,9 @@ body.ed-dripco #scr-select .cs-wait{left:1vw!important;right:auto!important;widt
 body.ed-dripco #scr-select .cs-wait b{font:italic 900 clamp(60px,46vh,360px)/1 "Barlow Condensed",sans-serif;color:transparent;-webkit-text-stroke:3px var(--dc-cy)}
 body.ed-dripco #scr-select .cs-wait span{font:italic 900 clamp(12px,4vh,30px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#fff}
 body.ed-dripco #scr-select .cs-side.empty:before{display:none}
+#cfPanel{position:fixed;inset:0;z-index:9000;background:#0d0d11;animation:cfIn .22s ease-out}
+#cfPanel iframe{border:0;width:100%;height:100%;display:block}
+@keyframes cfIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1177,9 +1180,25 @@ function beatCard(mode,cd,k){   /* -> [pump scale, dx, dy, pivotY, sway] */
   return null; }
 /* Where each boss song's hooks sit (seconds into the file), found by matching the song against itself. */
 const SONG_CHORUS={'yahhh.mp3':[[12.5,37.4],[62.4,87.3],[112.3,137.2]]};
-/* Create a fighter is its own page: hand it where the menu song is so it carries on from the same spot */
-document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href*="create"]'); if(!a) return;
-  try{ const p=AU.songKey===MENU_SONG?songPos():null; sessionStorage.setItem('dc_song',JSON.stringify({file:MENU_SONG,t:p,at:Date.now()})); }catch(er){} },true);
+/* Create a fighter opens over the game in a panel, so the menu song keeps playing without a break */
+const CF={el:null};
+function cfOpen(){
+  if(CF.el){ CF.el.hidden=false; return; }
+  const d=document.createElement('div'); d.id='cfPanel';
+  d.innerHTML='<iframe src="create.html?embed=1" title="Create your fighter" allow="autoplay"></iframe>';
+  document.body.appendChild(d); CF.el=d;
+  try{ history.pushState({cf:1},'',location.href); }catch(e){}
+  const f=d.querySelector('iframe'); f.addEventListener('load',()=>{ try{ f.contentWindow.focus(); }catch(e){} });
+}
+function cfClose(fromHistory){
+  if(!CF.el) return; CF.el.remove(); CF.el=null;
+  if(!fromHistory&&history.state&&history.state.cf){ try{ history.back(); }catch(e){} }
+}
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href*="create"]'); if(!a||e.metaKey||e.ctrlKey||e.shiftKey) return;
+  e.preventDefault(); e.stopPropagation(); try{ sfx.confirm(); }catch(er){} cfOpen(); },true);
+addEventListener('message',e=>{ if(e.origin===location.origin&&e.data==='cf-close') cfClose(); });
+addEventListener('popstate',()=>{ if(CF.el) cfClose(true); });
+addEventListener('keydown',e=>{ if(!CF.el) return; e.stopImmediatePropagation(); if(e.key==='Escape') cfClose(); },true);   /* the game ignores keys while the panel is open */
 function songPos(){ const c=AU.ctx, src=AU.songSrc; if(!c||!src||!settings.music||AU.musicPaused||c.state!=='running') return null;
   const dur=src.buffer.duration, lat=(c.outputLatency||c.baseLatency||0)+(settings.beatOff||0)/1000; return ((c.currentTime-(AU.songT0||0)-lat)%dur+dur)%dur; }
 function chorusNow(){   /* {on, left (s to the end of this hook) | next (s to the next hook)} for the song playing, or null */
@@ -3738,7 +3757,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='71c0d5a2e8', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='3fa82c61d0', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

@@ -3156,7 +3156,7 @@ function setModes(open){ const m=$('modes'); m.hidden=!open; $('playBtn').setAtt
   if(open&&(finePointer||gp.active)){ const f=m.querySelector('.mcard:not([hidden])'); if(f) f.focus({preventScroll:true}); } }
 function closeModes(){ if($('modes').hidden) return; setModes(false); sfx.ui(); $('playBtn').focus({preventScroll:true}); }
 const sel={mode:null,step:0,cursor:0,picks:[]};
-function chooseMode(mode){ sfx.confirm(); wantSong(mode==='boss'?songFor(BOSS_STAGE):MENU_SONG); game.F=null; game.stage=null; sel.mode=mode; sel.step=0; sel.picks=[]; sel.cursor=0; sel.tab='main'; syncTabs();
+function chooseMode(mode){ sfx.confirm(); wantSong(mode==='boss'&&!(DCO&&BOSS_ID==='draco')?songFor(BOSS_STAGE):MENU_SONG);   /* Dripco: Draco's boss select keeps Marvelous; his song comes in with the cutscene */ game.F=null; game.stage=null; sel.mode=mode; sel.step=0; sel.picks=[]; sel.cursor=0; sel.tab='main'; syncTabs();
   if(EDITION.featured&&mode!=='boss'){ const fi=ROSTER.findIndex(c=>c.id===EDITION.featured); if(fi>=0&&tabList().includes(fi)&&!edLocked(ROSTER[fi])) sel.cursor=fi; }   /* a partner edition starts on its partner's fighter */
   if(mode==='boss'){ cutPrime(); sel.cursor=bossPicks()[0]; }   /* Yahhh starts as soon as the mode is picked */
   show('select'); renderSelect(); }
@@ -3734,7 +3734,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='5e8d21f4b7', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='9b3f6c20e1', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

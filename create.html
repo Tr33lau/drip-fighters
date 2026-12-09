@@ -47,6 +47,9 @@ h2 small{font:600 17px var(--f);color:var(--muted);text-transform:none}
 .cats button.on{background:var(--yl);border-color:var(--yl);color:var(--dark)}
 .cats button.on span{color:rgba(0,0,0,.55)}
 .item.off{display:none}
+.more{display:block;margin:12px auto 0;font:800 17px var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:none;border:1px solid #55525f;padding:9px 22px;cursor:pointer}
+.more:hover{border-color:var(--cy);color:var(--cy)}
+.opts .wait{color:var(--muted);font-weight:700}
 .item{position:relative;display:flex;flex-direction:column;cursor:pointer;background:var(--panel);border:2px solid var(--line);padding:0 0 8px;transition:border-color .12s,transform .12s;text-align:left;color:inherit;font:inherit}
 .item:hover{border-color:#55525f;transform:translateY(-2px)}
 .item input{position:absolute;opacity:0;pointer-events:none}
@@ -199,18 +202,15 @@ body.pk-quick .fullOnly,body.pk-full .quickOnly,body.pk-quick .sizeRow{display:n
     </div>
 
     <h2><span class="n">2</span>Pick your top</h2>
-    <div class="cats" id="topCats" role="tablist">
-      <button type="button" data-cat="all" class="on">All <span></span></button>
-      <button type="button" data-cat="hoodie">Hoodies &amp; sweatshirts <span></span></button>
-      <button type="button" data-cat="tee">Tees <span></span></button>
-      <button type="button" data-cat="tank">Tanks <span></span></button>
-      <button type="button" data-cat="women">Women's <span></span></button>
-    </div>
+    <div class="cats" id="topCats"></div>
     <div class="items" id="tops"></div>
+    <button type="button" class="more hidden" id="topMore"></button>
     <div class="opts" id="topOpts"></div>
 
     <h2><span class="n">3</span>Pick your bottoms</h2>
-    <div class="items b3" id="bottoms"></div>
+    <div class="cats" id="bottomCats"></div>
+    <div class="items" id="bottoms"></div>
+    <button type="button" class="more hidden" id="bottomMore"></button>
     <div class="opts" id="bottomOpts"></div>
 
     <h2><span class="n">4</span>Who's the fighter?</h2>
@@ -400,13 +400,13 @@ const TOPS = [
     colors:["Black", "Hot Pink", "Light Orange", "Cancun", "Heather Gray", "Tahiti Blue", "White"], sizes:["XS", "S", "M", "L", "XL", "2XL"] }
 ];
 const BOTTOMS = [
-  { id:'camo-joggers', name:'Camo Joggers', price:35, url:'souljaboydripco-camo-joggers',
+  { cat:'pants', id:'camo-joggers', name:'Camo Joggers', price:35, url:'souljaboydripco-camo-joggers',
     img:'eosc-ssfbOIWhysh867QbneHh3YqNS2QGp8_HAoWuJw/w:1200/sm:1/enc/Si5VX1O-BtJ7IhkJ/66vfiuw1XaVjOg8k/2l4aoqL6k_YarDdH/xB1tyP5CUbHNGAyd/8jvOIOCfTtOHk0yl/Xl48N9T7vB4OV0ia/nKto7YA7WA4MWSPb/z0pemNGS0TKKQur7/Ox1hgcyhSt-4L6Go/eFPKdbZGlvM8bKDo/zwMBYFAklifIvxf0/LkzO44izQFYvymvF/o5nmAWsKtayMU7rT/ebjM-g.png',
     colors:['All-over camo print'], sizes:['2XS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL'] },
-  { id:'luxury-joggers', name:'Luxury Joggers', price:70, url:'dripco-luxury-joggers',
+  { cat:'pants', id:'luxury-joggers', name:'Luxury Joggers', price:70, url:'dripco-luxury-joggers',
     img:'vWm3DWUrxH3xxpXIpE-7dX3_lQ1Z5Ioa1r0d3k5mAck/w:1200/sm:1/enc/cB2kJjQ5bvTfTVtb/gb5chNNRKBy2juCL/XhJMluVJX3P8EL29/qf5ICyPChA-g0v6a/lJ2ZchQXFIhd0knu/XFdGpl7eYeDro-AQ/7KKyk35EONpLl_UA/KJns9zRayeE15zsU/2WA0_b4OM1XS6jWu/hIcdRJe0pIlQs9kS/tpP2m_VUgD-WvhFs/VbVybYy0DfMAZQwQ/hiMw4FJdd1lvG3LI/KxyXIPO7Ht4GJ_OU/rEexd_PlWbE.png',
     colors:['Black','Ink Blue','Shadow','Athletic Heather','Bone'], sizes:['S','M','L','XL','2XL','3XL'] },
-  { id:'womens-shorts', name:"Women's Shorts", price:31, url:'dripco-womens-shorts',
+  { cat:'women', id:'womens-shorts', name:"Women's Shorts", price:31, url:'dripco-womens-shorts',
     img:'CL1q5QJp5gaI93hm4dsv14tMQrS3qTTYnal4DCpHr44/w:1200/sm:1/enc/Iy_NiIjHdZzNrJI8/aHVJkKJuQI7GnTNq/eBY2ynp6uBqHwR6X/8HA6YpWuMMT6eF7M/jNDvAHPx6irkA92z/XuVZmc-CjJS9VjJ2/IaDT1VZJO1KhhEll/1XSf8pdDo1KS9HVG/rmPBtIUvjagF-QPn/YJ62QqCaU6Fyx7c3/Z8BEzUersyH60Bfd/vWaLsLKebHpqCHai/8RX1Bk4fG_I7DmHW/98UluIMBEd-DtIme/ny-nZjfK88A.png',
     colors:['Washed Black','Light Washed Denim','Vintage White'], sizes:['S','M','L','XL','2XL'] }
 ];
@@ -415,36 +415,72 @@ const $ = id => document.getElementById(id), form = $('order');
 const pick = { top:{}, bottom:{} };
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function buildItems(list, box, optBox, kind){
-  box.innerHTML = list.map(p => `<label class="item" data-cat="${p.cat || ''}"><input type="radio" name="${kind}_item" value="${p.id}">
-    <span class="pic"><img src="${IMG + p.img}" alt="" loading="lazy" onerror="this.remove()"></span>
-    <span class="nm">${esc(p.name)}</span><span class="pr">$${p.price} in the store</span></label>`).join('');
-  box.addEventListener('change', e => {
+/* The clothes come live from the Dripco store (netlify/functions/dripco-catalog.mjs), so new drops show up on their own.
+   The lists above are the backup if the store can't be reached. */
+const CATALOG = '/.netlify/functions/dripco-catalog';
+const CATS = {
+  top:    [['all', 'All'], ['hoodie', 'Hoodies & sweatshirts'], ['tee', 'Tees'], ['tank', 'Tanks'], ['outer', 'Jackets'], ['women', "Women's"]],
+  bottom: [['all', 'All'], ['pants', 'Joggers & pants'], ['shorts', 'Shorts'], ['women', "Women's"]]
+};
+const SHOW = 15, SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+const norm = list => list.map(p => p.url ? { ...p, id:p.url, img:IMG + p.img } : p);   /* backup entries -> store shape */
+const LISTS = { top:norm(TOPS), bottom:norm(BOTTOMS) }, VIEW = { top:{ cat:'all', all:false }, bottom:{ cat:'all', all:false } };
+const optCache = {};
+
+function render(kind){
+  const list = LISTS[kind], box = $(kind + 's'), v = VIEW[kind], chosen = pick[kind].item && pick[kind].item.id;
+  const counts = list.reduce((a, p) => (a[p.cat] = (a[p.cat] || 0) + 1, a), {});
+  $(kind + 'Cats').innerHTML = CATS[kind].filter(([c]) => c === 'all' || counts[c]).map(([c, l]) =>
+    `<button type="button" data-cat="${c}" class="${c === v.cat ? 'on' : ''}">${esc(l)} <span>${c === 'all' ? list.length : counts[c]}</span></button>`).join('');
+  const shown = list.filter(p => v.cat === 'all' || p.cat === v.cat);
+  const vis = v.all ? shown : shown.slice(0, SHOW);
+  if(chosen && !vis.some(p => p.id === chosen)){ const c = list.find(p => p.id === chosen); if(c) vis.unshift(c); }
+  box.innerHTML = vis.map(p => `<label class="item"><input type="radio" name="${kind}_item" value="${esc(p.id)}"${p.id === chosen ? ' checked' : ''}>
+    <span class="pic">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>
+    <span class="nm">${esc(p.name)}</span><span class="pr">$${(+p.price).toFixed(p.price % 1 ? 2 : 0)} in the store</span></label>`).join('');
+  const more = $(kind + 'More'), left = shown.length - vis.length;
+  more.classList.toggle('hidden', v.all || left <= 0); more.textContent = `Show ${left} more`;
+}
+async function options(p){
+  if(p.colors && p.sizes) return p;
+  if(!optCache[p.id]) optCache[p.id] = fetch(CATALOG + '?p=' + encodeURIComponent(p.id)).then(r => r.ok ? r.json() : null).catch(() => null);
+  const d = await optCache[p.id];
+  return { colors:d && d.colors && d.colors.length ? d.colors : ['As shown'], sizes:d && d.sizes && d.sizes.length ? d.sizes : SIZES };
+}
+function showOpts(kind, p, o){
+  const optBox = $(kind + 'Opts'), one = o.colors.length === 1;
+  pick[kind].color = one ? o.colors[0] : null; pick[kind].sizes = o.sizes;
+  optBox.innerHTML =
+    `<div class="row"><span class="lb">Color</span><span class="chips">${o.colors.map(c => `<label><input type="radio" name="${kind}_color" value="${esc(c)}"${one ? ' checked' : ''}><span>${esc(c)}</span></label>`).join('')}</span>
+      <a class="shop" href="${STORE + p.id}" target="_blank" rel="noopener">See it in the store ↗</a></div>
+     ${kind === 'top' ? `<div class="row sizeRow"><span class="lb">Shirt size</span><span class="chips">${o.sizes.map(s => `<label><input type="radio" name="${kind}_size" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('')}</span></div>` : ''}`;
+  update();
+}
+for(const kind of ['top', 'bottom']){
+  const box = $(kind + 's'), optBox = $(kind + 'Opts');
+  optBox.classList.add('hidden');
+  $(kind + 'Cats').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; VIEW[kind] = { cat:b.dataset.cat, all:false }; render(kind); });
+  $(kind + 'More').addEventListener('click', () => { VIEW[kind].all = true; render(kind); });
+  box.addEventListener('change', async e => {
     if(e.target.name !== kind + '_item') return;
-    const p = list.find(x => x.id === e.target.value);
-    pick[kind] = { item:p, color:p.colors.length === 1 ? p.colors[0] : null, size:null };
-    optBox.innerHTML =
-      `<div class="row"><span class="lb">Color</span><span class="chips">${p.colors.map(c => `<label><input type="radio" name="${kind}_color" value="${esc(c)}"${p.colors.length === 1 ? ' checked' : ''}><span>${esc(c)}</span></label>`).join('')}</span>
-        <a class="shop" href="${STORE + p.url}" target="_blank" rel="noopener">See it in the store ↗</a></div>
-       ${kind === 'top' ? `<div class="row sizeRow"><span class="lb">Shirt size</span><span class="chips">${p.sizes.map(s => `<label><input type="radio" name="${kind}_size" value="${s}"><span>${s}</span></label>`).join('')}</span></div>` : ''}`;
-    optBox.classList.remove('hidden'); update();
+    const p = LISTS[kind].find(x => x.id === e.target.value); if(!p) return;
+    pick[kind] = { item:p, color:null, size:null };
+    optBox.innerHTML = '<span class="wait">Loading colors and sizes…</span>'; optBox.classList.remove('hidden'); update();
+    const o = await options(p);
+    if(pick[kind].item === p) showOpts(kind, p, o);
   });
   optBox.addEventListener('change', e => {
     if(e.target.name === kind + '_color') pick[kind].color = e.target.value;
     if(e.target.name === kind + '_size') pick[kind].size = e.target.value;
     update();
   });
-  optBox.classList.add('hidden');
+  render(kind);
 }
-buildItems(TOPS, $('tops'), $('topOpts'), 'top');
-$('topCats').querySelectorAll('button').forEach(b => {
-  const c = b.dataset.cat; b.querySelector('span').textContent = c === 'all' ? TOPS.length : TOPS.filter(p => p.cat === c).length;
-  b.addEventListener('click', () => {
-    $('topCats').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    $('tops').querySelectorAll('.item').forEach(it => it.classList.toggle('off', c !== 'all' && it.dataset.cat !== c && !it.querySelector('input').checked));
-  });
-});
-buildItems(BOTTOMS, $('bottoms'), $('bottomOpts'), 'bottom');
+fetch(CATALOG).then(r => r.ok ? r.json() : null).then(d => {
+  if(!d || !d.tops || !d.tops.length) return;
+  LISTS.top = d.tops; LISTS.bottom = d.bottoms && d.bottoms.length ? d.bottoms : LISTS.bottom;
+  for(const k of ['top', 'bottom']){ const c = pick[k].item; if(c && !LISTS[k].some(p => p.id === c.id)) LISTS[k].unshift(c); render(k); }
+}).catch(() => {});
 
 const desc = k => { const p = pick[k], sz = k === 'top' && pkg().dataset.key === 'full' && p.size; return p.item ? `${p.item.name}${p.color ? ', ' + p.color : ''}${sz ? ', size ' + p.size : ''}` : ''; };
 const pkg = () => form.querySelector('input[name=package]:checked');

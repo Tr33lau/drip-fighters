@@ -1320,7 +1320,8 @@ function applyAudioSettings(){
 const cv=$('cv'), ctx=cv.getContext('2d');
 let DPR=1, cssW=960, cssH=540, canvasLeft=0, canvasTop=0, isTouch=false, landscape=true;
 isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints>0;
-const PHONE = isTouch && Math.min(screen.width||999,screen.height||999)<=600;   /* phones: smaller sheets, no reflections, 2x preview */
+const PHONE = isTouch && Math.min(screen.width||999,screen.height||999)<=600;
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   /* phones: smaller sheets, no reflections, 2x preview */
 const PHONE_Q = 0.7;
 /* Quality: auto picks low on phones, high on computers */
 const QUAL_ORDER=['auto','high','low','lowest'], QUAL_LABEL={auto:'Auto',high:'High',low:'Low',lowest:'Lowest'};
@@ -3729,7 +3730,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='99374be127', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='0cfbebff6a', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -4067,7 +4068,7 @@ function ensureFighter(ch){
    and drawn once, a corner of it, onto the game canvas and the effects canvas, so the phone has it ready on the graphics chip.
    Otherwise a move's first use in the fight can stall a frame or two while its sheet is unpacked and sent over. */
 async function warmSheets(chs){
-  if(window.createImageBitmap) for(const ch of chs) if(ch&&ch.atlas&&!ch._imgs){   /* fully unpacked copies: the browser can't quietly drop these mid-fight and unpack them again (that was a stall when a move hopped to another sheet) */
+  if(window.createImageBitmap&&!IOS&&!PHONE) for(const ch of chs) if(ch&&ch.atlas&&!ch._imgs){   /* not on iPhones: with two fighters' worth of sheets held as bitmaps, Safari runs short of memory and some draws come out blank (a fighter vanishes for a frame) */   /* fully unpacked copies: the browser can't quietly drop these mid-fight and unpack them again (that was a stall when a move hopped to another sheet) */
     const src=ch.atlas; try{ const bm=await Promise.all(src.map(im=>im&&im.naturalWidth?createImageBitmap(im):im)); if(ch.atlas===src){ ch._imgs=src; ch.atlas=bm; } }catch(e){} }
   const ims=[]; for(const ch of chs) if(ch&&ch.atlas) for(const im of ch.atlas) if(im&&!ims.includes(im)) ims.push(im);
   await Promise.all(ims.map(im=>im.decode?im.decode().catch(()=>{}):null));

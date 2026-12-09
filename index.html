@@ -601,7 +601,7 @@ body.ed-dripco .dc-cshead{position:absolute;left:0;right:0;top:0;height:12vh;z-i
 body.ed-dripco #scr-select .cs-side{position:absolute!important;left:0;top:12vh;bottom:9vh;width:60vw;overflow:visible;--sc:var(--dc-cy)}
 body.ed-dripco #scr-select:not(.st1) #csSide2,body.ed-dripco #scr-select.st1 #csSide1{display:none!important}
 body.ed-dripco #scr-select .cs-side:before{content:attr(data-nm);position:absolute;left:1vw;top:3vh;font:italic 900 clamp(40px,min(22vh,10vw),200px)/1 var(--dc-f);color:transparent;-webkit-text-stroke:2px rgba(25,227,240,.4);text-transform:uppercase;white-space:nowrap;max-width:32vw;overflow:hidden;pointer-events:none}
-body.ed-dripco #scr-select .cs-side:after{content:'';position:absolute;left:-4vw;bottom:-2vh;width:34vw;height:56vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cpath d='M-20 60c60-40 140-10 150 30s-70 50-120 40-80-40-30-70z' fill='%23ff2e8a'/%3E%3Cpath d='M40 150c70-30 160 10 150 50s-110 40-150 20-40-50 0-70z' fill='%2319e3f0'/%3E%3Cpath d='M-30 230c60-30 130 0 130 30s-80 40-120 30-50-40-10-60z' fill='%23ffd23f'/%3E%3Cpath d='M150 70c50-20 120 10 110 40s-80 30-110 20-30-45 0-60z' fill='%23f1e6d0'/%3E%3Cpath d='M180 240c50-25 120 0 110 30s-90 30-120 20-25-35 10-50z' fill='%23ff2e8a'/%3E%3C/svg%3E") left bottom/contain no-repeat;opacity:.55;transform:rotate(-12deg);pointer-events:none;z-index:-1}
+body.ed-dripco #scr-select .cs-side:after{content:'';position:absolute;left:-7vw;top:20vh;width:37vw;height:52vh;background:url(sprites/dc_swoosh1.webp?v=40f7d170) left center/contain no-repeat;opacity:.82;pointer-events:none;z-index:-1}
 body.ed-dripco #scr-select .cs-fig{left:0;right:auto;width:32vw;top:2vh;bottom:1vh;z-index:1}
 body.ed-dripco #scr-select .cs-p2 .cs-fig img,body.ed-dripco #scr-select .cs-p2 .cs-fig canvas{scale:1 1}
 body.ed-dripco #scr-select .cs-tag{left:33vw!important;right:auto!important;top:1vh;background:var(--dc-cy);color:var(--dc-ink);border:0;box-shadow:none;font:italic 900 clamp(11px,3.4vh,24px)/1 var(--dc-f);padding:.8vh 2vw .8vh 1.4vw}
@@ -635,7 +635,7 @@ body.ed-dripco #scr-select .tile .tags{left:0;top:0;right:auto}
 body.ed-dripco #scr-select .tile .tg{background:var(--dc-cy)!important;color:var(--dc-ink)!important;font:italic 900 clamp(8px,2.2vh,16px)/1 var(--dc-f)!important;padding:.4vh .7vw!important;transform:none!important;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
 body.ed-dripco #scr-select .tile .tg.p2{background:var(--dc-pk)!important;color:#fff!important}
 body.ed-dripco #scr-select .tile.edlock::after{content:'';right:4px;top:4px;width:3.6vh;height:3.6vh;background:var(--dc-yl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='10' rx='1.5' fill='%230b0b0f'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%230b0b0f' stroke-width='2.4'/%3E%3C/svg%3E") center/70% no-repeat;transform:none;filter:none;font-size:0}
-.dc-rnd{position:relative;aspect-ratio:4/5.4;border:2px solid rgba(255,255,255,.4);background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cpath d='M-20 60c60-40 140-10 150 30s-70 50-120 40-80-40-30-70z' fill='%23ff2e8a'/%3E%3Cpath d='M40 150c70-30 160 10 150 50s-110 40-150 20-40-50 0-70z' fill='%2319e3f0'/%3E%3Cpath d='M-30 230c60-30 130 0 130 30s-80 40-120 30-50-40-10-60z' fill='%23ffd23f'/%3E%3Cpath d='M150 70c50-20 120 10 110 40s-80 30-110 20-30-45 0-60z' fill='%23f1e6d0'/%3E%3Cpath d='M180 240c50-25 120 0 110 30s-90 30-120 20-25-35 10-50z' fill='%23ff2e8a'/%3E%3C/svg%3E") center/220% no-repeat;cursor:pointer;padding:0}
+.dc-rnd{position:relative;aspect-ratio:4/5.4;border:2px solid rgba(255,255,255,.4);background:#141418 url(sprites/dc_swoosh2.webp?v=732ee877) 30% 40%/330% auto no-repeat;cursor:pointer;padding:0;transition:transform .12s,border-color .12s}
 .dc-rnd b{position:absolute;inset:0 0 16%;display:grid;place-items:center;font:italic 900 clamp(24px,13vh,100px)/1 var(--dc-f);color:var(--dc-cr);text-shadow:0 .6vh 0 #0b0b0f}
 .dc-rnd .nm{position:absolute;left:0;right:0;bottom:0;height:16%;display:flex;align-items:center;justify-content:center;background:#0b0b0f;border-top:2px solid rgba(255,255,255,.4);font:italic 900 clamp(8px,2.6vh,20px)/1 var(--dc-f);text-transform:uppercase;color:#fff}
 .dc-rnd:hover,.dc-rnd:focus-visible{border-color:var(--dc-cy);outline:none}
@@ -670,6 +670,16 @@ body.ed-dripco .bs-btn:hover,body.ed-dripco .bs-btn:focus-visible{border-color:v
 body.ed-dripco .bs-tile.sel{border-color:var(--dc-cy);box-shadow:0 0 0 2px var(--dc-cy),0 0 22px rgba(25,227,240,.6),0 10px 20px rgba(0,0,0,.55)}
 body.ed-dripco .bs-stats .bar i.on{background:var(--dc-cy);box-shadow:none}
 body.ed-dripco .bs-logo-crown,body.ed-dripco .bs-rcrown{color:var(--dc-cy)}
+
+/* Dripco menu background (the user's concrete backdrop) */
+body.ed-dripco #scr-title,body.ed-dripco #scr-select,body.ed-dripco .screen.dim,body.ed-dripco #scr-help{background:#0a0a0c url(sprites/dc_bg.webp?v=60bf8bf2) center bottom/cover no-repeat!important}
+body.ed-dripco #scr-title:before{display:none}
+
+/* character tiles: hover = the menu's highlight (cyan frame, yellow shadow, cyan name plate) */
+body.ed-dripco #scr-select .tile{transition:transform .12s,border-color .12s,box-shadow .12s}
+body.ed-dripco #scr-select .tile.sel,body.ed-dripco #scr-select .tile:hover,body.ed-dripco .dc-rnd:hover,body.ed-dripco .dc-rnd:focus-visible{border:3px solid var(--dc-cy);box-shadow:.5vw .7vh 0 var(--dc-yl)!important;transform:translateY(-.8vh)!important}
+body.ed-dripco #scr-select .tile.sel .nm,body.ed-dripco #scr-select .tile:hover .nm,body.ed-dripco .dc-rnd:hover .nm,body.ed-dripco .dc-rnd:focus-visible .nm{background:var(--dc-cy)!important;color:var(--dc-ink)!important;border-top-color:var(--dc-cy)}
+body.ed-dripco #scr-select .tile.edlock:hover{border-color:var(--dc-yl)}
 </style>
 </head>
 <body>
@@ -3272,7 +3282,8 @@ function buildSelect(){
   g.appendChild(tabs);
   ROSTER.forEach((ch,i)=>{ const b=document.createElement('button'); b.className='tile'; b.style.setProperty('--c',ch.color); b.setAttribute('aria-label',ch.name);
     b.innerHTML=`<img src="${IMG_SRC[ch.id+'_face']}" alt=""><span class="nm">${ch.name}</span><span class="tags"></span>`;
-    b.addEventListener('click',()=>{ audioInit(); if(sel.mode==='online'&&NET.myPick!=null) return; if(sel.cursor===i&&!isTouch){ lockPick(); return; } sel.cursor=i; sfx.ui(); renderSelect(); });
+    b.addEventListener('click',()=>{ audioInit(); if(sel.mode==='online'&&NET.myPick!=null) return; if(sel.cursor===i&&(!isTouch||DCO)){ lockPick(); return; } sel.cursor=i; sfx.ui(); renderSelect(); });
+    if(DCO) b.addEventListener('pointerenter',e=>{ if(e.pointerType!=='mouse'||(sel.mode==='online'&&NET.myPick!=null)||sel.cursor===i) return; sel.cursor=i; sfx.ui(); renderSelect(); });   /* hovering shows the fighter, so one click picks them */
     b.addEventListener('dblclick',()=>lockPick());
     g.appendChild(b); });
   const rnd=document.createElement('button'); rnd.className='dc-only dc-rnd'; rnd.innerHTML='<b>?</b><span class="nm">Random</span>'; rnd.addEventListener('click',()=>$('selRandom').click()); g.appendChild(rnd);
@@ -3705,7 +3716,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='42e866a554', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='1610bbfa45', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

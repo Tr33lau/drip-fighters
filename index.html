@@ -3501,7 +3501,7 @@ function glitchSfx(switching){   /* static bursts and digital chirps, the song s
     for(let k=0;k<Math.floor(L/0.07);k++) g.gain.setValueAtTime(glh(k,411)<0.5?0.06*lv:lv*(0.6+0.4*glh(k,412)),t0+k*0.07);
     g.gain.setValueAtTime(0.0001,t0+L-0.06); if(!switching) g.gain.setTargetAtTime(lv,t0+L+0.12,0.25); }
 }
-const ODRACO_INTRO='cutscenes/odraco_intro.mp4?v=e1eefa76';
+const ODRACO_INTRO='cutscenes/odraco_intro.mp4?v=357a1292';
 function odracoPrefetch(){ try{ fetch(ODRACO_INTRO).catch(()=>{}); }catch(e){} dripcoEnsure(); }   /* warm the cache during the Draco fight */
 function bossPhase2(me,beaten){ const od=ROSTER.find(c=>c.id==='odraco'); if(!od||!od.animCfg) return false;
   if(beaten&&beaten!==me) unloadFighter(beaten);   /* young Draco's sheets go before Older Draco's load */

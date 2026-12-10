@@ -1093,6 +1093,9 @@ const EDITION=(()=>{ let id=null;   /* a site's own address always decides its e
 const MENU_SONG=EDITION.menuSong;
 if(EDITION.hide&&EDITION.hide.includes('drip')){ const b=document.getElementById('btnBossDrip'); if(b){ b.hidden=true; b.style.display='none'; } }
 const DCO=EDITION.id==='dripco';   /* the Dripco look (menus) */
+if(EDITION.id==='dripco'){   /* Dripco logo as the tab and home-screen icon */
+  const ic=(rel,href,sz)=>{ const l=document.createElement('link'); l.rel=rel; l.href=href; if(sz) l.sizes=sz; document.head.appendChild(l); };
+  ic('icon','sprites/dc_favicon32.png','32x32'); ic('icon','sprites/dc_favicon192.png','192x192'); ic('apple-touch-icon','sprites/dc_apple_touch.png','180x180'); }
 if(EDITION.id!=='dripfighters'){ document.title=EDITION.title; document.body.classList.add('ed-'+EDITION.id); if(EDITION.id==='dripco') document.querySelectorAll('a[href="custom.html"]').forEach(a=>a.href='create.html');
   const am=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(am) am.content=EDITION.title;
   for(const lg of document.querySelectorAll('.logo')){ const a=lg.querySelector('.l1'), b=lg.querySelector('.l2'), t=lg.querySelector('.tag'); if(a) a.textContent=EDITION.l1; if(b) b.textContent=EDITION.l2; if(t) t.textContent=EDITION.tag; } }
@@ -1111,7 +1114,7 @@ async function loadSong(){
     AU.bufs[MENU_SONG]=AU.song; wantSong(AU.want); }catch(e){ AU.song=null; AU.failed[MENU_SONG]=true; }
 }
 /* Stage songs: some stages have their own track; everywhere else plays "Splash". Songs cross-fade; only Splash stays decoded between matches. */
-const SONG_FOR_STAGE={crank:'yahhh.mp3', dripco:'thismy.mp3', quarter:'flee.mp3', gym:'blow.mp3', roof:'blow.mp3', arcade:'cantgo.mp3', tires:'karate.mp3'};   /* Court · Older Draco's DRIPCO rooftop (This My Shit, cut to loop from its beat drop) · Malo's rooftop · boxing gym · CEO's top floor · Angel's arcade · Drip God's Sauce Factory */
+const SONG_FOR_STAGE={block:'splash.mp3', crank:'yahhh.mp3', dripco:'thismy.mp3', quarter:'flee.mp3', gym:'blow.mp3', roof:'blow.mp3', arcade:'cantgo.mp3', tires:'karate.mp3'};   /* Court · Older Draco's DRIPCO rooftop (This My Shit, cut to loop from its beat drop) · Malo's rooftop · boxing gym · CEO's top floor · Angel's arcade · Drip God's Sauce Factory */
 AU.bufs={}; AU.failed={}; AU.want=MENU_SONG; AU.songKey=null; AU.songGain=null;
 function songFor(stageId){ return SONG_FOR_STAGE[stageId]||MENU_SONG; }
 function wantSong(file){
@@ -2889,16 +2892,21 @@ function endRound(){
    Picture only (the fight itself never changes, so online play is unaffected): supers, counters and knockouts push the camera
    in on the fighter, then it eases back out. A knockout also gets an impact frame: a white flash and shock rings from the hit,
    while the fight freezes and then plays in slow motion. The round-winning blow of a match goes bigger and slower. */
-const CAMZ={z:1,to:1,rate:0.12,hold:0,fi:-1,fx:VIEW_W/2,fy:VIEW_H/2,tx:VIEW_W/2,ty:VIEW_H/2};
+const CAMZ={z:1,to:1,rate:0.12,hold:0,fi:-1,long:0,lastStep:0,fx:VIEW_W/2,fy:VIEW_H/2,tx:VIEW_W/2,ty:VIEW_H/2};
 const KOFX={flash:null,rings:[]};
 function camZoom(z,f,hold,rate){
   if(game.mode==='demo'||!game.F) return; const fi=game.F.indexOf(f); if(fi<0) return;
   if(CAMZ.to>z&&CAMZ.hold>0&&CAMZ.fi!==fi) return;   /* a bigger zoom already running (a KO) keeps the camera */
-  if(CAMZ.z<1.02) aimZoom(f,true); CAMZ.to=z; CAMZ.hold=hold; CAMZ.rate=rate||0.14; CAMZ.fi=fi; }
+  if(CAMZ.z<1.02) aimZoom(f,true); CAMZ.long=0; CAMZ.to=z; CAMZ.hold=hold; CAMZ.rate=rate||0.14; CAMZ.fi=fi; }
 function aimZoom(f,snap){ CAMZ.tx=f.x-cam.x; CAMZ.ty=GROUND-f.y-(f.ch.h||300)*0.55; if(snap){ CAMZ.fx=CAMZ.tx; CAMZ.fy=CAMZ.ty; } }
 function camZoomStep(){   /* every tick, freezes included */
   const f=game.F&&game.F[CAMZ.fi];
-  if(CAMZ.hold>0&&--CAMZ.hold===0){ CAMZ.to=1; CAMZ.rate=0.07; }
+  CAMZ.lastStep=performance.now();
+  if(CAMZ.hold>0){ CAMZ.hold--; if(CAMZ.hold<=0){ CAMZ.hold=0; CAMZ.to=1; CAMZ.rate=0.07; } }
+  /* safety net: no zoom is ever meant to last more than a few seconds, so a zoom that outstays that lets go */
+  if(CAMZ.z>1.01){ if(++CAMZ.long>300){ CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.1; } } else CAMZ.long=0;
+  if(CAMZ.to>1&&CAMZ.hold<=0){ CAMZ.to=1; CAMZ.rate=0.07; }
+  if(game.phase==='intro'&&CAMZ.to>1){ CAMZ.to=1; CAMZ.hold=0; }
   if(f) aimZoom(f,false);
   CAMZ.z+=(CAMZ.to-CAMZ.z)*CAMZ.rate; CAMZ.fx+=(CAMZ.tx-CAMZ.fx)*0.22; CAMZ.fy+=(CAMZ.ty-CAMZ.fy)*0.22;
   if(CAMZ.to===1&&CAMZ.z<1.002){ CAMZ.z=1; CAMZ.fi=-1; }
@@ -2906,7 +2914,7 @@ function camZoomStep(){   /* every tick, freezes included */
   if(GFX.length) gfxStep();
   for(const r of KOFX.rings) r.t++; KOFX.rings=KOFX.rings.filter(r=>r.t<r.max+r.d);
 }
-function zoomReset(){ GFX.length=0; CAMZ.z=CAMZ.to=1; CAMZ.hold=0; CAMZ.fi=-1; KOFX.flash=null; KOFX.rings=[]; }
+function zoomReset(){ GFX.length=0; CAMZ.z=CAMZ.to=1; CAMZ.hold=0; CAMZ.fi=-1; CAMZ.long=0; KOFX.flash=null; KOFX.rings=[]; }
 function zoomXform(c){   /* scale around the fighter, drawing him toward the middle without ever showing past the edges of the picture */
   const z=CAMZ.z, fx=CAMZ.fx, fy=CAMZ.fy;
   const cx=clamp(VIEW_W/2,VIEW_W-(VIEW_W-fx)*z,fx*z), cy=clamp(VIEW_H*0.48,VIEW_H-(VIEW_H-fy)*z,fy*z);
@@ -3150,6 +3158,7 @@ function frame(now){
   let dt=Math.min(100,now-last); last=now; pollPads(now);
   if(NET.running) netTick(dt);
   else if(!game.paused&&game.F&&!MENU_SCREENS[current]){ acc+=dt; let n=0; while(acc>=1000/60&&n<5){ acc-=1000/60; step(); n++; } if(n>=5) acc=0; }
+  if(CAMZ.z>1.002&&!game.paused&&now-CAMZ.lastStep>400){ CAMZ.to=1; CAMZ.hold=0; CAMZ.z=1+(CAMZ.z-1)*0.88; if(CAMZ.z<1.002) zoomReset(); }   /* the fight has stopped stepping: don't leave the camera zoomed in */
   render(); if(current==='select') drawSelIdle(now);
   const sb=document.querySelector('.pb[data-b="x"]'); if(sb&&game.F&&game.mode!=='demo'){ const me=game.F[game.mode==='online'?NET.me:0]; sb.classList.toggle('ready',me.meter>=100);
     const spb=document.querySelector('.pb[data-b="s"]'); if(spb){ const ready=me.spReady(), out=!(me.spLeft>0); spb.classList.toggle('cool',!ready&&!out); spb.classList.toggle('out',out);
@@ -3176,7 +3185,7 @@ function startDemo(){
   const i=Math.floor(Math.random()*pool.length); let j=Math.floor(Math.random()*(pool.length-1)); if(j>=i) j++;
   startMatch(pool[i],pool[j],new AI(1),new AI(1),pool[j].stage);
 }
-function goTitle(){ clipStop(); wantSong(MENU_SONG); game.mode='demo'; game.F=null; game.stage=null; setModes(false); show('title'); setTimeout(()=>{ const b=document.body.classList.contains('ed-dripco')?document.querySelector('.dc-b'):$('playBtn'); if(b&&finePointer) b.focus({preventScroll:true}); },50); }   /* menus are drawn over a still background: no fight runs behind them */
+function goTitle(){ clipStop(); zoomReset(); wantSong(MENU_SONG); game.mode='demo'; game.F=null; game.stage=null; setModes(false); show('title'); setTimeout(()=>{ const b=document.body.classList.contains('ed-dripco')?document.querySelector('.dc-b'):$('playBtn'); if(b&&finePointer) b.focus({preventScroll:true}); },50); }   /* menus are drawn over a still background: no fight runs behind them */
 function setModes(open){ const m=$('modes'); m.hidden=!open; $('playBtn').setAttribute('aria-expanded',String(open));
   for(const el of $('scr-title').children) if(el!==m) el.inert=open;   /* the popup is modal: nothing behind it takes focus or clicks */
   if(open&&(finePointer||gp.active)){ const f=m.querySelector('.mcard:not([hidden])'); if(f) f.focus({preventScroll:true}); } }
@@ -3760,7 +3769,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='b26e0f47a1', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='f93b0d6a24', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3940,7 +3949,7 @@ function bindOnline(){
 function pauseGame(){ if(current!==null||game.mode==='demo') return;
   if(NET.running){ show('pause'); $('restartBtn').hidden=true; return; }
   $('restartBtn').hidden=false; $('clipPauseBtn').hidden=!CLIP.on; game.paused=true; clipPause(true); show('pause'); songPause(); try{speechSynthesis.cancel();}catch(e){} }
-function resumeGame(){ if(NET.running){ show(null); return; } game.paused=false; show(null); last=performance.now(); songResume(); clipPause(false); }
+function resumeGame(){ if(NET.running){ show(null); return; } game.paused=false; CAMZ.lastStep=performance.now(); show(null); last=performance.now(); songResume(); clipPause(false); }
 
 /* ================= EVENTS ================= */
 function bindUI(){

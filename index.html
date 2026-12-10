@@ -1003,6 +1003,13 @@ ANIMS.odraco=(()=>{ const A={W0:904,H0:651,sheets:21,phoneQ:0.7,frames:[[0,0,237
   /* tick-by-tick timing so his fist comes back at the same pace as the other fighters' (about 6-8 ticks from full reach to guard, instead of 3-4) */
   A.jabMap=[0,1,2,4,5,6, 7,7,7, 8,8,9,9,10,11,12,13,13];
   A.crossMap=[0,1,2,3,4,5,6,7, 8,9,10, 11,11,12,12,13,13,14,15,16,18,20,22]; })();
+/* Treelau's crouch punch clip holds two punches: a quick front-hand punch (frames 1-4), then the big back-hand punch (5-21).
+   Squeezed into one move, the front one flashed by and only the back arm read. Now they're two moves that alternate:
+   front hand first, back hand on the next crouch punch, each at full length. */
+(()=>{ const A=ANIMS.fresh; if(!A||!A.cpunch||A.cpunch.length<22) return; const C=A.cpunch;
+  A.cpunch2=C.slice(5); A.cpunch2Peak=[4,8];
+  A.cpunch=C.slice(0,6); A.cpunchPeak=[1,3];
+  A.cpunchMap=[0,0,0,0,0,0,1, 1,2,2,3, 3,3,3,3,4,4,4,5,5,5,5,5]; })();
 SPRITE_V['odraco_anim0.webp']='1d3c65c1'; SPRITE_V['odraco_anim0m.webp']='94eed8a3'; SPRITE_V['odraco_anim1.webp']='ac248bc9'; SPRITE_V['odraco_anim1m.webp']='d348966f'; SPRITE_V['odraco_anim2.webp']='5b602fcf'; SPRITE_V['odraco_anim2m.webp']='1d61a212'; SPRITE_V['odraco_anim3.webp']='ab6ac93f'; SPRITE_V['odraco_anim3m.webp']='85f32166'; SPRITE_V['odraco_anim4.webp']='e7a5cf34'; SPRITE_V['odraco_anim4m.webp']='73a9c6b1'; SPRITE_V['odraco_anim5.webp']='0f395748'; SPRITE_V['odraco_anim5m.webp']='87a4ab25'; SPRITE_V['odraco_anim6.webp']='b5e28412'; SPRITE_V['odraco_anim6m.webp']='5adf79c4'; SPRITE_V['odraco_anim7.webp']='dfca6b08'; SPRITE_V['odraco_anim7m.webp']='587b815a'; SPRITE_V['odraco_anim8.webp']='b9671de3'; SPRITE_V['odraco_anim8m.webp']='70d40fda'; SPRITE_V['odraco_anim9.webp']='d050a4dd'; SPRITE_V['odraco_anim9m.webp']='3004a4bc'; SPRITE_V['odraco_anim10.webp']='fa4a21e6'; SPRITE_V['odraco_anim10m.webp']='aa469fe0'; SPRITE_V['odraco_anim11.webp']='eecf7953'; SPRITE_V['odraco_anim11m.webp']='b8c12433'; SPRITE_V['odraco_anim12.webp']='19a9609a'; SPRITE_V['odraco_anim12m.webp']='7a4e2756'; SPRITE_V['odraco_anim13.webp']='51652dcc'; SPRITE_V['odraco_anim13m.webp']='215024cd'; SPRITE_V['odraco_anim14.webp']='cc67c540'; SPRITE_V['odraco_anim14m.webp']='158c3afd'; SPRITE_V['odraco_anim15.webp']='631221ae'; SPRITE_V['odraco_anim15m.webp']='3d36e96c'; SPRITE_V['odraco_anim16.webp']='646c3a16'; SPRITE_V['odraco_anim16m.webp']='019313fb'; SPRITE_V['odraco_anim17.webp']='f828ada0'; SPRITE_V['odraco_anim17m.webp']='e24049bb'; SPRITE_V['odraco_anim18.webp']='386d8f27'; SPRITE_V['odraco_anim18m.webp']='472ff95e'; SPRITE_V['odraco_anim19.webp']='7840e593'; SPRITE_V['odraco_anim19m.webp']='56fbdc47'; SPRITE_V['odraco_anim20.webp']='c8e99e3c'; SPRITE_V['odraco_anim20m.webp']='6ba0ee07';
 SPRITE_V['odraco_anim21.webp']='26ba3b20'; SPRITE_V['odraco_anim21m.webp']='ab4d7a18';
 SPRITE_V['odraco_anim22.webp']='49d427c8'; SPRITE_V['odraco_anim22m.webp']='16c763c5';
@@ -1851,7 +1858,8 @@ function buildMoves(ch){
       mv.jab2.cancel=['jab','kick','special','super']; }
     if(ch.anim.cpunch&&ch.fist.cpunch){ const fp=ch.fist.cpunch;
       mv.cjab=Object.assign(normal({kind:'cpunch',crouch:true,su:6,ac:4,re:12,dmg:40,x:fp[0]-34,w:72,y:H*0.24,h:H*0.24,level:'mid',hs:15,bs:10,push:6,cancel:['cjab','sweep','special','super'],trail:'punch'}),{anim:'cpunch',fistX:fp[0],fistY:H*fp[1]});
-      if(ch.hit&&ch.hit.cpunch){ const hc=ch.hit.cpunch, h=mv.cjab.hits[0]; h.x=hc[0]; h.w=hc[1]; h.y=H*hc[2]; h.h=H*hc[3]; } }
+      if(ch.hit&&ch.hit.cpunch){ const hc=ch.hit.cpunch, h=mv.cjab.hits[0]; h.x=hc[0]; h.w=hc[1]; h.y=H*hc[2]; h.h=H*hc[3]; }
+      if(ch.anim.cpunch2){ mv.cjab2=JSON.parse(JSON.stringify(mv.cjab)); mv.cjab2.anim='cpunch2'; } }   /* a second crouch punch with the other hand; crouch punches alternate */
     if(ch.id==='odraco'&&mv.cjab&&mv.cjab.anim){ const u=mv.cjab, h=u.hits[0]; u.su=9; u.ac=5; u.re=16; u.total=30; h.from=10; h.to=14; h.dmg=70; h.kd=true; h.heavy=true; h.hs=19; h.bs=13; h.push=7; u.cancel=['super']; }   /* down+punch is his rising uppercut: slower than a crouch jab, launches */
     if(ch.anim.akick&&ch.hit&&ch.hit.akick){ const ha=ch.hit.akick;
       mv.akick=Object.assign(normal({kind:'akick',air:true,su:5,ac:12,re:4,dmg:74,x:ha[0],w:ha[1],y:H*ha[2],h:H*ha[3],level:'high',hs:19,bs:12,push:6,heavy:true,trail:'akick'}),{anim:'akick'}); }
@@ -2316,7 +2324,9 @@ class Fighter{
     this.moveHit=false; this.moveBlocked=false; this.landed=false; this.slam=false;
   }
   setState(s){ if(this.state!==s){ if(this.state==='crouch'&&(s==='idle'||s==='walk')) this.riseT=6; this.state=s; this.t=0; } }
+  cj(){ const M=this.moves; return M.cjab2&&this.cjLast===1&&game.tick-(this.cjT||0)<45?M.cjab2:M.cjab; }   /* crouch punches alternate hands */
   startMove(m){
+    if(m&&(m===this.moves.cjab||m===this.moves.cjab2)){ this.cjLast=m===this.moves.cjab2?2:1; this.cjT=game.tick; }
     { const k=m.kind, heavy=k==='kick'||k==='sweep'||k==='akick'||k==='cpunch';   /* the same kick over and over goes stale: weaker, slower to recover, barely pushes on block (so it can be punished) */
       this.stale=(heavy&&this.lastKick===k&&game.tick-this.lastKickT<180)?(this.stale||0)+1:0; if(heavy){ this.lastKick=k; this.lastKickT=game.tick; } else if(k!=='dash') this.stale=0; }
     this.move=m; this.mt=0; this.state='attack'; this.t=0; this.hitIds.clear(); this.moveHit=false; this.moveBlocked=false; this.moveSerial++;
@@ -2379,7 +2389,7 @@ class Fighter{
     if(this.dashBuf>0&&this.ch.anim&&this.ch.anim.dashD){ this.dashBuf=0; return this.startMove(this.dashMove()); }
     if(this.dashBBuf>0&&this.ch.anim&&this.ch.anim.dashBD){ this.dashBBuf=0; return this.startMove(this.dashMove(true)); }   /* step-in dash (fighters that have one) */
     if(inp.u){ this.jumpDir=fwd?1:back?-1:0; const A=this.ch.anim; this.jumpSet=!A?null:(this.jumpDir<0&&A.flipAir)?'flip':(this.jumpDir>0&&A.fflipAir)?'fflip':'jump'; if(A&&A[this.jumpSet+'Pre']){ this.setState('prejump'); this.stun=4; this.vx=0; return; } this.launchJump(); return; }
-    if(this.buf.p){ this.buf.p=0; return this.startMove(inp.d?this.moves.cjab:this.moves.jab); }
+    if(this.buf.p){ this.buf.p=0; return this.startMove(inp.d?this.cj():this.moves.jab); }
     if(this.buf.k){ this.buf.k=0; return this.startMove(inp.d?this.moves.sweep:this.moves.kick); }
     if(inp.d){ this.setState('crouch'); this.vx=0; return; }
     if(fwd){ if(this.state!=='walk'||this.walkDir!==1){ this.walkDist=0; this.walkT=0; } this.setState('walk'); this.vx=this.face*this.ch.walk*this.stepW(1); this.walkDir=1; }
@@ -2398,7 +2408,7 @@ class Fighter{
         const b=this.dashQ, dn=this.holdDown||this.dashQd, v=(this.dashV||0)*0.5; this.dashQ=null;
         if(b==='x'&&this.meter>=100){ this.doSuper(); this.vx=v; return; }
         if(b==='s'){ if(this.trySpecial()){ this.vx=v; return; } }
-        else if(b==='p'||b==='k'){ this.startMove(b==='p'?(dn?this.moves.cjab:this.moves.jab):(dn?this.moves.sweep:this.moves.kick)); this.vx=v; return; }
+        else if(b==='p'||b==='k'){ this.startMove(b==='p'?(dn?this.cj():this.moves.jab):(dn?this.moves.sweep:this.moves.kick)); this.vx=v; return; }
       }
     }
     if((m.ghost||(m.kind==='counter'&&game.slow))&&this.mt%3===0) this.ghosts.push({x:this.x,y:this.y,pose:Object.assign({},this.dp),life:12,ai:this.curAnim});
@@ -2412,7 +2422,7 @@ class Fighter{
         if(!past) continue;
         if(c==='jab'&&this.buf.p&&!this.holdDown){ this.buf.p=0; return this.startMove(m===this.moves.jab?this.moves.jab2:(m===this.moves.jab2&&this.moves.jab3)?this.moves.jab3:this.moves.jab); }
         if(c==='kick'&&this.buf.k&&!this.holdDown){ this.buf.k=0; return this.startMove(this.moves.kick); }
-        if(c==='cjab'&&this.buf.p&&this.holdDown){ this.buf.p=0; return this.startMove(this.moves.cjab); }
+        if(c==='cjab'&&this.buf.p&&this.holdDown){ this.buf.p=0; return this.startMove(this.cj()); }
         if(c==='sweep'&&this.buf.k&&this.holdDown){ this.buf.k=0; return this.startMove(this.moves.sweep); }
       }
     }
@@ -3774,7 +3784,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='9f35323ced', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='ef52a04ad5', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

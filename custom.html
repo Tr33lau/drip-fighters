@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Get your own fighter · Drip Fighters</title>
-<meta name="description" content="Send a photo and get turned into a playable Drip Fighters character.">
+<title>Get your own fighter · IconFighters</title>
+<meta name="description" content="Send a photo and get turned into a playable IconFighters character.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style>
 :root{
   --asphalt:#0b0b10; --asphalt-2:#16141d; --line:#2c2838; --ink:#f5f0e6; --muted:#a59fb3;
@@ -115,19 +115,46 @@ input:focus,textarea:focus{outline:none;border-color:var(--gold)}
   .tiers,.grid{grid-template-columns:1fr}
   .total{flex-direction:column;align-items:stretch;text-align:center}
 }
+
+/* IconFighters look: orange and cream on concrete, heavy italic caps, slanted edges */
+:root{--gold:#ff5a14;--gold-2:#d9440a;--pink:#ff5a14;--ink:#f4ecdf;--muted:#aaa39a;--line:#34312e;--asphalt-2:rgba(20,19,18,.88);
+  --display:"Barlow Condensed","Arial Narrow",sans-serif}
+body{background:#0a0a0c url(sprites/ic_selbg.webp?v=1) center top/cover fixed}
+body:before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(10,10,12,.55),rgba(10,10,12,.9) 45%);pointer-events:none;z-index:-1}
+.brand img{height:40px;display:block}
+.back{border-radius:0;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);border-color:rgba(255,255,255,.3);color:var(--ink);font-style:italic;font-weight:800}
+.back:hover{background:var(--gold);color:#0b0b0f;border-color:var(--gold)}
+.hero h1,h2,.tier .nm,.tier .price,.total .sum,.go,.done .oid{font-style:italic;font-weight:900;letter-spacing:.01em}
+.hero h1{font-size:clamp(46px,9vw,84px);line-height:.9}
+.hero h1 em{color:#0b0b0f;background:var(--gold);padding:0 .14em;display:inline-block;transform:skewX(-8deg)}
+h2{font-size:30px}
+.steps li,.tier,.panel,.radios label,.drop,input[type=text],input[type=email],textarea,.total,.done .oid{border-radius:0!important}
+.steps li{border-left:4px solid var(--gold)}
+.steps li::before{border-radius:0;color:#0b0b0f;font-style:italic;font-weight:900;transform:skewX(-8deg)}
+.tier:has(input:checked){box-shadow:none;border-color:var(--gold);background:linear-gradient(180deg,rgba(255,90,20,.12),rgba(20,19,18,.9))}
+.tier .price{font-size:46px}
+.tier .badge{border-radius:0;transform:skewX(-8deg)}
+.radios label:has(input:checked){background:rgba(255,90,20,.12)}
+.total{background:rgba(10,10,12,.85)}
+.go{background:var(--gold);color:#0b0b0f;border:0;border-radius:0;box-shadow:none;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);padding:14px 30px;font-size:24px}
+.go:hover{background:#ff7a3d}
+.go:active{transform:translateY(2px);box-shadow:none}
+.done h2{color:var(--gold)}
+.embed .back,.embed .brand{cursor:pointer}
+@media (max-width:640px){ .brand img{height:30px} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="brand" href="/">DRIP FIGHTERS</a>
+    <a class="brand" href="/"><img src="sprites/ic_logo.webp?v=1" alt="IconFighters"></a>
     <a class="back" href="/">← Back to the game</a>
   </div>
 
   <header class="hero">
     <div>
       <h1>Get your <em>own</em> fighter</h1>
-      <p>Send a photo. We turn you into a playable Drip Fighter, with your face, your fit and your moves.</p>
+      <p>Send a photo. We turn you into a playable IconFighter, with your face, your fit and your moves.</p>
     </div>
     <div class="figs" aria-hidden="true">
       <img src="sprites/fresh_pose.webp" alt=""><img src="sprites/drip_pose.webp" alt=""><img src="sprites/angel_pose.webp" alt="">
@@ -247,6 +274,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--gold)}
 </div>
 
 <script>
+const EMBED = /[?&]embed=1/.test(location.search) && window.parent !== window;
+/* Opened over the game: the menu music keeps playing, and "Back" closes the panel */
+if(EMBED){
+  document.documentElement.classList.add('embed');
+  document.addEventListener('click', e => { const a = e.target.closest('a[href="/"]'); if(!a) return; e.preventDefault(); parent.postMessage('cf-close', location.origin); });
+  addEventListener('keydown', e => { if(e.key === 'Escape' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) parent.postMessage('cf-close', location.origin); });
+}
 /* Stripe Payment Links: paste each link here. Empty = we email the buyer a payment link instead. */
 const PAY = {
   quick:       '',   // $100
@@ -320,7 +354,7 @@ form.addEventListener('submit', async e => {
   const key = pkg().dataset.key + ($('publicBox').checked ? 'Public' : ''), link = PAY[key];
   if(link){
     const u = new URL(link); u.searchParams.set('client_reference_id', id); u.searchParams.set('prefilled_email', $('email').value.trim());
-    location.href = u.toString(); return;
+    (EMBED ? top : window).location.href = u.toString(); return;   /* checkout can't open inside the game's panel */
   }
   form.classList.add('hidden'); $('done').classList.remove('hidden'); $('doneId').textContent = id;
   scrollTo({ top: $('done').offsetTop - 20, behavior: 'smooth' });

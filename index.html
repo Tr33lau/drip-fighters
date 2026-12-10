@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* the /soulja/ address (with a slash) still loads files from the site root */ if(/^\/soulja\/./.test(location.pathname)||/^\/soulja\/$/.test(location.pathname)) document.write('<base href="/">');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Drip Fighters</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -688,6 +689,42 @@ body.ed-dripco #scr-select .cs-wait{left:1vw!important;right:auto!important;widt
 body.ed-dripco #scr-select .cs-wait b{font:italic 900 clamp(60px,46vh,360px)/1 "Barlow Condensed",sans-serif;color:transparent;-webkit-text-stroke:3px var(--dc-cy)}
 body.ed-dripco #scr-select .cs-wait span{font:italic 900 clamp(12px,4vh,30px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#fff}
 body.ed-dripco #scr-select .cs-side.empty:before{display:none}
+#vipPitch{position:fixed;inset:0;z-index:9500;background:#0b0b0f url(sprites/dc_bg.webp) center/cover;font-family:"Barlow Condensed","Arial Narrow",sans-serif;color:#f4efe4;overflow:hidden}
+#vipPitch:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(11,11,15,.55),rgba(11,11,15,.92))}
+#vipPitch .vp-track{position:absolute;inset:0}
+#vipPitch .vp-s{position:absolute;inset:0;display:grid;place-items:center;padding:5vh 6vw 9vh;opacity:0;visibility:hidden;transform:translateX(4vw);transition:opacity .35s,transform .35s,visibility .35s}
+#vipPitch .vp-s.on{opacity:1;visibility:visible;transform:none}
+#vipPitch .vp-c{width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2.2vh}
+#vipPitch h1{font:italic 900 clamp(40px,11vh,104px)/.92 inherit;text-transform:uppercase;margin:0}
+#vipPitch h2{font:italic 900 clamp(30px,7.5vh,64px)/.95 inherit;text-transform:uppercase;margin:0}
+#vipPitch h1 em,#vipPitch h2 em{font-style:inherit;color:#0b0b0f;background:#ffd23f;padding:0 .14em;display:inline-block;transform:skew(-6deg);box-shadow:.1em .1em 0 #ff2e8a}
+#vipPitch p{margin:0;font-size:clamp(17px,3.2vh,24px);font-weight:600;color:#c9c5d3;max-width:40ch}
+#vipPitch .vp-small{font-size:clamp(14px,2.5vh,18px)}
+#vipPitch .vp-logo{height:min(24vh,200px)}
+#vipPitch .vp-go{display:inline-flex;align-items:center;gap:18px;justify-content:space-between;min-width:min(340px,80vw);font:italic 900 clamp(18px,3.4vh,26px) inherit;text-transform:uppercase;color:#0b0b0f;background:#19e3f0;border:0;padding:1.6vh 22px;cursor:pointer;box-shadow:5px 5px 0 #ffd23f}
+#vipPitch .vp-go.vp-pk{background:#ff2e8a;color:#fff}
+#vipPitch .vp-go:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #ffd23f}
+#vipPitch .vp-alt{display:block;min-width:min(340px,80vw);font:italic 800 clamp(16px,2.8vh,21px) inherit;text-transform:uppercase;color:#f4efe4;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);padding:1.2vh 18px;cursor:pointer;text-decoration:none}
+#vipPitch .vp-btns{display:flex;flex-direction:column;gap:1.6vh;align-items:center}
+#vipPitch .vp-vid{position:relative;width:min(100%,calc(58vh*16/9));aspect-ratio:16/9;background:#000;border:2px solid #19e3f0;box-shadow:6px 6px 0 #ff2e8a}
+#vipPitch video{width:100%;height:100%;display:block}
+#vipPitch .vp-play{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;background:#ffd23f;color:#0b0b0f;font-size:34px;cursor:pointer}
+#vipPitch .vp-pair{display:flex;gap:3vw;justify-content:center}
+#vipPitch .vp-ch{width:min(300px,38vw);background:rgba(17,17,22,.88);border:2px solid #19e3f0;display:flex;flex-direction:column;align-items:center;padding:0 0 1.4vh}
+#vipPitch .vp-ch img{width:100%;height:min(34vh,300px);object-fit:contain;object-position:50% 100%;background:radial-gradient(circle at 50% 70%,#2a2a36,#14141a)}
+#vipPitch .vp-ch b{font:italic 900 clamp(22px,4.6vh,36px)/1 inherit;text-transform:uppercase;margin:1vh 0 .4vh}
+#vipPitch .vp-ch span{font-size:clamp(13px,2.2vh,17px);color:#b9b5c3;padding:0 10px;font-weight:600}
+#vipPitch .vp-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 2vw;width:100%;text-align:left}
+#vipPitch .vp-list li{background:rgba(17,17,22,.88);border-left:4px solid #19e3f0;padding:1.2vh 14px;font-size:clamp(14px,2.5vh,19px);color:#b9b5c3;font-weight:600;line-height:1.2}
+#vipPitch .vp-list li b{display:block;font:italic 900 clamp(18px,3.4vh,26px)/1.05 inherit;color:#f4efe4;text-transform:uppercase;margin-bottom:2px}
+#vipPitch .vp-money li{border-left-color:#ffd23f}
+#vipPitch .vp-dots{position:absolute;left:0;right:0;bottom:3vh;display:flex;gap:8px;justify-content:center;z-index:2}
+#vipPitch .vp-dots i{width:9px;height:9px;transform:skew(-12deg);background:rgba(255,255,255,.3)}
+#vipPitch .vp-dots i.on{background:#ffd23f;width:22px}
+#vipPitch .vp-skip{position:absolute;right:2.4vw;bottom:2.2vh;z-index:3;font:italic 800 clamp(13px,2.2vh,17px) inherit;text-transform:uppercase;color:#f4efe4;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.3);padding:6px 12px;cursor:pointer}
+#vipPitch .vp-prev{position:absolute;left:1.6vw;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-size:30px;line-height:1;cursor:pointer}
+@media (max-height:460px){ #vipPitch .vp-s{padding:3vh 7vw 8vh} #vipPitch .vp-c{gap:1.6vh} #vipPitch .vp-logo{height:22vh} #vipPitch .vp-list{gap:1vh 1.6vw} #vipPitch .vp-list li{padding:.8vh 10px} #vipPitch .vp-ch img{height:30vh} }
+@media (orientation:portrait){ #vipPitch .vp-list{grid-template-columns:1fr} #vipPitch .vp-pair{flex-direction:column;align-items:center} #vipPitch .vp-ch{width:min(320px,80vw)} #vipPitch .vp-ch img{height:22vh} }
 #cfPanel{position:fixed;inset:0;z-index:9000;background:#0d0d11;animation:cfIn .22s ease-out}
 #cfPanel iframe{border:0;width:100%;height:100%;display:block}
 @keyframes cfIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -1083,8 +1120,11 @@ const EDITIONS={
     earnCode:'aa0fbbc917f631eac9ada8391af5968b3a042e22cf4eb1116a92a0b2077ad1c3'},                                          /* sha256("df:"+code) of the code that unlocks both without the boss fight */
 };
 const EDITION_ALIAS={soulja:'dripco'};
+/* VIP pitch link: dripcofighters.com/soulja (or ?vip=soulja on a test copy) */
+const VIP=/^\/soulja\/?$/i.test(location.pathname)||/[?&]vip=soulja\b/.test(location.search);
 const EDITION=(()=>{ let id=null;   /* a site's own address always decides its edition; ?edition= previews only work elsewhere (local copies, deploy previews) */
   const h=location.hostname.replace(/^www\./,''); for(const k in EDITIONS) if((EDITIONS[k].hosts||[]).includes(h)) id=k;
+  if(VIP) id='dripco';   /* the VIP pitch link is always the Dripco game */
   try{ sessionStorage.removeItem('df_edition'); }catch(e){}
   if(!id){ try{ let q=new URLSearchParams(location.search).get('edition'); q=EDITION_ALIAS[q]||q; if(q&&EDITIONS[q]) id=q; }catch(e){} }
   const E=EDITIONS[id||'dripfighters'];
@@ -3769,7 +3809,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='0d7e25c9b1', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='7e1d93a0c5', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -3944,6 +3984,78 @@ function bindOnline(){
     b.addEventListener('click',()=>{ audioInit(); b.remove(); setBoss('draco'); sel.mode='boss'; sel.picks=[]; game.F=null; game.stage=null; setModes(false);
       const me=ROSTER.find(c=>c.id===pid&&!c.bossOnly)||ROSTER.find(c=>c.id==='fresh'); if(!bossPhase2(me,null)) padToast('Big Draco is not ready'); });
     document.body.appendChild(b); }
+  if(VIP) vipWelcome();
+}
+/* VIP pitch (dripcofighters.com/soulja): a short tap-through pitch over the game, then everything unlocked to play */
+const PITCH_CONTACT='';   /* email or phone for the last card's "Let's talk" button; empty = no button */
+function vipWelcome(){
+  earn(Object.keys(EDITION.earn||{}));   /* Draco, Big Draco and their venues, on this device */
+  const face=id=>IMG_SRC[id+'_face']||'';
+  const slides=[
+    `<div class="vp-c vp-intro"><img class="vp-logo" src="sprites/dc_logo.webp" alt="Dripco Fighters">
+      <h1>Your world.<br><em>Your fight.</em></h1>
+      <p>A fighting game built on SouljaBoy Dripco. It plays in any phone's browser, with no download.</p>
+      <button type="button" class="vp-go" data-next>Tap to start <span>&rarr;</span></button></div>`,
+    `<div class="vp-c vp-film"><h2>First, an <em>entrance</em></h2>
+      <div class="vp-vid"><video id="vpVid" src="${ODRACO_INTRO}" playsinline preload="auto"></video><button type="button" class="vp-play" id="vpPlay" aria-label="Play">&#9654;</button></div>
+      <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
+    `<div class="vp-c vp-you"><h2>You're in the game. <em>Twice.</em></h2>
+      <div class="vp-pair">
+        <div class="vp-ch"><img src="${face('draco')}" alt=""><b>Draco</b><span>Superstar swag. Throws stars, never stops posing.</span></div>
+        <div class="vp-ch"><img src="${face('odraco')}" alt=""><b>Big Draco</b><span>The boss. Lands by helicopter to finish the job.</span></div>
+      </div>
+      <p class="vp-small">Your own songs play in the game: Marvelous, Crank That, Yahhh!, Splash.</p>
+      <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
+    `<div class="vp-c"><h2>A real game, <em>ready now</em></h2>
+      <ul class="vp-list"><li><b>Arcade</b>Fight through the roster</li><li><b>Boss fight</b>Beat Draco, then Big Draco shows up</li><li><b>Survival</b>How long can you last</li><li><b>Versus</b>Against the CPU or a friend</li><li><b>Online</b>Fight anyone with an invite link</li><li><b>Any phone</b>Just open dripcofighters.com</li></ul>
+      <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
+    `<div class="vp-c"><h2>It sells <em>Dripco</em></h2>
+      <ul class="vp-list vp-money">
+        <li><b>Create a Fighter</b>Fans pay $250 or $450 to become a playable fighter</li>
+        <li><b>Free Dripco shirt</b>Every Full Fighter ships a real shirt from the store</li>
+        <li><b>Your whole catalog</b>Fans dress their fighter from <span id="vpCount">the live Dripco store</span>, and it updates itself with every drop</li>
+        <li><b>Shop links</b>The menu links straight to the Dripco store</li></ul>
+      <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
+    `<div class="vp-c"><h2>What's <em>next</em></h2>
+      <ul class="vp-list"><li><b>Fight the real Soulja</b>When you're online, fans get matched against you instead of the CPU</li><li><b>New drops</b>New fighters, stages and outfits with each Dripco release</li><li><b>Events</b>Tournaments and stream nights with your fans</li></ul>
+      <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
+    `<div class="vp-c vp-end"><h2>Let's make it <em>official</em></h2>
+      <p>Everything's unlocked for you. Jump in.</p>
+      <div class="vp-btns">
+        <button type="button" class="vp-go" data-fight="draco">Fight as Draco <span>&rarr;</span></button>
+        <button type="button" class="vp-go vp-pk" data-fight="odraco">Fight as Big Draco <span>&rarr;</span></button>
+        <button type="button" class="vp-alt" data-close>Go to the game</button>
+        ${PITCH_CONTACT?`<a class="vp-alt vp-talk" href="${/@/.test(PITCH_CONTACT)?'mailto:'+PITCH_CONTACT+'?subject=Dripco%20Fighters':'sms:'+PITCH_CONTACT}">Let's talk</a>`:''}
+      </div></div>`
+  ];
+  const d=document.createElement('div'); d.id='vipPitch';
+  d.innerHTML=`<div class="vp-track">${slides.map((h,i)=>`<section class="vp-s" data-i="${i}">${h}</section>`).join('')}</div>
+    <div class="vp-dots">${slides.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</div>
+    <button type="button" class="vp-prev" aria-label="Back">&lsaquo;</button><button type="button" class="vp-skip" data-close>Skip to the game &raquo;</button>`;
+  document.body.appendChild(d);
+  let at=0; const vid=d.querySelector('#vpVid');
+  const go=i=>{ at=Math.max(0,Math.min(slides.length-1,i)); d.querySelectorAll('.vp-s').forEach((s,k)=>s.classList.toggle('on',k===at));
+    d.querySelectorAll('.vp-dots i').forEach((s,k)=>s.classList.toggle('on',k===at)); d.querySelector('.vp-prev').hidden=at===0;
+    if(at===1){ songPause(); try{ vid.currentTime=0; const p=vid.play(); if(p&&p.catch) p.catch(()=>{ $('vpPlay').hidden=false; }); }catch(e){} } else { if(!vid.paused) vid.pause(); songResume(); } };
+  const close=()=>{ vid.pause(); d.remove(); songResume(); };
+  d.addEventListener('click',e=>{ const t=e.target.closest('button,a'); if(!t) return;
+    audioInit();
+    if(t.hasAttribute('data-next')){ sfx.ui&&sfx.ui(); go(at+1); }
+    else if(t.classList.contains('vp-prev')) go(at-1);
+    else if(t.hasAttribute('data-close')){ sfx.confirm(); close(); }
+    else if(t.id==='vpPlay'){ t.hidden=true; vid.play().catch(()=>{}); }
+    else if(t.dataset.fight){ const id=t.dataset.fight; close();
+      if(id==='draco'){ setBoss('draco'); sel.mode='boss'; sel.picks=[]; game.F=null; game.stage=null; setModes(false);
+        if(!bossPhase2(ROSTER.find(c=>c.id==='draco'),null)) padToast('Still loading. Try again in a second.'); }
+      else { chooseMode('versus'); const i=ROSTER.findIndex(c=>c.id===id); if(i>=0){ sel.cursor=i; if(typeof syncTabs==='function') syncTabs(); renderSelect(); } } } });
+  vid.addEventListener('ended',()=>{ if(at===1) go(2); });
+  vid.addEventListener('play',()=>{ $('vpPlay').hidden=true; });
+  /* swipe between cards */
+  let sx=null; d.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; },{passive:true});
+  d.addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>60) go(at+(dx<0?1:-1)); },{passive:true});
+  addEventListener('keydown',e=>{ if(!document.body.contains(d)) return; if(e.key==='ArrowRight') go(at+1); else if(e.key==='ArrowLeft') go(at-1); else if(e.key==='Escape') close(); else return; e.stopImmediatePropagation(); e.preventDefault(); },true);
+  fetch('/.netlify/functions/dripco-catalog').then(r=>r.ok?r.json():null).then(c=>{ if(c&&c.tops&&c.tops.length){ const n=d.querySelector('#vpCount'); if(n) n.textContent=`${c.tops.length} tops and ${c.bottoms.length} bottoms from the live Dripco store`; } }).catch(()=>{});
+  $('vpPlay').hidden=true; go(0);
 }
 
 function pauseGame(){ if(current!==null||game.mode==='demo') return;

@@ -5,3 +5,9 @@
   for = "/sprites/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# VIP pitch link: dripcofighters.com/soulja shows the game with everything unlocked
+[[redirects]]
+  from = "/soulja"
+  to = "/index.html"
+  status = 200

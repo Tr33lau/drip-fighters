@@ -1393,7 +1393,7 @@ function playStep(s,t){
 function applyAudioSettings(){
   if(!AU.ctx) return;
   AU.master.gain.setTargetAtTime(settings.sound?0.9:0,AU.ctx.currentTime,0.02);
-  AU.mus.gain.setTargetAtTime(settings.music&&!AU.quiet?0.3:0,AU.ctx.currentTime,0.05);
+  AU.mus.gain.setTargetAtTime(settings.music?(AU.quiet?0.3*PITCH_DUCK:0.3):0,AU.ctx.currentTime,0.05);
   if(!settings.sound){ try{speechSynthesis.cancel();}catch(e){} }
 }
 
@@ -3824,7 +3824,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='c8f20e7a16', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='5d07b2e9c4', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -4002,7 +4002,8 @@ function bindOnline(){
   if(VIP) vipWelcome();
 }
 /* VIP pitch (dripcofighters.com/soulja): a short tap-through pitch over the game, then everything unlocked to play */
-const PITCH_CONTACT='';   /* email or phone for the last card's "Let's talk" button; empty = no button */
+const PITCH_CONTACT='';
+const PITCH_DUCK=0.25;   /* menu song volume under the pitch's cutscenes (1 = normal) */   /* email or phone for the last card's "Let's talk" button; empty = no button */
 function vipWelcome(){
   earn(Object.keys(EDITION.earn||{}));   /* Draco, Big Draco and their venues, on this device */
   const face=id=>IMG_SRC[id+'_face']||'';
@@ -4052,15 +4053,15 @@ function vipWelcome(){
     <button type="button" class="vp-prev" aria-label="Back">&lsaquo;</button><button type="button" class="vp-skip" data-close>Skip to the game &raquo;</button>`;
   document.body.appendChild(d);
   let at=0; const vids=[...d.querySelectorAll('.vp-v')];
-  /* no menu song under the cutscenes: the music bus is muted while a cutscene card is up, even if the song is still loading */
-  const quiet=on=>{ AU.quiet=on; if(AU.mus&&AU.ctx) AU.mus.gain.setTargetAtTime(on||!settings.music?0:0.3,AU.ctx.currentTime,on?0.02:0.3); };
+  /* Marvelous keeps playing under the cutscenes, turned down so the cutscene's own sound leads */
+  const quiet=on=>{ AU.quiet=on; if(AU.mus&&AU.ctx) AU.mus.gain.setTargetAtTime(!settings.music?0:on?0.3*PITCH_DUCK:0.3,AU.ctx.currentTime,on?0.08:0.35); };
   const go=i=>{ at=Math.max(0,Math.min(slides.length-1,i)); d.querySelectorAll('.vp-s').forEach((s,k)=>s.classList.toggle('on',k===at));
     d.querySelectorAll('.vp-dots i').forEach((s,k)=>s.classList.toggle('on',k===at)); d.querySelector('.vp-prev').hidden=at===0;
     const v=d.querySelector('.vp-s.on .vp-v');
     vids.forEach(x=>{ if(x!==v&&!x.paused) x.pause(); });
     quiet(!!v);
-    if(v){ songPause(); const b=v.parentNode.querySelector('.vp-play'); b.hidden=true; try{ v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{ b.hidden=false; }); }catch(e){} } else songResume(); };   /* cutscene cards play with sound; the menu song waits */
-  const close=()=>{ vids.forEach(x=>x.pause()); d.remove(); quiet(false); songResume(); };
+    if(v){ const b=v.parentNode.querySelector('.vp-play'); b.hidden=true; try{ v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{ b.hidden=false; }); }catch(e){} } };   /* cutscene cards play with sound; the menu song waits */
+  const close=()=>{ vids.forEach(x=>x.pause()); d.remove(); quiet(false); };
   d.addEventListener('click',e=>{ const t=e.target.closest('button,a'); if(!t) return;
     audioInit();
     if(t.hasAttribute('data-next')){ sfx.ui&&sfx.ui(); go(at+1); }

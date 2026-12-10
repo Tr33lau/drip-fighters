@@ -3824,7 +3824,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='e2a6f13c80', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='a3e19c57d2', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -4011,8 +4011,11 @@ function vipWelcome(){
       <h1>Your world.<br><em>Your fight.</em></h1>
       <p>A fighting game built on SouljaBoy Dripco. It plays in any phone's browser, with no download.</p>
       <button type="button" class="vp-go" data-next>Tap to start <span>&rarr;</span></button></div>`,
-    `<div class="vp-c vp-film"><h2>First, an <em>entrance</em></h2>
-      <div class="vp-vid"><video id="vpVid" src="${ODRACO_INTRO}" playsinline preload="auto"></video><button type="button" class="vp-play" id="vpPlay" aria-label="Play">&#9654;</button></div>
+    `<div class="vp-c vp-film"><h2>Draco <em>pulls up</em></h2>
+      <div class="vp-vid"><video class="vp-v" src="${BOSSES.draco.intro}" playsinline preload="auto"></video><button type="button" class="vp-play" aria-label="Play">&#9654;</button></div>
+      <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
+    `<div class="vp-c vp-film"><h2>Beat him, and <em>Big Draco</em> lands</h2>
+      <div class="vp-vid"><video class="vp-v" src="${ODRACO_INTRO}" playsinline preload="auto"></video><button type="button" class="vp-play" aria-label="Play">&#9654;</button></div>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-you"><h2>You're in the game. <em>Twice.</em></h2>
       <div class="vp-pair">
@@ -4048,29 +4051,30 @@ function vipWelcome(){
     <div class="vp-dots">${slides.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</div>
     <button type="button" class="vp-prev" aria-label="Back">&lsaquo;</button><button type="button" class="vp-skip" data-close>Skip to the game &raquo;</button>`;
   document.body.appendChild(d);
-  let at=0; const vid=d.querySelector('#vpVid');
+  let at=0; const vids=[...d.querySelectorAll('.vp-v')];
   const go=i=>{ at=Math.max(0,Math.min(slides.length-1,i)); d.querySelectorAll('.vp-s').forEach((s,k)=>s.classList.toggle('on',k===at));
     d.querySelectorAll('.vp-dots i').forEach((s,k)=>s.classList.toggle('on',k===at)); d.querySelector('.vp-prev').hidden=at===0;
-    if(at===1){ songPause(); try{ vid.currentTime=0; const p=vid.play(); if(p&&p.catch) p.catch(()=>{ $('vpPlay').hidden=false; }); }catch(e){} } else { if(!vid.paused) vid.pause(); songResume(); } };
-  const close=()=>{ vid.pause(); d.remove(); songResume(); };
+    const v=d.querySelector('.vp-s.on .vp-v');
+    vids.forEach(x=>{ if(x!==v&&!x.paused) x.pause(); });
+    if(v){ songPause(); const b=v.parentNode.querySelector('.vp-play'); b.hidden=true; try{ v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{ b.hidden=false; }); }catch(e){} } else songResume(); };   /* cutscene cards play with sound; the menu song waits */
+  const close=()=>{ vids.forEach(x=>x.pause()); d.remove(); songResume(); };
   d.addEventListener('click',e=>{ const t=e.target.closest('button,a'); if(!t) return;
     audioInit();
     if(t.hasAttribute('data-next')){ sfx.ui&&sfx.ui(); go(at+1); }
     else if(t.classList.contains('vp-prev')) go(at-1);
     else if(t.hasAttribute('data-close')){ sfx.confirm(); close(); }
-    else if(t.id==='vpPlay'){ t.hidden=true; vid.play().catch(()=>{}); }
+    else if(t.classList.contains('vp-play')){ t.hidden=true; t.parentNode.querySelector('.vp-v').play().catch(()=>{}); }
     else if(t.dataset.fight){ const id=t.dataset.fight; close();
       if(id==='draco'){ setBoss('draco'); sel.mode='boss'; sel.picks=[]; game.F=null; game.stage=null; setModes(false);
         if(!bossPhase2(ROSTER.find(c=>c.id==='draco'),null)) padToast('Still loading. Try again in a second.'); }
       else { chooseMode('versus'); const i=ROSTER.findIndex(c=>c.id===id); if(i>=0){ sel.cursor=i; if(typeof syncTabs==='function') syncTabs(); renderSelect(); } } } });
-  vid.addEventListener('ended',()=>{ if(at===1) go(2); });
-  vid.addEventListener('play',()=>{ $('vpPlay').hidden=true; });
+  vids.forEach(v=>{ v.addEventListener('ended',()=>{ if(d.querySelector('.vp-s.on .vp-v')===v) go(at+1); }); v.addEventListener('play',()=>{ v.parentNode.querySelector('.vp-play').hidden=true; }); });
   /* swipe between cards */
   let sx=null; d.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; },{passive:true});
   d.addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>60) go(at+(dx<0?1:-1)); },{passive:true});
   addEventListener('keydown',e=>{ if(!document.body.contains(d)) return; if(e.key==='ArrowRight') go(at+1); else if(e.key==='ArrowLeft') go(at-1); else if(e.key==='Escape') close(); else return; e.stopImmediatePropagation(); e.preventDefault(); },true);
   fetch('/.netlify/functions/dripco-catalog').then(r=>r.ok?r.json():null).then(c=>{ if(c&&c.tops&&c.tops.length){ const n=d.querySelector('#vpCount'); if(n) n.textContent=`${c.tops.length} tops and ${c.bottoms.length} bottoms from the live Dripco store`; } }).catch(()=>{});
-  $('vpPlay').hidden=true; go(0);
+  d.querySelectorAll('.vp-play').forEach(b=>b.hidden=true); go(0);
 }
 
 function pauseGame(){ if(current!==null||game.mode==='demo') return;

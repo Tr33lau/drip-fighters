@@ -720,12 +720,12 @@ body.ed-dripco #scr-select .cs-side.empty:before{display:none}
       <div class="dc-sub">Main menu</div>
       <nav class="dc-list" aria-label="Main menu">
         <button class="dc-b on" data-mode="arcade"><span>Arcade</span><span class="ar">&rarr;</span></button>
-        <button class="dc-b" data-mode="boss" data-boss="draco"><span>Boss fight<small id="dcBossNm">DRACO</small></span><span class="ar">&rarr;</span></button>
+        <button class="dc-b" data-mode="boss" data-boss="draco"><span>Boss fight</span><span class="ar">&rarr;</span></button>
         <button class="dc-b" data-mode="survival"><span>Survival</span><span class="ar">&rarr;</span></button>
         <button class="dc-b" data-mode="versus"><span>Versus CPU</span><span class="ar">&rarr;</span></button>
         <button class="dc-b" data-mode="2p"><span>2 Players</span><span class="ar">&rarr;</span></button>
         <button class="dc-b" id="dcOnline"><span>Online</span><span class="ar">&rarr;</span></button>
-        <a class="dc-b" href="create.html"><span>Create a fighter<small>from $250</small></span><span class="ar">&rarr;</span></a>
+        <a class="dc-b" href="create.html"><span>Create a fighter</span><span class="ar">&rarr;</span></a>
       </nav>
     </div>
     <div class="dc-only dc-bar">
@@ -3769,7 +3769,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='f93b0d6a24', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='0d7e25c9b1', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

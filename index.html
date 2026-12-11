@@ -712,6 +712,7 @@ body.ed-dripco #scr-select .cs-side.empty:before{display:none}
 #vipPitch .vp-pair{display:flex;gap:3vw;justify-content:center}
 #vipPitch .vp-ch{width:min(300px,38vw);background:rgba(17,17,22,.88);border:2px solid #19e3f0;display:flex;flex-direction:column;align-items:center;padding:0 0 1.4vh}
 #vipPitch .vp-ch img{width:100%;height:min(34vh,300px);object-fit:contain;object-position:50% 100%;background:radial-gradient(circle at 50% 70%,#2a2a36,#14141a)}
+#vipPitch .vp-ch img.ph{object-fit:cover;object-position:50% 25%;background:#1a1a22}
 #vipPitch .vp-ch b{font:italic 900 clamp(22px,4.6vh,36px)/1 inherit;text-transform:uppercase;margin:1vh 0 .4vh}
 #vipPitch .vp-ch span{font-size:clamp(13px,2.2vh,17px);color:#b9b5c3;padding:0 10px;font-weight:600}
 #vipPitch .vp-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 2vw;width:100%;text-align:left}
@@ -3824,7 +3825,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='e61b0c4f27', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='47be0c19d5', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -4021,7 +4022,7 @@ function vipWelcome(){
     `<div class="vp-c vp-you"><h2>You're in the game. <em>Twice.</em></h2>
       <div class="vp-pair">
         <div class="vp-ch"><img src="${face('draco')}" alt=""><b>Draco</b><span>Superstar swag. Throws stars, never stops posing.</span></div>
-        <div class="vp-ch"><img src="${face('odraco')}" alt=""><b>Big Draco</b><span>The boss. Lands by helicopter to finish the job.</span></div>
+        <div class="vp-ch"><img class="ph" src="sprites/odraco_pitch.webp" alt=""><b>Big Draco</b><span>The boss. Lands by helicopter to finish the job.</span></div>
       </div>
       <p class="vp-small">Your own songs play in the game: Marvelous, Crank That, Yahhh!, Splash.</p>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,

@@ -3824,7 +3824,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='5d07b2e9c4', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='e61b0c4f27', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};
@@ -4003,7 +4003,7 @@ function bindOnline(){
 }
 /* VIP pitch (dripcofighters.com/soulja): a short tap-through pitch over the game, then everything unlocked to play */
 const PITCH_CONTACT='';
-const PITCH_DUCK=0.25;   /* menu song volume under the pitch's cutscenes (1 = normal) */   /* email or phone for the last card's "Let's talk" button; empty = no button */
+const PITCH_DUCK=0.1;   /* menu song volume under the pitch's cutscenes (1 = normal) */   /* email or phone for the last card's "Let's talk" button; empty = no button */
 function vipWelcome(){
   earn(Object.keys(EDITION.earn||{}));   /* Draco, Big Draco and their venues, on this device */
   const face=id=>IMG_SRC[id+'_face']||'';

@@ -2366,6 +2366,7 @@ class Fighter{
   setState(s){ if(this.state!==s){ if(this.state==='crouch'&&(s==='idle'||s==='walk')) this.riseT=6; this.state=s; this.t=0; } }
   cj(){ const M=this.moves; return M.cjab2&&this.cjLast===1&&game.tick-(this.cjT||0)<45?M.cjab2:M.cjab; }   /* crouch punches alternate hands */
   startMove(m){
+    this.ctrSlow=false;   /* the half-speed replay belongs to the attack that was countered, never to the next move */
     if(m&&(m===this.moves.cjab||m===this.moves.cjab2)){ this.cjLast=m===this.moves.cjab2?2:1; this.cjT=game.tick; }
     { const k=m.kind, heavy=k==='kick'||k==='sweep'||k==='akick'||k==='cpunch';   /* the same kick over and over goes stale: weaker, slower to recover, barely pushes on block (so it can be punished) */
       this.stale=(heavy&&this.lastKick===k&&game.tick-this.lastKickT<180)?(this.stale||0)+1:0; if(heavy){ this.lastKick=k; this.lastKickT=game.tick; } else if(k!=='dash') this.stale=0; }
@@ -2389,13 +2390,14 @@ class Fighter{
   dashMove(bk){ const A=this.ch.anim, D=bk?A.dashBD:A.dashD, L=(bk&&A.dashBL)||A.dashL||26, key=bk?'_dashB':'_dash';   /* one quick step (forward, or back for fighters with dashB), travelling along the clip's own curve */
     return this[key]||(this[key]={kind:'dash',total:L,su:L,ac:0,re:0,hits:[],anim:bk?'dashB':'dashF',ghost:!!A.dashGhost,animLinear:true,cancel:null,trail:null,
       pose:()=>({lean:0,dx:0,rot:0,leg:1,sx:1}),
-      update(f,t){ const i=Math.min(D.length-1,(t-1)*(D.length-1)/(L-1)), a=Math.floor(i), b=Math.min(D.length-1,a+1), d=D[a]+(D[b]-D[a])*(i-a);
+      update(f,t){ t=Math.max(1,t); const i=Math.min(D.length-1,(t-1)*(D.length-1)/(L-1)), a=Math.floor(i), b=Math.min(D.length-1,a+1), d=D[a]+(D[b]-D[a])*(i-a);
         if(t===1){ f.dashX0=f.x; dust(f.x,2,0); sfx.swish(0.6); } f.vx=0; const nx=f.dashX0+f.face*d*(f.ch.size||1); f.dashV=nx-f.x; f.x=nx; }}); }
   spReady(){ return this.spLeft>0&&!(this.spCD>0)&&!(this.moves.special.proj&&this.proj); }
   trySpecial(){ if(!this.spReady()) return false; this.startMove(this.moves.special); this.spCD=this.moves.special.cd||SP_CD; this.spLeft--; return true; }
   doSuper(){ this.meter=0; this.startMove(this.moves.super); game.flash={f:this,t:44,max:44}; game.hype=1; sfx.superFlash(); camZoom(1.3,this,52,0.16); for(let i=0;i<14;i++) sparkle(this.x+rnd(-50,50),this.y+rnd(20,this.ch.h),this.ch.color); }
   update(inp,opp){
-    if(this.lockT>0){ this.lockT--; inp=NO_INPUT; if(this.lockT===0) this.ctrSlow=false; }
+    if(this.lockT>0){ this.lockT--; inp=NO_INPUT; this.dashBuf=this.dashBBuf=0; if(this.lockT===0) this.ctrSlow=false; }   /* caught by a counter: no buffered quick step either */
+    if(this.ctrLungeX!=null&&!isFinite(this.ctrLungeX)) this.ctrLungeX=null;
     if(this.ctrLungeX!=null){ const d=this.ctrLungeX-this.x; if(Math.abs(d)<1||this.state!=='attack') this.ctrLungeX=null; else this.x+=Math.sign(d)*Math.min(Math.abs(d),5); }   /* caught by a counter: frozen out of their controls until it lands */
     this.t++; this.age=(this.age||0)+1; this.landAge=(this.landAge??99)+1; if(this.riseT>0) this.riseT--;
     for(const b of ['p','k','s','x']){ if(inp['p'+b]) this.buf[b]=8; else if(this.buf[b]>0) this.buf[b]--; }
@@ -2892,12 +2894,13 @@ function step(){
   counterCheck(a,b); counterCheck(b,a);
   a.physics(); b.physics();
   resolvePush(a,b); constrain(a,b);
+  for(const f of [a,b]){ if(isFinite(f.x)&&isFinite(f.y)&&isFinite(f.vx)&&isFinite(f.vy)){ f._okX=f.x; f._okY=f.y; } else { f.x=f._okX??(f===a?cam.x+VIEW_W*0.35:cam.x+VIEW_W*0.65); f.y=0; f.vx=f.vy=0; f.ctrLungeX=null; if(f.move&&f.move.kind==='dash') f.endMove(); } }   /* safety net: never leave a fighter at an impossible position (the camera follows them) */
   checkHits(a,b); checkHits(b,a);
   updateProjs();
   a.post(); b.post();
   for(const f of [a,b]) updatePose(f);
   updParts();
-  const tx=clamp((a.x+b.x)/2-VIEW_W/2,0,STAGE_W-VIEW_W); cam.x+=(tx-cam.x)*0.18;
+  const tx=clamp((a.x+b.x)/2-VIEW_W/2,0,STAGE_W-VIEW_W); cam.x+=(tx-cam.x)*0.18; if(!isFinite(cam.x)) cam.x=isFinite(tx)?tx:0;
   phaseLogic();
 }
 function phaseLogic(){
@@ -3824,7 +3827,7 @@ addEventListener('pointerdown',()=>{ if(gp.active){ gp.active=false; document.bo
    Both players run the same fight. Each frame only the buttons are sent; a frame is simulated once both players' buttons
    for it have arrived. Your own presses are scheduled a few frames ahead (input delay) so the opponent's usually arrive in time.
    Every second the host sends a fingerprint of the fight plus a full snapshot; if the guest's copy ever differs it is repaired. */
-const BUILD_ID='49fa669216', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
+const BUILD_ID='b5651b69b4', NET_PREFIX='dripfighters-'+BUILD_ID.slice(0,6)+'-', NET_VIEW=600, STEP_MS=1000/60;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const NET={on:false,running:false,resim:false,role:null,me:0,conn:null,peer:null,frame:0,sent:0,delay:4,inp:[[],[]],cur:[0,0],acc:0,stall:0,
   myPick:null,oppPick:null,meReady:false,oppReady:null,wantRematch:false,oppRematch:false,ping:0,pingT:null,hash:{},pendingChk:{},human:null,match:null,lastStart:null};

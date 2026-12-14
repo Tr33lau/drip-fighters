@@ -986,7 +986,7 @@ body.ed-icon .bs-tile.sel{box-shadow:0 0 0 2px var(--dc-cy),0 0 22px rgba(255,90
         <tr><td>Special</td><td>SP button, or ↓ ↘ → + Punch. Cancels from a punch or kick that connects. 4 per round, and it recharges for 1.5 seconds after each use.</td></tr>
         <tr><td>Super</td><td>When the gold chain is full. Fills as you hit and get hit.</td></tr>
         <tr><td>Block</td><td>Hold away from your opponent. Hold down-back to block sweeps.</td></tr>
-        <tr><td>Counter</td><td>Tap away right before a punch lands to slip it and counter. Treelau, the CEO, Malo, Angel, Draco and Big Draco have one. Once every 2 seconds.</td></tr>
+        <tr><td>Counter</td><td>Tap away right before a punch lands to slip it and counter. Treelau, the CEO, Malo, Angel, Draco and Big Draco have one. Costs half your super bar, 2 per round.</td></tr>
       </table>
       <h4>Touch</h4>
       <table>
@@ -2539,9 +2539,10 @@ function checkHits(att,def){
 }
 /* Perfect block: tap back (away) as an attack is about to land — within the last 8 frames before its hit comes out, or while
    it is out but hasn't touched you — and you slip or deflect it: the attack whiffs, the attacker is left open, and your
-   counter lands. The tap is remembered for 3 frames. Once every 2 seconds at most. The CPU rolls for it once per attack
-   instead: never on Easy, sometimes on Normal, more on Hard. */
-const COUNTER_WIN=3, AI_COUNTER=[0,0.12,0.28], NO_INPUT={l:false,r:false,u:false,d:false,p:false,k:false,s:false,x:false,pp:false,pk:false,ps:false,px:false};
+   counter lands. The tap is remembered for 3 frames. A counter needs and spends half the super bar, at most 2 per round,
+   once every 2 seconds. The CPU rolls for it once per attack instead: never on Easy, rarely on Normal, a little more on Hard,
+   at most once every 5 seconds and never twice in a row. */
+const COUNTER_WIN=3, COUNTER_COST=50, COUNTER_MAX=2, AI_COUNTER=[0,0.06,0.12], AI_COUNTER_GAP=300, NO_INPUT={l:false,r:false,u:false,d:false,p:false,k:false,s:false,x:false,pp:false,pk:false,ps:false,px:false};
 function counterThreat(def,att){   /* the attacker's next hit, if it is about to land on def: {h, wait} */
   if(att.state!=='attack'||!att.move||!att.move.hits||!att.move.hits.length) return null; const m=att.move, k=m.kind;
   if(k==='super'||k==='counter'||k==='dash'||m.air) return null;
@@ -2551,11 +2552,11 @@ function counterThreat(def,att){   /* the attacker's next hit, if it is about to
   return null; }
 function ctrStep(f,t,until){ if(t>until||!f.opp) return; const d=Math.abs(f.opp.x-f.x)-(f.ctrWant||0); if(d>0) f.x+=f.face*Math.min(d,9); }   /* glide into reach before the counter's first hit */
 function counterCheck(def,att){
-  if(game.phase!=='fight'||game.tick-(def.counterT||-999)<120||!['idle','walk','crouch'].includes(def.state)||def.y>0||def.lockT>0) return;
+  if(game.phase!=='fight'||def.meter<COUNTER_COST||(def.ctrUsed||0)>=COUNTER_MAX||game.tick-(def.counterT||-999)<(def.ctrl instanceof AI?AI_COUNTER_GAP:120)||!['idle','walk','crouch'].includes(def.state)||def.y>0||def.lockT>0) return;
   const th=counterThreat(def,att); if(!th) return;
   const k=att.move.kind, vs=(k==='punch'||k==='cpunch')?'punch':'kick', A=def.ch.anim;
   if(!A||!(vs==='punch'?A.counter:A.counterKick)) return;   /* only with a counter clip made for this kind of attack (Treelau: punches only, for now) */
-  if(def.ctrl instanceof AI){ if(def.ctrRoll===att.moveSerial) return; def.ctrRoll=att.moveSerial; if(Math.random()>=(AI_COUNTER[def.ctrl.lv]||0)) return; }
+  if(def.ctrl instanceof AI){ if(def.ctrRoll===att.moveSerial) return; def.ctrRoll=att.moveSerial; if(def.ctrSkip){ def.ctrSkip=false; return; } if(Math.random()>=(AI_COUNTER[def.ctrl.lv]||0)) return; def.ctrSkip=true; }   /* the CPU lets the next chance after a counter go by */
   else if(game.tick-(def.backPressT??-999)>COUNTER_WIN) return;
   doCounter(def,att);
 }
@@ -2569,7 +2570,7 @@ function doCounter(def,att){
   { const h=att.move.hits.find(h=>!(att.mt>h.to))||att.move.hits[0], reach=h.x+h.w/2, minGap=(att.ch.bw+def.ch.bw)/2-6;   /* they over-reach: a step in, so the fist goes past the slipping head (drawn behind it) */
     att.ctrLungeX=def.x-def.face*0+(att.x<def.x?-1:1)*Math.max(minGap,reach-12); }   /* the missed attack plays out in full at half speed, over-reaching into empty air, and the counter lands while they recover */
   announce('COUNTER!',{max:90,size:0.55,y:0.2,c1:'#fff',c2:'#7df0ff',c3:'#2a7ad1'});   /* up top, clear of the heads, so the slip reads */ game.stop=Math.max(game.stop,4); slowMo(0.3,(first+2)/0.3); def.ctrFinal=true; game.koFlash={c:'#bfefff',t:10}; camZoom(1.22,def,30,0.14); if(sfx.whoosh) sfx.whoosh(true);
-  def.meter=Math.min(100,def.meter+8); def.ctrWant=def.ch.bw/2+att.ch.bw/2+62; def.startMove(mv); def.vx=0;
+  def.meter=Math.max(0,def.meter-COUNTER_COST); def.ctrUsed=(def.ctrUsed||0)+1; def.ctrWant=def.ch.bw/2+att.ch.bw/2+62; def.startMove(mv); def.vx=0;
 }
 function dealDamage(def,dmg){ def.hp=Math.max(0,def.hp-dmg); def.lagDelay=28; }
 function applyHit(att,def,h,isProj,pt){
@@ -2865,7 +2866,7 @@ function startMatch(c1,c2,ctrl1,ctrl2,stageId){
 }
 function resetRound(){
   const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a;
-  game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
+  game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   game.slow=null;
   projs=[]; parts.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; zoomReset();
   cam.x=clamp(STAGE_W/2-VIEW_W/2,0,STAGE_W-VIEW_W);

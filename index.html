@@ -792,6 +792,8 @@ body.ed-icon .bs-tile.sel{box-shadow:0 0 0 2px var(--dc-cy),0 0 22px rgba(255,90
 #vipPitch .vp-steps b{color:#f4efe4}
 #vipPitch .vp-glitch{border-color:#ff5a14;box-shadow:6px 6px 0 #f4ecdf;transition:border-color .2s,box-shadow .2s}
 #vipPitch .vp-glitch img{position:absolute;inset:0}
+#vipPitch .vp-go:disabled{opacity:.35;cursor:default;box-shadow:none}
+#vipPitch.vp-icon .vp-shot:not(.dc):not(.vp-glitch){border-color:#ff5a14;box-shadow:6px 6px 0 #f4ecdf}
 #vipPitch .vp-glitch .gb,#vipPitch .vp-glitch .gc,#vipPitch .vp-glitch .gd{opacity:0}
 #vipPitch .vp-glitch .gc{mix-blend-mode:screen;filter:hue-rotate(160deg) saturate(3)}
 #vipPitch .vp-glitch .gd{mix-blend-mode:screen;filter:hue-rotate(-90deg) saturate(3)}
@@ -4114,6 +4116,10 @@ function vipWelcome(){
       <h1>Soulja, picture<br><em>yourself in it</em></h1>
       <p>IconFighters is a fighting game starring icons. It plays right in the browser, with nothing to download. Here's a look at what we could build for you.</p>
       <button type="button" class="vp-go" data-next>Tap to start <span>&rarr;</span></button></div>`,
+    `<div class="vp-c"><h2>A real <em>fighting game</em></h2>
+      <div class="vp-shot"><video class="vp-loop" src="sprites/pitch_gameplay.mp4?v=54293274" muted loop playsinline preload="auto"></video></div>
+      <p class="vp-small">Combos, counters, supers and online matches, with a cast based on real people.</p>
+      <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-film"><h2>Meet <em>Draco</em></h2>
       <div class="vp-vid"><video class="vp-v" src="${BOSSES.draco.intro}" playsinline preload="auto"></video><button type="button" class="vp-play" aria-label="Play">&#9654;</button></div>
       <p class="vp-small">Your character's entrance.</p>
@@ -4211,8 +4217,9 @@ function vipWelcome(){
   pitchSong(); d.addEventListener('pointerdown',()=>setTimeout(pitchSong,0),{capture:true});
   const quiet=on=>{ AU.quiet=on; if(AU.mus&&AU.ctx) AU.mus.gain.setTargetAtTime(!settings.music?0:on?0.3*PITCH_DUCK:0.3,AU.ctx.currentTime,on?0.08:0.35); };
   /* the reveal: the IconFighters menu holds a beat, then glitches into the Dripco Fighters menu */
-  let gT=[]; const gReset=g=>{ gT.forEach(clearTimeout); gT=[]; g.classList.remove('done'); g.querySelectorAll('img').forEach(im=>{ im.style.opacity=''; im.style.transform=''; im.style.clipPath=''; }); };
-  const glitch=g=>{ gReset(g); const [a,b,c,e]=['.ga','.gb','.gc','.gd'].map(q=>g.querySelector(q)), R=(m)=>(Math.random()*2-1)*m;
+  let gT=[], gBusy=false; const gNext=(g,on)=>{ gBusy=!on; const b=g.closest('.vp-c').querySelector('[data-next]'); if(b) b.disabled=!on; };
+  const gReset=g=>{ gT.forEach(clearTimeout); gT=[]; gNext(g,true); g.classList.remove('done'); g.querySelectorAll('img').forEach(im=>{ im.style.opacity=''; im.style.transform=''; im.style.clipPath=''; }); };
+  const glitch=g=>{ gReset(g); gNext(g,false); const [a,b,c,e]=['.ga','.gb','.gc','.gd'].map(q=>g.querySelector(q)), R=(m)=>(Math.random()*2-1)*m;
     const N=16, step=k=>{ const p=k/N, toB=Math.random()<p*1.25;
       a.style.opacity=toB?0:1; b.style.opacity=toB?1:0;
       const band=()=>{ const y=Math.random()*85, h=4+Math.random()*16; return `inset(${y}% 0 ${Math.max(0,100-y-h)}% 0)`; };
@@ -4220,7 +4227,7 @@ function vipWelcome(){
       (toB?b:a).style.transform=`translateX(${R(6)}px)`; if(k%4===0) try{ sfx.swish&&sfx.swish(); }catch(_){}
     };
     gT.push(setTimeout(()=>{ for(let k=0;k<N;k++) gT.push(setTimeout(()=>step(k),k*55));
-      gT.push(setTimeout(()=>{ a.style.opacity=0; b.style.opacity=1; b.style.transform=''; c.style.opacity=e.style.opacity=0; g.classList.add('done'); },N*55+30)); },1300)); };
+      gT.push(setTimeout(()=>{ a.style.opacity=0; b.style.opacity=1; b.style.transform=''; c.style.opacity=e.style.opacity=0; g.classList.add('done'); gNext(g,true); },N*55+30)); },1300)); };
   const go=i=>{ at=Math.max(0,Math.min(slides.length-1,i)); d.querySelectorAll('.vp-s').forEach((s,k)=>s.classList.toggle('on',k===at));
     d.querySelectorAll('.vp-glitch').forEach(g=>{ if(g.closest('.vp-s.on')) glitch(g); else gReset(g); });
     d.querySelectorAll('.vp-dots i').forEach((s,k)=>s.classList.toggle('on',k===at)); d.querySelector('.vp-prev').hidden=at===0;
@@ -4246,8 +4253,8 @@ function vipWelcome(){
   /* swipe between cards */
   d.querySelectorAll('.vp-up input').forEach(inp=>inp.addEventListener('change',()=>{ const f=inp.files&&inp.files[0]; if(!f) return; const u=URL.createObjectURL(f), box=inp.closest('.vp-up'); box.style.backgroundImage=`url("${u}")`; box.classList.add('has'); }));   /* a preview on his phone only: nothing is uploaded anywhere */
   let sx=null; d.addEventListener('touchstart',e=>{ sx=e.target.closest('.vp-strip')?null:e.touches[0].clientX; },{passive:true});   /* swiping the clothes strip scrolls it, not the cards */
-  d.addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>60) go(at+(dx<0?1:-1)); },{passive:true});
-  addEventListener('keydown',e=>{ if(!document.body.contains(d)) return; if(e.key==='ArrowRight') go(at+1); else if(e.key==='ArrowLeft') go(at-1); else if(e.key==='Escape') close(); else return; e.stopImmediatePropagation(); e.preventDefault(); },true);
+  d.addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>60&&!(gBusy&&dx<0)) go(at+(dx<0?1:-1)); },{passive:true});   /* no swiping past the glitch while it plays */
+  addEventListener('keydown',e=>{ if(!document.body.contains(d)) return; if(e.key==='ArrowRight'){ if(!gBusy) go(at+1); } else if(e.key==='ArrowLeft') go(at-1); else if(e.key==='Escape') close(); else return; e.stopImmediatePropagation(); e.preventDefault(); },true);
   const fillPick=c=>{ const esc=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
     for(const [k,list] of [['top',c.tops],['bottom',c.bottoms]]){ const st=d.querySelector(`.vp-strip[data-k="${k}"]`); if(!st) continue;
       const l=list.filter(x=>x.cat!=='women').concat(list.filter(x=>x.cat==='women'));

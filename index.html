@@ -1220,7 +1220,8 @@ const $=id=>document.getElementById(id);
 
 /* Editions: the same game under a partner's name and domain (fightsoulja.com -> Fight Soulja). Add ?edition=soulja to the link to see one before its domain exists. */
 const EDITIONS={
-  dripfighters:{id:'dripfighters', hosts:['dripfighters.netlify.app','dripfighters.com','iconfighters.com'], title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3'},
+  dripfighters:{id:'dripfighters', hosts:['dripfighters.netlify.app','dripfighters.com','iconfighters.com'], title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3',
+    hide:['draco','odraco','drip'], hideStages:['crank','dripco','tires']},   /* Soulja's characters and stages, and Drip God, stay private until the deal is signed; his /soulja link opens Draco and his court on that device */
   dripco:{id:'dripco', title:'Dripco Fighters', l1:'DRIPCO', l2:'FIGHTERS', tag:'Soulja’s world. Your fight.', menuSong:'marvelous.mp3', hosts:['dripcofighters.com','dripcofighters.netlify.app','fightsoulja.com'], featured:'draco', partner:'Soulja Boy',
     hide:['drip'], hideStages:['tires'],                     /* Drip God and his Sauce Factory aren't in this edition */
     earn:{draco:['crank'], odraco:['dripco']},               /* beat them in the Boss challenge to play as them and fight at their venue */
@@ -1237,6 +1238,9 @@ const EDITION=(()=>{ let id=null;   /* a site's own address always decides its e
   const E=EDITIONS[id||'dripfighters'];
   try{ if(!localStorage.getItem('df_first_edition')) localStorage.setItem('df_first_edition',JSON.stringify({id:E.id,t:Date.now()})); }catch(e){}   /* the edition that first brought this player in: later purchases and merch links credit that partner */
   return E; })();
+/* the IconFighters pitch link unlocks Draco and his court on Soulja's device, and keeps them open when he comes back */
+if(EDITION.id==='dripfighters'){ const K='dripfighters.vip.soulja'; let ok=VIP; try{ if(VIP) localStorage.setItem(K,'1'); else ok=localStorage.getItem(K)==='1'; }catch(e){}
+  if(ok){ EDITION.hide=EDITION.hide.filter(x=>x!=='draco'); EDITION.hideStages=EDITION.hideStages.filter(x=>x!=='crank'); } }
 const MENU_SONG=EDITION.menuSong;
 if(EDITION.hide&&EDITION.hide.includes('drip')){ const b=document.getElementById('btnBossDrip'); if(b){ b.hidden=true; b.style.display='none'; } }
 const DCO=EDITION.id==='dripco';   /* Dripco */
@@ -3339,10 +3343,13 @@ function show(id){
 }
 function startDemo(){
   game.mode='demo';
-  let pool=ROSTER.filter(c=>c.anim); if(!pool.length) pool=ROSTER.slice(0,2); if(pool.length===1) pool=[pool[0],pool[0]];   /* only fighters already in memory */
+  let pool=ROSTER.filter(c=>c.anim&&!c.bossOnly&&!edHidden(c)); if(!pool.length) pool=ROSTER.filter(c=>!c.custom&&!c.bossOnly&&!edHidden(c)).slice(0,2); if(pool.length===1) pool=[pool[0],pool[0]];   /* only fighters already in memory */
   const i=Math.floor(Math.random()*pool.length); let j=Math.floor(Math.random()*(pool.length-1)); if(j>=i) j++;
-  startMatch(pool[i],pool[j],new AI(1),new AI(1),pool[j].stage);
+  const st=stageOpen(pool[j].stage)?pool[j].stage:stageOpen(pool[i].stage)?pool[i].stage:stageList()[0];   /* never a hidden stage behind the menu */
+  startMatch(pool[i],pool[j],new AI(1),new AI(1),st);
 }
+/* boss buttons only for bosses this edition shows; no bosses at all hides Boss fight */
+function syncBossBtns(){ document.querySelectorAll('[data-boss]').forEach(b=>{ const h=edHidden({id:b.dataset.boss}); b.hidden=h; b.style.display=h?'none':''; }); const row=document.querySelector('#modes .boss-row'); if(row) row.hidden=![...row.querySelectorAll('[data-boss]')].some(b=>!b.hidden); }
 function goTitle(){ clipStop(); zoomReset(); wantSong(MENU_SONG); game.mode='demo'; game.F=null; game.stage=null; setModes(false); show('title'); setTimeout(()=>{ const b=SKIN?document.querySelector('.dc-b'):$('playBtn'); if(b&&finePointer) b.focus({preventScroll:true}); },50); }   /* menus are drawn over a still background: no fight runs behind them */
 function setModes(open){ const m=$('modes'); m.hidden=!open; $('playBtn').setAttribute('aria-expanded',String(open));
   for(const el of $('scr-title').children) if(el!==m) el.inert=open;   /* the popup is modal: nothing behind it takes focus or clicks */
@@ -4315,7 +4322,7 @@ function bindUI(){
   $('optClose').addEventListener('click',()=>{ sfx.ui(); show('title'); });
   $('selPrev').addEventListener('click',()=>{ audioInit(); if(renaming) return; selMove(-1); });
   $('selNext').addEventListener('click',()=>{ audioInit(); if(renaming) return; selMove(1); });
-  bindBossSel();
+  bindBossSel(); syncBossBtns();
   $('helpBtn').addEventListener('click',()=>{ audioInit(); show('help'); });
   $('dcOpts').addEventListener('click',openOpts); $('dcHelp').addEventListener('click',()=>{ audioInit(); show('help'); }); $('dcOnline').addEventListener('click',()=>{ audioInit(); openOnline(); });
   document.querySelectorAll('.dc-b').forEach(b=>{ const on=()=>{ document.querySelectorAll('.dc-b.on').forEach(x=>x!==b&&x.classList.remove('on')); if(!b.classList.contains('on')){ b.classList.add('on'); sfx.ui&&sfx.ui(); } }; b.addEventListener('pointerenter',on); b.addEventListener('focus',on); });

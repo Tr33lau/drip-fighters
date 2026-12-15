@@ -4094,6 +4094,7 @@ function bindOnline(){
 }
 /* VIP pitch (dripcofighters.com/soulja): a short tap-through pitch over the game, then everything unlocked to play */
 const PITCH_CONTACT='tr33lau@gmail.com';
+const PITCH_X='https://x.com/TreeLau815';   /* shown next to Let's talk on the pitch's last card */
 const PITCH_DUCK=0.1;   /* menu song volume under the pitch's cutscenes (1 = normal) */   /* email or phone for the last card's "Let's talk" button; empty = no button */
 function vipWelcome(){
   const face=id=>IMG_SRC[id+'_face']||'';
@@ -4144,6 +4145,7 @@ function vipWelcome(){
         <button type="button" class="vp-go" data-fight="draco">Try Draco <span>&rarr;</span></button>
         <button type="button" class="vp-alt" data-close>Go to the game</button>
         ${PITCH_CONTACT?`<a class="vp-alt vp-talk" href="${/@/.test(PITCH_CONTACT)?'mailto:'+PITCH_CONTACT+'?subject=Dripco%20Fighters':'sms:'+PITCH_CONTACT}">Let's talk</a>`:''}
+        ${PITCH_X?`<a class="vp-alt vp-talk" href="${PITCH_X}" target="_blank" rel="noopener">DM me on X</a>`:''}
       </div></div>`
   ];
   if(!ICON) earn(Object.keys(EDITION.earn||{}));   /* Draco, Big Draco and their venues, on this device */
@@ -4185,6 +4187,7 @@ function vipWelcome(){
         <button type="button" class="vp-go vp-pk" data-fight="odraco">Fight as Big Draco <span>&rarr;</span></button>
         <button type="button" class="vp-alt" data-close>Go to the game</button>
         ${PITCH_CONTACT?`<a class="vp-alt vp-talk" href="${/@/.test(PITCH_CONTACT)?'mailto:'+PITCH_CONTACT+'?subject=Dripco%20Fighters':'sms:'+PITCH_CONTACT}">Let's talk</a>`:''}
+        ${PITCH_X?`<a class="vp-alt vp-talk" href="${PITCH_X}" target="_blank" rel="noopener">DM me on X</a>`:''}
       </div></div>`
   ];
   const d=document.createElement('div'); d.id='vipPitch'; if(ICON) d.className='vp-icon';

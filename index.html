@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* Dripco Fighters is being pitched as a concept: its live sites show a coming-soon page (deploy previews and test copies still run the game) */
+if(/^(www\.)?(dripcofighters\.com|dripcofighters\.netlify\.app|fightsoulja\.com)$/.test(location.hostname)) location.replace('/soon.html');</script>
 <meta charset="utf-8">
 <script>/* the /soulja/ address (with a slash) still loads files from the site root */ if(/^\/soulja\/./.test(location.pathname)||/^\/soulja\/$/.test(location.pathname)) document.write('<base href="/">');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1050,7 +1052,7 @@ body.ed-icon .bs-tile.sel{box-shadow:0 0 0 2px var(--dc-cy),0 0 22px rgba(255,90
         <tr><td>Special</td><td>SP button, or ↓ ↘ → + Punch. Cancels from a punch or kick that connects. 4 per round, and it recharges for 1.5 seconds after each use.</td></tr>
         <tr><td>Super</td><td>When the gold chain is full. Fills as you hit and get hit.</td></tr>
         <tr><td>Block</td><td>Hold away from your opponent. Hold down-back to block sweeps.</td></tr>
-        <tr><td>Counter</td><td>Tap away right before a punch lands to slip it and counter. Treelau, the CEO, Malo, Angel, Draco and Big Draco have one. Costs half your super bar, 2 per round.</td></tr>
+        <tr><td>Counter</td><td>Tap away right before a punch lands to slip it and counter. Treelau, the CEO, Malo, Angel and Draco have one. Costs half your super bar, 2 per round.</td></tr>
       </table>
       <h4>Touch</h4>
       <table>
@@ -3820,7 +3822,7 @@ function onMatchEnd(w){
   } else if(mode==='boss'){
     const b=game.F[1].ch, od=b.id==='odraco';
     if(won&&earn([b.id])) setTimeout(()=>padToast(`${b.name} unlocked: play as ${b.id==='odraco'?'him':'him'} and fight at ${b.id==='odraco'?'the DRIPCO rooftop':'the Court'} in every mode`),400);
-    if(won&&b.id==='draco'&&BOSS_ID==='draco'&&bossPhase2(game.F[0].ch,b)) return;   /* beat Draco: Older Draco drops in */
+    if(won&&b.id==='draco'&&BOSS_ID==='draco'&&EDITION.id==='dripco'&&bossPhase2(game.F[0].ch,b)) return;   /* beat Draco: Big Draco drops in (Dripco edition only; he's that edition's exclusive) */
     if(won){ $('resKick').textContent=`Boss beaten · you took down ${b.name}`; setTimeout(()=>confetti(game.F[0].x,300,[ch.color,'#ff4b4b','#f2c14e','#fff'],90),100); }
     else $('resKick').textContent=`${b.name} runs the ${od?'roof':'court'}`;
     btns.push([won?(od?'Run it back':'Fight again'):'Retry',(won&&od)?()=>{ sel.stageId=BOSS_STAGE; goVS(game.F[0].ch,bossCh()); }:()=>goVS(game.F[0].ch,game.F[1].ch),true],['Change fighter',()=>chooseMode('boss')],['Title',goTitle]);
@@ -4080,7 +4082,7 @@ function bindOnline(){
   if(VIP) vipWelcome();
 }
 /* VIP pitch (dripcofighters.com/soulja): a short tap-through pitch over the game, then everything unlocked to play */
-const PITCH_CONTACT='';
+const PITCH_CONTACT='tr33lau@gmail.com';
 const PITCH_DUCK=0.1;   /* menu song volume under the pitch's cutscenes (1 = normal) */   /* email or phone for the last card's "Let's talk" button; empty = no button */
 function vipWelcome(){
   const face=id=>IMG_SRC[id+'_face']||'';
@@ -4109,7 +4111,7 @@ function vipWelcome(){
       <p class="vp-small">Only in your edition. He lands by helicopter in full Dripco.</p>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-reveal"><h2>A new <em>Dripco arena</em></h2>
-      <div class="vp-shot dc"><span class="vp-tag">Concept preview</span><video class="vp-loop" src="sprites/pitch_roof.mp4" muted loop playsinline preload="auto"></video></div>
+      <div class="vp-shot dc"><span class="vp-tag">Concept preview</span><video class="vp-loop" src="sprites/pitch_roof.mp4?v=3f18b601" muted loop playsinline preload="auto"></video></div>
       <p class="vp-small">Big Draco takes the fight to the Dripco rooftop.</p>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-reveal vp-fans"><h2>Your fans become <em>fighters</em></h2>
@@ -4118,7 +4120,7 @@ function vipWelcome(){
         <div class="vp-row"><span class="vp-lb">Bottoms</span><button type="button" class="vp-ar" data-dir="-1" aria-label="Back">&lsaquo;</button><div class="vp-strip" data-k="bottom"></div><button type="button" class="vp-ar" data-dir="1" aria-label="More">&rsaquo;</button></div>
       </div>
       <p class="vp-small">Fans pick a real Dripco top and bottom from your store, send a photo, and they're playable in 48 hours.</p>
-      <div class="vp-pkg"><span><b>$250</b>Quick Fighter</span><span><b>$450</b>Full Fighter + free Dripco shirt</span></div>
+      <div class="vp-pkg"><span><b>$500</b>per fighter to start. You set the price.</span></div>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-reveal"><h2>What's <em>next</em></h2>
       <ul class="vp-list"><li><b>Live boss mode</b>You play Big Draco against your fans online</li><li><b>New drops</b>New fighters, stages and outfits with each Dripco release</li><li><b>Shop links</b>The menu links straight to the Dripco store</li><li><b>Events</b>Tournaments and stream nights with your fans</li></ul>

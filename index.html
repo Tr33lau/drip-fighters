@@ -779,6 +779,17 @@ body.ed-icon .bs-tile.sel{box-shadow:0 0 0 2px var(--dc-cy),0 0 22px rgba(255,90
 #vipPitch .vp-pkg{display:flex;gap:1.6vw;justify-content:center;flex-wrap:wrap}
 #vipPitch .vp-pkg span{background:rgba(17,17,22,.88);border-left:4px solid #ffd23f;padding:.8vh 12px;font-size:clamp(13px,2.3vh,17px);font-weight:600;color:#c9c5d3;text-align:left}
 #vipPitch .vp-pkg b{color:#f4efe4;font:italic 900 clamp(16px,2.9vh,22px) inherit;margin-right:6px}
+#vipPitch .vp-fan{display:flex;gap:10px;align-items:stretch;width:min(100%,900px)}
+#vipPitch .vp-fan .vp-pick{flex:1;min-width:0}
+#vipPitch .vp-up{flex:0 0 clamp(110px,17vw,170px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #ffd23f;background:rgba(17,17,22,.88) 50% 22%/cover no-repeat;color:#ffd23f;cursor:pointer;text-align:center;padding:8px}
+#vipPitch .vp-up svg{width:clamp(30px,6vh,46px);height:auto}
+#vipPitch .vp-up b{font:italic 900 clamp(13px,2.4vh,17px)/1.1 inherit;text-transform:uppercase;color:#f4efe4}
+#vipPitch .vp-up.has{border-style:solid}
+#vipPitch .vp-up.has svg,#vipPitch .vp-up.has b{display:none}
+#vipPitch .vp-up .vp-upn{position:absolute;left:6px;top:6px}
+#vipPitch .vp-upn{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#ffd23f;color:#0b0b0f;font:900 clamp(11px,2vh,14px)/1 system-ui,sans-serif;font-style:normal;margin-right:6px;vertical-align:middle}
+#vipPitch .vp-steps{margin:0;font-size:clamp(13px,2.3vh,17px);color:#c9c5d3;max-width:860px}
+#vipPitch .vp-steps b{color:#f4efe4}
 #vipPitch.vp-icon{background-image:url(sprites/ic_bg.webp)}
 #vipPitch.vp-icon h1 em,#vipPitch.vp-icon h2 em{background:#ff5a14;color:#fff;box-shadow:.1em .1em 0 #f4ecdf}
 #vipPitch.vp-icon .vp-go{background:#ff5a14;color:#fff;box-shadow:5px 5px 0 #f4ecdf}
@@ -788,8 +799,8 @@ body.ed-icon .bs-tile.sel{box-shadow:0 0 0 2px var(--dc-cy),0 0 22px rgba(255,90
 #vipPitch.vp-icon .vp-dots i.on{background:#ff5a14}
 #vipPitch.vp-icon .vp-shot.dc{border-color:#19e3f0;box-shadow:6px 6px 0 #ff2e8a}
 #vipPitch.vp-icon .vp-reveal h2 em{background:#ffd23f;color:#0b0b0f;box-shadow:.1em .1em 0 #ff2e8a}
-@media (max-height:460px){ #vipPitch .vp-fans{gap:1.2vh} #vipPitch .vp-fans .vp-small{display:none} #vipPitch .vp-fans .vp-pick{gap:.8vh} #vipPitch .vp-it img{height:13vh} #vipPitch .vp-shot{width:min(100%,calc(46vh*16/9))} #vipPitch .vp-s{padding:3vh 7vw 8vh} #vipPitch .vp-c{gap:1.6vh} #vipPitch .vp-logo{height:22vh} #vipPitch .vp-list{gap:1vh 1.6vw} #vipPitch .vp-list li{padding:.8vh 10px} #vipPitch .vp-ch img{height:30vh} }
-@media (orientation:portrait){ #vipPitch .vp-row{grid-template-columns:30px 1fr 30px;gap:6px} #vipPitch .vp-ar{height:30px} #vipPitch .vp-lb{grid-column:1/-1;width:auto} #vipPitch .vp-strip{grid-auto-columns:calc((100% - 8px)/2)} #vipPitch .vp-it img{height:13vh} #vipPitch .vp-list{grid-template-columns:1fr} #vipPitch .vp-pair{flex-direction:column;align-items:center} #vipPitch .vp-ch{width:min(320px,80vw)} #vipPitch .vp-ch img{height:22vh} }
+@media (max-height:460px){ #vipPitch .vp-fans{gap:1.2vh} #vipPitch .vp-fans .vp-steps{font-size:12px} #vipPitch .vp-up b{font-size:12px} #vipPitch .vp-fans .vp-pick{gap:.8vh} #vipPitch .vp-it img{height:13vh} #vipPitch .vp-shot{width:min(100%,calc(46vh*16/9))} #vipPitch .vp-s{padding:3vh 7vw 8vh} #vipPitch .vp-c{gap:1.6vh} #vipPitch .vp-logo{height:22vh} #vipPitch .vp-list{gap:1vh 1.6vw} #vipPitch .vp-list li{padding:.8vh 10px} #vipPitch .vp-ch img{height:30vh} }
+@media (orientation:portrait){ #vipPitch .vp-fan{flex-direction:column} #vipPitch .vp-up{flex:0 0 auto;height:8vh;flex-direction:row} #vipPitch .vp-up.has{height:15vh} #vipPitch .vp-fans{gap:1.2vh} #vipPitch .vp-fans .vp-pick{gap:.6vh} #vipPitch .vp-fans .vp-it img{height:9vh!important} #vipPitch .vp-fans .vp-steps{font-size:13px} #vipPitch .vp-fans .vp-pkg span{padding:.5vh 10px;font-size:13px} #vipPitch .vp-row{grid-template-columns:30px 1fr 30px;gap:6px} #vipPitch .vp-ar{height:30px} #vipPitch .vp-lb{grid-column:1/-1;width:auto} #vipPitch .vp-strip{grid-auto-columns:calc((100% - 8px)/2)} #vipPitch .vp-it img{height:13vh} #vipPitch .vp-list{grid-template-columns:1fr} #vipPitch .vp-pair{flex-direction:column;align-items:center} #vipPitch .vp-ch{width:min(320px,80vw)} #vipPitch .vp-ch img{height:22vh} }
 #cfPanel{position:fixed;inset:0;z-index:9000;background:#0d0d11;animation:cfIn .22s ease-out}
 #cfPanel iframe{border:0;width:100%;height:100%;display:block}
 @keyframes cfIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -4115,11 +4126,13 @@ function vipWelcome(){
       <p class="vp-small">Big Draco takes the fight to the Dripco rooftop.</p>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-reveal vp-fans"><h2>Your fans become <em>fighters</em></h2>
+      <div class="vp-fan">
+      <label class="vp-up"><input type="file" accept="image/*" hidden><span class="vp-upn">1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1.6 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.4z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><b>Upload your photo</b></label>
       <div class="vp-pick" id="vpPick">
-        <div class="vp-row"><span class="vp-lb">Tops</span><button type="button" class="vp-ar" data-dir="-1" aria-label="Back">&lsaquo;</button><div class="vp-strip" data-k="top"></div><button type="button" class="vp-ar" data-dir="1" aria-label="More">&rsaquo;</button></div>
-        <div class="vp-row"><span class="vp-lb">Bottoms</span><button type="button" class="vp-ar" data-dir="-1" aria-label="Back">&lsaquo;</button><div class="vp-strip" data-k="bottom"></div><button type="button" class="vp-ar" data-dir="1" aria-label="More">&rsaquo;</button></div>
-      </div>
-      <p class="vp-small">Fans pick a real Dripco top and bottom from your store, send a photo, and they're playable in 48 hours.</p>
+        <div class="vp-row"><span class="vp-lb"><span class="vp-upn">2</span>Top</span><button type="button" class="vp-ar" data-dir="-1" aria-label="Back">&lsaquo;</button><div class="vp-strip" data-k="top"></div><button type="button" class="vp-ar" data-dir="1" aria-label="More">&rsaquo;</button></div>
+        <div class="vp-row"><span class="vp-lb"><span class="vp-upn">3</span>Bottom</span><button type="button" class="vp-ar" data-dir="-1" aria-label="Back">&lsaquo;</button><div class="vp-strip" data-k="bottom"></div><button type="button" class="vp-ar" data-dir="1" aria-label="More">&rsaquo;</button></div>
+      </div></div>
+      <p class="vp-steps">Fans upload a photo, pick a real Dripco top and bottom from your store, and <b>play as themselves in 48 hours</b>.</p>
       <div class="vp-pkg"><span><b>$500</b>per fighter to start. You set the price.</span></div>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-reveal"><h2>What's <em>next</em></h2>
@@ -4204,6 +4217,7 @@ function vipWelcome(){
       else { chooseMode('versus'); const i=ROSTER.findIndex(c=>c.id===id); if(i>=0){ sel.cursor=i; if(typeof syncTabs==='function') syncTabs(); renderSelect(); } } } });
   vids.forEach(v=>{ v.addEventListener('ended',()=>{ if(d.querySelector('.vp-s.on .vp-v')===v) go(at+1); }); v.addEventListener('play',()=>{ v.parentNode.querySelector('.vp-play').hidden=true; }); });
   /* swipe between cards */
+  d.querySelectorAll('.vp-up input').forEach(inp=>inp.addEventListener('change',()=>{ const f=inp.files&&inp.files[0]; if(!f) return; const u=URL.createObjectURL(f), box=inp.closest('.vp-up'); box.style.backgroundImage=`url("${u}")`; box.classList.add('has'); }));   /* a preview on his phone only: nothing is uploaded anywhere */
   let sx=null; d.addEventListener('touchstart',e=>{ sx=e.target.closest('.vp-strip')?null:e.touches[0].clientX; },{passive:true});   /* swiping the clothes strip scrolls it, not the cards */
   d.addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>60) go(at+(dx<0?1:-1)); },{passive:true});
   addEventListener('keydown',e=>{ if(!document.body.contains(d)) return; if(e.key==='ArrowRight') go(at+1); else if(e.key==='ArrowLeft') go(at-1); else if(e.key==='Escape') close(); else return; e.stopImmediatePropagation(); e.preventDefault(); },true);

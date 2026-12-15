@@ -4206,6 +4206,9 @@ function vipWelcome(){
   document.body.appendChild(d);
   let at=0; const vids=[...d.querySelectorAll('.vp-v')];
   /* Marvelous keeps playing under the cutscenes, turned down so the cutscene's own sound leads */
+  const PITCH_SONG='marvelous.mp3';   /* his song under the whole pitch, on IconFighters too; the menu song comes back when the pitch closes */
+  const pitchSong=()=>{ if(AU.want!==PITCH_SONG){ AU.resumeFor=PITCH_SONG; wantSong(PITCH_SONG); } else if(AU.ctx&&AU.songKey!==PITCH_SONG) wantSong(PITCH_SONG); };
+  pitchSong(); d.addEventListener('pointerdown',()=>setTimeout(pitchSong,0),{capture:true});
   const quiet=on=>{ AU.quiet=on; if(AU.mus&&AU.ctx) AU.mus.gain.setTargetAtTime(!settings.music?0:on?0.3*PITCH_DUCK:0.3,AU.ctx.currentTime,on?0.08:0.35); };
   /* the reveal: the IconFighters menu holds a beat, then glitches into the Dripco Fighters menu */
   let gT=[]; const gReset=g=>{ gT.forEach(clearTimeout); gT=[]; g.classList.remove('done'); g.querySelectorAll('img').forEach(im=>{ im.style.opacity=''; im.style.transform=''; im.style.clipPath=''; }); };
@@ -4226,7 +4229,7 @@ function vipWelcome(){
     d.querySelectorAll('.vp-loop').forEach(x=>{ if(x.closest('.vp-s.on')){ try{ x.currentTime=0; const p=x.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} } else x.pause(); });   /* silent gameplay loops play only on their own card */
     quiet(!!v);
     if(v){ const b=v.parentNode.querySelector('.vp-play'); b.hidden=true; try{ v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{ b.hidden=false; }); }catch(e){} } };   /* cutscene cards play with sound; the menu song waits */
-  const close=()=>{ vids.forEach(x=>x.pause()); d.querySelectorAll('.vp-loop').forEach(x=>x.pause()); d.remove(); quiet(false); };
+  const close=()=>{ vids.forEach(x=>x.pause()); d.querySelectorAll('.vp-loop').forEach(x=>x.pause()); d.remove(); quiet(false); if(AU.want===PITCH_SONG&&PITCH_SONG!==MENU_SONG){ AU.resumeFor=MENU_SONG; wantSong(MENU_SONG); } };
   d.addEventListener('click',e=>{ const t=e.target.closest('button,a'); if(!t) return;
     audioInit();
     if(t.hasAttribute('data-next')){ sfx.ui&&sfx.ui(); go(at+1); }

@@ -1232,7 +1232,7 @@ const EDITION_ALIAS={soulja:'dripco'};
 const VIP=/^\/soulja\/?$/i.test(location.pathname)||/[?&]vip=soulja\b/.test(location.search);
 const EDITION=(()=>{ let id=null;   /* a site's own address always decides its edition; ?edition= previews only work elsewhere (local copies, deploy previews) */
   const h=location.hostname.replace(/^www\./,''); for(const k in EDITIONS) if((EDITIONS[k].hosts||[]).includes(h)) id=k;
-  if(VIP&&!id&&!/[?&]edition=/.test(location.search)) id='dripco';   /* the VIP pitch link: iconfighters.com/soulja is the IconFighters pitch, dripcofighters.com/soulja the Dripco one; previews default to Dripco unless ?edition= says otherwise */
+  if(VIP&&!id&&!/[?&]edition=/.test(location.search)&&/dripco/i.test(location.hostname)) id='dripco';   /* the /soulja link is the IconFighters pitch everywhere except a Dripco address */   /* the VIP pitch link: iconfighters.com/soulja is the IconFighters pitch, dripcofighters.com/soulja the Dripco one; previews default to Dripco unless ?edition= says otherwise */
   try{ sessionStorage.removeItem('df_edition'); }catch(e){}
   if(!id){ try{ let q=new URLSearchParams(location.search).get('edition'); q=EDITION_ALIAS[q]||q; if(q&&EDITIONS[q]) id=q; }catch(e){} }
   const E=EDITIONS[id||'dripfighters'];

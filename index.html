@@ -3363,7 +3363,7 @@ function setModes(open){ const m=$('modes'); m.hidden=!open; $('playBtn').setAtt
   if(open&&(finePointer||gp.active)){ const f=m.querySelector('.mcard:not([hidden])'); if(f) f.focus({preventScroll:true}); } }
 function closeModes(){ if($('modes').hidden) return; setModes(false); sfx.ui(); $('playBtn').focus({preventScroll:true}); }
 const sel={mode:null,step:0,cursor:0,picks:[]};
-function chooseMode(mode){ sfx.confirm(); wantSong(mode==='boss'&&!(DCO&&BOSS_ID==='draco')?songFor(BOSS_STAGE):MENU_SONG);   /* Dripco: Draco's boss select keeps Marvelous; his song comes in with the cutscene */ game.F=null; game.stage=null; sel.mode=mode; sel.step=0; sel.picks=[]; sel.cursor=0; sel.tab='main'; syncTabs();
+function chooseMode(mode){ sfx.confirm(); wantSong(mode==='boss'&&BOSS_ID!=='draco'?songFor(BOSS_STAGE):MENU_SONG);   /* Draco's boss select keeps the menu song in every edition; Yahhh comes in with his cutscene */ game.F=null; game.stage=null; sel.mode=mode; sel.step=0; sel.picks=[]; sel.cursor=0; sel.tab='main'; syncTabs();
   if(EDITION.featured&&mode!=='boss'){ const fi=ROSTER.findIndex(c=>c.id===EDITION.featured); if(fi>=0&&tabList().includes(fi)&&!edLocked(ROSTER[fi])) sel.cursor=fi; }   /* a partner edition starts on its partner's fighter */
   if(mode==='boss'){ cutPrime(); sel.cursor=bossPicks()[0]; }   /* Yahhh starts as soon as the mode is picked */
   show('select'); renderSelect(); }

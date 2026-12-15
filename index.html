@@ -790,6 +790,14 @@ body.ed-icon .bs-tile.sel{box-shadow:0 0 0 2px var(--dc-cy),0 0 22px rgba(255,90
 #vipPitch .vp-upn{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#ffd23f;color:#0b0b0f;font:900 clamp(11px,2vh,14px)/1 system-ui,sans-serif;font-style:normal;margin-right:6px;vertical-align:middle}
 #vipPitch .vp-steps{margin:0;font-size:clamp(13px,2.3vh,17px);color:#c9c5d3;max-width:860px}
 #vipPitch .vp-steps b{color:#f4efe4}
+#vipPitch .vp-glitch{border-color:#ff5a14;box-shadow:6px 6px 0 #f4ecdf;transition:border-color .2s,box-shadow .2s}
+#vipPitch .vp-glitch img{position:absolute;inset:0}
+#vipPitch .vp-glitch .gb,#vipPitch .vp-glitch .gc,#vipPitch .vp-glitch .gd{opacity:0}
+#vipPitch .vp-glitch .gc{mix-blend-mode:screen;filter:hue-rotate(160deg) saturate(3)}
+#vipPitch .vp-glitch .gd{mix-blend-mode:screen;filter:hue-rotate(-90deg) saturate(3)}
+#vipPitch .vp-glitch .vp-tag{opacity:0;transition:opacity .3s}
+#vipPitch .vp-glitch.done{border-color:#19e3f0;box-shadow:6px 6px 0 #ff2e8a}
+#vipPitch .vp-glitch.done .vp-tag{opacity:1}
 #vipPitch.vp-icon{background-image:url(sprites/ic_bg.webp)}
 #vipPitch.vp-icon h1 em,#vipPitch.vp-icon h2 em{background:#ff5a14;color:#fff;box-shadow:.1em .1em 0 #f4ecdf}
 #vipPitch.vp-icon .vp-go{background:#ff5a14;color:#fff;box-shadow:5px 5px 0 #f4ecdf}
@@ -4115,7 +4123,7 @@ function vipWelcome(){
       </div>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-reveal"><h2>Now imagine <em>your own edition</em></h2>
-      <div class="vp-shot dc"><span class="vp-tag">Concept preview</span><img src="sprites/pitch_dc_menu.webp" alt="Dripco Fighters menu"></div>
+      <div class="vp-shot vp-glitch"><img class="ga" src="sprites/pitch_ic_menu.webp" alt="IconFighters menu"><img class="gb" src="sprites/pitch_dc_menu.webp" alt="Dripco Fighters menu"><img class="gc" src="sprites/pitch_dc_menu.webp" alt=""><img class="gd" src="sprites/pitch_ic_menu.webp" alt=""><span class="vp-tag">Concept preview</span></div>
       <p class="vp-small">Dripco Fighters: the same game, built around you. Your logo, your songs, your clothes.</p>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-film vp-reveal"><h2>Starring <em>Big Draco</em></h2>
@@ -4197,7 +4205,19 @@ function vipWelcome(){
   let at=0; const vids=[...d.querySelectorAll('.vp-v')];
   /* Marvelous keeps playing under the cutscenes, turned down so the cutscene's own sound leads */
   const quiet=on=>{ AU.quiet=on; if(AU.mus&&AU.ctx) AU.mus.gain.setTargetAtTime(!settings.music?0:on?0.3*PITCH_DUCK:0.3,AU.ctx.currentTime,on?0.08:0.35); };
+  /* the reveal: the IconFighters menu holds a beat, then glitches into the Dripco Fighters menu */
+  let gT=[]; const gReset=g=>{ gT.forEach(clearTimeout); gT=[]; g.classList.remove('done'); g.querySelectorAll('img').forEach(im=>{ im.style.opacity=''; im.style.transform=''; im.style.clipPath=''; }); };
+  const glitch=g=>{ gReset(g); const [a,b,c,e]=['.ga','.gb','.gc','.gd'].map(q=>g.querySelector(q)), R=(m)=>(Math.random()*2-1)*m;
+    const N=16, step=k=>{ const p=k/N, toB=Math.random()<p*1.25;
+      a.style.opacity=toB?0:1; b.style.opacity=toB?1:0;
+      const band=()=>{ const y=Math.random()*85, h=4+Math.random()*16; return `inset(${y}% 0 ${Math.max(0,100-y-h)}% 0)`; };
+      for(const [im,on] of [[c,Math.random()<.75],[e,Math.random()<.6]]){ im.style.opacity=on?.85:0; im.style.clipPath=band(); im.style.transform=`translateX(${R(22)}px)`; }
+      (toB?b:a).style.transform=`translateX(${R(6)}px)`; if(k%4===0) try{ sfx.swish&&sfx.swish(); }catch(_){}
+    };
+    gT.push(setTimeout(()=>{ for(let k=0;k<N;k++) gT.push(setTimeout(()=>step(k),k*55));
+      gT.push(setTimeout(()=>{ a.style.opacity=0; b.style.opacity=1; b.style.transform=''; c.style.opacity=e.style.opacity=0; g.classList.add('done'); },N*55+30)); },1300)); };
   const go=i=>{ at=Math.max(0,Math.min(slides.length-1,i)); d.querySelectorAll('.vp-s').forEach((s,k)=>s.classList.toggle('on',k===at));
+    d.querySelectorAll('.vp-glitch').forEach(g=>{ if(g.closest('.vp-s.on')) glitch(g); else gReset(g); });
     d.querySelectorAll('.vp-dots i').forEach((s,k)=>s.classList.toggle('on',k===at)); d.querySelector('.vp-prev').hidden=at===0;
     const v=d.querySelector('.vp-s.on .vp-v');
     vids.forEach(x=>{ if(x!==v&&!x.paused) x.pause(); });

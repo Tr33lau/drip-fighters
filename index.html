@@ -4110,7 +4110,7 @@ function vipWelcome(){
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-you"><h2>Your <em>fighter</em></h2>
       <div class="vp-pair">
-        <div class="vp-ch"><img src="${face('draco')}" alt=""><b>Draco</b><span>Superstar swag. Throws stars, never stops posing.</span></div>
+        <div class="vp-ch"><img class="ph" src="sprites/draco_pitch.webp" alt=""><b>Draco</b><span>Superstar swag. Throws stars, never stops posing.</span></div>
         <ul class="vp-list" style="grid-template-columns:1fr;width:min(340px,80vw)"><li><b>Playable</b>Fans fight as you or against you</li><li><b>Boss fight</b>You're the final boss</li><li><b>Online</b>Fans fight each other with an invite link</li></ul>
       </div>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
@@ -4123,8 +4123,8 @@ function vipWelcome(){
       <p class="vp-small">Only in your edition. He lands by helicopter in full Dripco.</p>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-reveal"><h2>A new <em>Dripco arena</em></h2>
-      <div class="vp-shot dc"><span class="vp-tag">Concept preview</span><video class="vp-loop" src="sprites/pitch_roof.mp4?v=3f18b601" muted loop playsinline preload="auto"></video></div>
-      <p class="vp-small">Big Draco takes the fight to the Dripco rooftop.</p>
+      <div class="vp-shot dc"><span class="vp-tag">Concept preview</span><img src="sprites/pitch_roof_art.webp" alt="Dripco rooftop arena"></div>
+      <p class="vp-small">A Dripco rooftop over the city, built for Big Draco.</p>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-reveal vp-fans"><h2>Your fans become <em>fighters</em></h2>
       <div class="vp-fan">
@@ -4140,10 +4140,9 @@ function vipWelcome(){
       <ul class="vp-list"><li><b>Live boss mode</b>You play Big Draco against your fans online</li><li><b>New drops</b>New fighters, stages and outfits with each Dripco release</li><li><b>Shop links</b>The menu links straight to the Dripco store</li><li><b>Events</b>Tournaments and stream nights with your fans</li></ul>
       <button type="button" class="vp-go" data-next>Next <span>&rarr;</span></button></div>`,
     `<div class="vp-c vp-end"><h2>Let's build <em>your edition</em></h2>
-      <p>Want a feel for it? Take Draco for a test fight.</p>
+      <p>The game is open if you want to look around.</p>
       <div class="vp-btns">
-        <button type="button" class="vp-go" data-fight="draco">Try Draco <span>&rarr;</span></button>
-        <button type="button" class="vp-alt" data-close>Go to the game</button>
+        <button type="button" class="vp-go" data-close>Go to the game <span>&rarr;</span></button>
         ${PITCH_CONTACT?`<a class="vp-alt vp-talk" href="${/@/.test(PITCH_CONTACT)?'mailto:'+PITCH_CONTACT+'?subject=Dripco%20Fighters':'sms:'+PITCH_CONTACT}">Let's talk</a>`:''}
         ${PITCH_X?`<a class="vp-alt vp-talk" href="${PITCH_X}" target="_blank" rel="noopener">DM me on X</a>`:''}
       </div></div>`

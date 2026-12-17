@@ -1400,7 +1400,7 @@ const VOICE={fresh:{attack:['attack1','attack2','attack3','punch'],big:'combo',h
 for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat())) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
 function voice(f,kind,force){ const v=f&&f.ch&&VOICE[f.ch.id]; if(!v||!sfxOK()) return; const t=game.tick;
   if(!force&&t-(f.vT??-999)<(kind==='hit'?24:20)) return; let k=v[kind]; if(!k) return;
-  if(Array.isArray(k)) k=k[Math.floor(Math.random()*k.length)]; f.vT=t; playBuf('v_'+f.ch.id+'_'+k,1.0,1,true); }
+  if(Array.isArray(k)) k=k[Math.floor(Math.random()*k.length)]; f.vT=t; playBuf('v_'+f.ch.id+'_'+k,0.6,1,true); }
 const SFX_LAST={};
 function sfxPick(base,n){ let i=1+Math.floor(Math.random()*n); if(n>1&&i===SFX_LAST[base]) i=i%n+1; SFX_LAST[base]=i; return base+i; }   /* a different take each time, never the same one twice in a row */   /* oowee: Drip God's voice on Drip Splash */
 function loadSfx(){ for(const [k,u] of Object.entries(SFX_FILES)){ fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{ if(!ab||!AU.ctx) return;
@@ -2487,7 +2487,7 @@ class Fighter{
     { const k=m.kind, heavy=k==='kick'||k==='sweep'||k==='akick'||k==='cpunch';   /* the same kick over and over goes stale: weaker, slower to recover, barely pushes on block (so it can be punished) */
       this.stale=(heavy&&this.lastKick===k&&game.tick-this.lastKickT<180)?(this.stale||0)+1:0; if(heavy){ this.lastKick=k; this.lastKickT=game.tick; } else if(k!=='dash') this.stale=0; }
     this.move=m; this.mt=0; this.state='attack'; this.t=0; this.hitIds.clear(); this.moveHit=false; this.moveBlocked=false; this.moveSerial++;
-    if(game.phase==='fight'&&m.kind!=='dash'&&m.kind!=='counter'){ if(m===this.moves.super||m===this.moves.special) voice(this,'big',true); else if(Math.random()<0.55) voice(this,'attack'); }
+    if(game.phase==='fight'&&m.kind!=='dash'&&m.kind!=='counter'){ if(m===this.moves.super) voice(this,'big',true); else if(m===this.moves.special) voice(this,'attack',true); else if(Math.random()<0.4) voice(this,'attack'); }
     if(m.kind!=='dash'&&this.ctrl instanceof Human&&game.phase==='fight'){ const bt=beatNow(); if(bt&&Math.abs(bt.d)<=beatWin(bt.per)){ this.onBeat=this.moveSerial; this.beatT=45; } }   /* thrown on the beat */ this.landed=false; this.slam=false;
     if(!m.air&&!m.keepAir&&this.y<=0) this.vx=0;
     if(m.start) m.start(this);

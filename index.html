@@ -1406,17 +1406,25 @@ for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(
     hit3:'035130_26e0dea4-8000-402f-b372-5a53d25acdb5',ko:'034255_25fb2a76-02ee-415c-b683-1195ee5ecedc',round_lost:'035129_82fc7c6a-1cc1-4911-8e17-6a0bd7d8f192',defeat:'035132_4d444241-706e-4fe3-9d09-04bfe5540c8f',victory_cutscene:'035130_d478c8e9-c403-4157-9f1c-186bcd90774e'};
   for(const [k,f] of Object.entries(G)) SFX_FILES['v_fresh_'+k]=CF+f+'.wav';
   /* Angel: generated from her own vocals */
-  const A={attack1:'041635_a8dbaa1d-b9ab-417b-a765-be79fc7c643f',attack2:'041635_50000534-1b24-403e-acb6-05e64ddf88a0',attack3:'041635_327084ec-4dc2-4c25-8042-300c3eecbbcf',punch:'041635_0a81c8ca-7248-45bd-b599-dbcd94bf9f8c',
-    combo:'041635_4e655d51-4a33-47f6-9181-f18c83d71c65',super:'041635_5abe5b2f-ccc2-4a2e-b3b8-0a0bac7d578c',hit1:'041636_fdd22f59-e969-466e-aa4b-29d93c4beeb0',hit2:'041636_462a3a5d-0a7f-457a-9d19-b90795b28ef5',
-    hit3:'041737_53d3162d-dcc9-43b9-bf6e-8ba42bda26c7',ko:'041737_993799b9-f999-4bd7-a3a2-a5fb33952065',round_lost:'041737_9ef07e3a-ac91-460f-a837-327c397eaa89',defeat:'041737_c2ebdfc5-159c-490e-bac1-ffa64683365c',victory_cutscene:'041741_7e6a7b2e-fc51-4622-a78c-0014d95f6c8b'};
+  const A={attack1:'042711_d8ab7ac3-ff29-4f05-a10e-5fac5b87ced9',attack2:'041635_50000534-1b24-403e-acb6-05e64ddf88a0',attack3:'041635_327084ec-4dc2-4c25-8042-300c3eecbbcf',punch:'041635_0a81c8ca-7248-45bd-b599-dbcd94bf9f8c',
+    combo:'041635_4e655d51-4a33-47f6-9181-f18c83d71c65',super:'042707_a6c5900f-5bd7-43e0-8bc5-8ddb5453df27',hit1:'041636_fdd22f59-e969-466e-aa4b-29d93c4beeb0',hit2:'042707_5da4de07-7574-41e1-be80-8bb231f6e09a',
+    hit3:'041737_53d3162d-dcc9-43b9-bf6e-8ba42bda26c7',ko:'042708_4e976f07-0267-4ad5-893a-ff9fa0ab1fd2',round_lost:'041737_9ef07e3a-ac91-460f-a837-327c397eaa89',defeat:'041737_c2ebdfc5-159c-490e-bac1-ffa64683365c',victory_cutscene:'041741_7e6a7b2e-fc51-4622-a78c-0014d95f6c8b'};
   for(const [k,f] of Object.entries(A)) SFX_FILES['v_angel_'+k]=CF+f+'.wav'; }
 function voice(f,kind,force){ const v=f&&f.ch&&VOICE[f.ch.id]; if(!v||!sfxOK()) return; const t=game.tick;
   if(!force&&t-(f.vT??-999)<(kind==='hit'?14:8)) return; let k=v[kind]; if(!k) return;
   if(Array.isArray(k)) k=k[Math.floor(Math.random()*k.length)]; f.vT=t; playBuf('v_'+f.ch.id+'_'+k,0.6,1,true); }
 const SFX_LAST={};
 function sfxPick(base,n){ let i=1+Math.floor(Math.random()*n); if(n>1&&i===SFX_LAST[base]) i=i%n+1; SFX_LAST[base]=i; return base+i; }   /* a different take each time, never the same one twice in a row */   /* oowee: Drip God's voice on Drip Splash */
+/* voice clips: cut the silence before the sound (so a grunt lands with the move, not late), trim trailing silence, and fade the edges so nothing clicks */
+function trimVoice(b){ try{ const d=b.getChannelData(0), sr=b.sampleRate; let pk=0; for(let i=0;i<d.length;i++){ const v=Math.abs(d[i]); if(v>pk) pk=v; }
+  if(pk<1e-4) return b; const th=pk*0.05; let s=0; while(s<d.length&&Math.abs(d[s])<th) s++; let e=d.length-1; while(e>s&&Math.abs(d[e])<th*0.6) e--;
+  s=Math.max(0,s-Math.round(sr*0.012)); e=Math.min(d.length,e+Math.round(sr*0.08)); const n=e-s; if(n<sr*0.05) return b;
+  const o=AU.ctx.createBuffer(b.numberOfChannels,n,sr);
+  for(let c=0;c<b.numberOfChannels;c++){ const src=b.getChannelData(c), dst=o.getChannelData(c); dst.set(src.subarray(s,e));
+    const fi=Math.min(n,Math.round(sr*0.006)), fo=Math.min(n,Math.round(sr*0.05)); for(let i=0;i<fi;i++) dst[i]*=i/fi; for(let i=0;i<fo;i++) dst[n-1-i]*=i/fo; }
+  return o; }catch(e){ return b; } }
 function loadSfx(){ for(const [k,u] of Object.entries(SFX_FILES)){ fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{ if(!ab||!AU.ctx) return;
-  const p=AU.ctx.decodeAudioData(ab,b=>{ AU.buf[k]=b; },()=>{}); if(p&&p.catch) p.catch(()=>{}); }).catch(()=>{}); } }
+  const p=AU.ctx.decodeAudioData(ab,b=>{ AU.buf[k]=k.startsWith('v_')?trimVoice(b):b; },()=>{}); if(p&&p.catch) p.catch(()=>{}); }).catch(()=>{}); } }
 function playBuf(k,vol=1,rate=1,steady=false){ const b=AU.buf[k]; if(!b||!AU.ctx) return false;
   const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); s.buffer=b; s.playbackRate.value=steady?rate:rate*(0.96+Math.random()*0.08); g.gain.value=vol; s.connect(g); g.connect(AU.sfx); s.start(); return true; }
 /* iPhone / iPad: the system can stop the game's audio (state 'interrupted' or 'suspended'): after spoken text, a video with sound,

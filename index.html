@@ -2750,7 +2750,7 @@ function applyHit(att,def,h,isProj,pt){
   { const ob=isProj?h.onBeat:att.onBeat===att.moveSerial; att.meter=Math.min(100,att.meter+(h.sup?0:h.dmg*0.08*(ob?2:1))); if(ob&&!h.sup) att.beatGain=30; } def.meter=Math.min(100,def.meter+h.dmg*0.045);
   def.flash=5; def.move=null;
   const col=att.ch.color;
-  if(def.hp>0&&(def.combo===1||h.kd||h.launch)) voice(def,'hit',true);   /* one pain sound per combo, plus one on a knockdown */
+  if(def.hp>0&&(def.combo===1||((h.kd||h.launch)&&!(att.move&&att.move===att.moves.super)))&&game.tick-(def.vHurtT??-999)>=60){ def.vHurtT=game.tick; voice(def,'hit',true); }   /* one pain sound per combo or super; at most one a second */   /* one pain sound per combo, plus one on a knockdown */
   if(def.hp<=0){ koFighter(def,att,!!h.sup); }
   else if(h.kd||h.launch||def.y>0||def.state==='air'){
     def.setState('air'); def.t=0; def.juggle++;

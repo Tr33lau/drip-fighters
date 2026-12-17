@@ -2507,7 +2507,7 @@ class Fighter{
     { const k=m.kind, heavy=k==='kick'||k==='sweep'||k==='akick'||k==='cpunch';   /* the same kick over and over goes stale: weaker, slower to recover, barely pushes on block (so it can be punished) */
       this.stale=(heavy&&this.lastKick===k&&game.tick-this.lastKickT<180)?(this.stale||0)+1:0; if(heavy){ this.lastKick=k; this.lastKickT=game.tick; } else if(k!=='dash') this.stale=0; }
     this.move=m; this.mt=0; this.state='attack'; this.t=0; this.hitIds.clear(); this.moveHit=false; this.moveBlocked=false; this.moveSerial++;
-    if(game.phase==='fight'&&m.kind!=='dash'&&m.kind!=='counter'){ if(m===this.moves.super) voice(this,'big',true); else if(m===this.moves.special) voice(this,'special',true); else voice(this,'attack'); }
+    if(game.phase==='fight'&&m.kind!=='dash'&&m.kind!=='counter'){ if(m===this.moves.super) voice(this,'big',true); else if(m===this.moves.special) voice(this,'special',true); else if(Math.random()<((m.kind==='punch'||m.kind==='apunch'||m.kind==='cpunch')?0.34:0.67)) voice(this,'attack'); }   /* light attacks grunt about 1 in 3, heavy about 2 in 3 */
     if(m.kind!=='dash'&&this.ctrl instanceof Human&&game.phase==='fight'){ const bt=beatNow(); if(bt&&Math.abs(bt.d)<=beatWin(bt.per)){ this.onBeat=this.moveSerial; this.beatT=45; } }   /* thrown on the beat */ this.landed=false; this.slam=false;
     if(!m.air&&!m.keepAir&&this.y<=0) this.vx=0;
     if(m.start) m.start(this);
@@ -2737,7 +2737,7 @@ function applyHit(att,def,h,isProj,pt){
   { const ob=isProj?h.onBeat:att.onBeat===att.moveSerial; att.meter=Math.min(100,att.meter+(h.sup?0:h.dmg*0.08*(ob?2:1))); if(ob&&!h.sup) att.beatGain=30; } def.meter=Math.min(100,def.meter+h.dmg*0.045);
   def.flash=5; def.move=null;
   const col=att.ch.color;
-  if(def.hp>0&&Math.random()<0.6) voice(def,'hit');
+  if(def.hp>0&&(def.combo===1||h.kd||h.launch)) voice(def,'hit',true);   /* one pain sound per combo, plus one on a knockdown */
   if(def.hp<=0){ koFighter(def,att,!!h.sup); }
   else if(h.kd||h.launch||def.y>0||def.state==='air'){
     def.setState('air'); def.t=0; def.juggle++;

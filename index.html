@@ -1560,6 +1560,8 @@ function ann(k,fallback,force,rate=1){
 }
 function annName(ch){ return ch&&ANN_NAME[ch.id]; }
 for(const [k,f] of Object.entries(ANN)) SFX_FILES['a_'+k]=ANN_CF+f+'.wav';
+/* TreeLau's own announcer takes (his recordings): these lines use his voice; the rest keep the generated announcer */
+for(const k of ['round1','round2','final_round','fight','versus','angel','treelau','ceo','malo']) SFX_FILES['a_'+k]='sfx/ann/'+k+'.mp3';
 const BPM=90, STEP=60/BPM/4;
 const BASS=[45,0,0,45,0,0,48,0,45,0,0,43,0,0,40,43, 41,0,0,41,0,0,45,0,41,0,0,40,0,43,0,40];
 const mtof=m=>440*Math.pow(2,(m-69)/12);

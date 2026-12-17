@@ -1400,9 +1400,9 @@ const VOICE={fresh:{attack:['attack1','attack2','attack3','punch'],special:'comb
 for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat())) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
 /* PREVIEW: TreeLau's fighting-game voice set (Higgsfield, studio-style, not cloned), loaded straight from Higgsfield's storage until the files are added to the repo */
 { const CF='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261217_';
-  const G={attack1:'034108_6cb6fdfe-1ef1-47b1-97d3-fe2cda4e8a48',attack2:'034108_0ad02eaf-0580-4bb5-abaf-3a78ce3c68d7',attack3:'034204_d1c47bae-08d6-47f3-bb4b-e53748857131',punch:'034204_d56d606e-56f2-4b9a-9638-07aa2d4089e6',
-    combo:'034108_e474b29d-31fc-4cfd-99da-21c09eccfd20',super:'034108_46bfaafa-9198-4c66-b9c5-709350c5dce0',hit1:'034109_d001fe74-56be-43a4-9880-68e6added3ed',hit2:'034108_cdc58959-2ea3-43fb-876a-34488d614db7',
-    hit3:'034204_2a8f7ced-8200-43af-9825-dcb706d6db22',ko:'034255_25fb2a76-02ee-415c-b683-1195ee5ecedc',round_lost:'034203_e29478cf-bbb5-4324-998d-45f0714ea75c',defeat:'034204_e079ef8f-886f-42e4-8191-809b20473256',victory_cutscene:'034204_48228c83-b480-474d-a8ac-21a1f1cb6604'};
+  const G={attack1:'035028_e12fc7db-1b4d-4de3-a204-6e20b2664809',attack2:'035027_e596d6b0-f2f2-4ff3-ad40-1dfcfb4bf4b5',attack3:'035027_aeb22e81-4d2e-41d1-bc51-1454e3502d5d',punch:'035027_3db1c3fe-04f1-4400-8696-e13d1004634d',
+    combo:'035028_86c403c5-079a-4228-af05-3b7a7b23b055',super:'035129_4c98d773-493f-4614-a6f0-c0f58d69239d',hit1:'035130_2390740e-0fb7-452b-8f12-aec80510f0a1',hit2:'035028_f00a26d9-30ce-4284-b903-3614a4c64033',
+    hit3:'035130_26e0dea4-8000-402f-b372-5a53d25acdb5',ko:'034255_25fb2a76-02ee-415c-b683-1195ee5ecedc',round_lost:'035129_82fc7c6a-1cc1-4911-8e17-6a0bd7d8f192',defeat:'035132_4d444241-706e-4fe3-9d09-04bfe5540c8f',victory_cutscene:'035130_d478c8e9-c403-4157-9f1c-186bcd90774e'};
   for(const [k,f] of Object.entries(G)) SFX_FILES['v_fresh_'+k]=CF+f+'.wav'; }
 function voice(f,kind,force){ const v=f&&f.ch&&VOICE[f.ch.id]; if(!v||!sfxOK()) return; const t=game.tick;
   if(!force&&t-(f.vT??-999)<(kind==='hit'?14:8)) return; let k=v[kind]; if(!k) return;

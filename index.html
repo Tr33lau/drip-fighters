@@ -1395,6 +1395,12 @@ function beatWin(per){ return Math.min(0.1,per*0.12); }   /* ±100ms at slow tem
 const SFX_FILES={punch:'sfx/punch.mp3', throw:'sfx/throw.mp3', block:'sfx/block.mp3', oowee:'sfx/oowee.mp3'}; AU.buf={};
 /* recorded fight sounds (cut from the user's fight pack): light punches, kicks, heavy hits, the super's big hit, and swishes for quick steps and flips */
 for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','heavy3','heavy4','bigHit','swish1','swish2','swish3','bodyfall1','bodyfall2','land1','land2','landFlip','slam','gunshot']) SFX_FILES[k]='sfx/'+k+'.mp3';
+/* fighters' own voices (recorded by the real person): attack grunts, special/super shout, getting hit, K.O., round lost, defeat, victory */
+const VOICE={fresh:{attack:['attack1','attack2','attack3','punch'],big:'combo',hit:['hit1','hit2','hit3'],ko:'ko',roundLost:'round_lost',defeat:'defeat',victory:'victory_cutscene'}};
+for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat())) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
+function voice(f,kind,force){ const v=f&&f.ch&&VOICE[f.ch.id]; if(!v||!sfxOK()) return; const t=game.tick;
+  if(!force&&t-(f.vT??-999)<(kind==='hit'?24:20)) return; let k=v[kind]; if(!k) return;
+  if(Array.isArray(k)) k=k[Math.floor(Math.random()*k.length)]; f.vT=t; playBuf('v_'+f.ch.id+'_'+k,1.0,1,true); }
 const SFX_LAST={};
 function sfxPick(base,n){ let i=1+Math.floor(Math.random()*n); if(n>1&&i===SFX_LAST[base]) i=i%n+1; SFX_LAST[base]=i; return base+i; }   /* a different take each time, never the same one twice in a row */   /* oowee: Drip God's voice on Drip Splash */
 function loadSfx(){ for(const [k,u] of Object.entries(SFX_FILES)){ fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{ if(!ab||!AU.ctx) return;
@@ -2481,6 +2487,7 @@ class Fighter{
     { const k=m.kind, heavy=k==='kick'||k==='sweep'||k==='akick'||k==='cpunch';   /* the same kick over and over goes stale: weaker, slower to recover, barely pushes on block (so it can be punished) */
       this.stale=(heavy&&this.lastKick===k&&game.tick-this.lastKickT<180)?(this.stale||0)+1:0; if(heavy){ this.lastKick=k; this.lastKickT=game.tick; } else if(k!=='dash') this.stale=0; }
     this.move=m; this.mt=0; this.state='attack'; this.t=0; this.hitIds.clear(); this.moveHit=false; this.moveBlocked=false; this.moveSerial++;
+    if(game.phase==='fight'&&m.kind!=='dash'&&m.kind!=='counter'){ if(m===this.moves.super||m===this.moves.special) voice(this,'big',true); else if(Math.random()<0.55) voice(this,'attack'); }
     if(m.kind!=='dash'&&this.ctrl instanceof Human&&game.phase==='fight'){ const bt=beatNow(); if(bt&&Math.abs(bt.d)<=beatWin(bt.per)){ this.onBeat=this.moveSerial; this.beatT=45; } }   /* thrown on the beat */ this.landed=false; this.slam=false;
     if(!m.air&&!m.keepAir&&this.y<=0) this.vx=0;
     if(m.start) m.start(this);
@@ -2710,6 +2717,7 @@ function applyHit(att,def,h,isProj,pt){
   { const ob=isProj?h.onBeat:att.onBeat===att.moveSerial; att.meter=Math.min(100,att.meter+(h.sup?0:h.dmg*0.08*(ob?2:1))); if(ob&&!h.sup) att.beatGain=30; } def.meter=Math.min(100,def.meter+h.dmg*0.045);
   def.flash=5; def.move=null;
   const col=att.ch.color;
+  if(def.hp>0&&Math.random()<0.6) voice(def,'hit');
   if(def.hp<=0){ koFighter(def,att,!!h.sup); }
   else if(h.kd||h.launch||def.y>0||def.state==='air'){
     def.setState('air'); def.t=0; def.juggle++;
@@ -2731,6 +2739,7 @@ function applyHit(att,def,h,isProj,pt){
 function koFighter(def,att,superKO){
   def.hp=0; def.setState('ko'); def.move=null; def.vy=10; def.airVy0=10; def.vx=Math.sign(def.x-att.x)*5.5||att.face*5.5; def.y=Math.max(def.y,1); def.koLanded=false;
   if(game.phase==='ko') return;
+  voice(def,'ko',true);
   const fin=att.rounds>=1||!!game.surv; game.koFinal=fin;   /* the blow that wins the match */
   game.phase='ko'; game.pt=0; game.koVictim=def; game.winner=att; game.stop=fin?36:26; game.shake=16; game.hype=1;
   if(game.mode!=='demo'){ const hx=def.x, hy=def.y+def.ch.h*0.6;
@@ -2975,6 +2984,7 @@ function startMatch(c1,c2,ctrl1,ctrl2,stageId){
   game.glitch=(gf&&gf.painted&&gf.street&&game.stage.id===DRIPCO_STAGE&&game.stage.street&&game.mode!=='demo')?{from:gf,t:gat?gat.t:GL_HOLD,sfx:!!(gat&&gat.sfx)}:null;   /* no pause on The Court: it is already glitching */
 }
 function resetRound(){
+  game.rlPend=null; game.vPend=null;
   const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a;
   game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   game.slow=null;
@@ -3019,6 +3029,7 @@ function phaseLogic(){
   if(game.phase==='intro'){
     if(game.glitch&&game.glitch.t<GL_END) return;   /* the world is still glitching into the rooftop: ROUND 1 waits */
     game.pt++;
+    if(game.pt===30&&game.rlPend){ voice(game.rlPend,'roundLost',true); game.rlPend=null; }
     if(game.pt===8){ const fin=a.rounds===1&&b.rounds===1; if(!demo){ announce(fin?'FINAL ROUND':`ROUND ${game.round}`,{max:62,size:fin?0.8:1}); say(fin?'Final round':`Round ${game.round}`);} }
     if(game.pt===78){ if(!demo){ announce('FIGHT!',{max:40,c1:'#fff',c2:'#ffd25a',c3:'#ff5a3d'}); say('Fight!'); } }
     if(game.pt>=(demo?20:96)) game.phase='fight';
@@ -3034,6 +3045,7 @@ function phaseLogic(){
     }
     if(game.pt>=210&&winDone(w)) endRound();
   } else if(game.phase==='over'){
+    if(game.pt===18&&game.vPend){ voice(game.vPend.L,'defeat',true); voice(game.vPend.w,'victory',true); game.vPend=null; }
     if(game.pt===60){ if(demo) startDemo(); else onMatchEnd(game.matchWinner); }
   }
 }
@@ -3052,9 +3064,9 @@ function endRound(){
   if(w) w.rounds++;
   const [a,b]=game.F;
   if(w&&game.mode==='survival') w.rounds=2;   /* survival: one round per opponent */
-  if(w&&w.rounds>=2){ game.phase='over'; game.pt=0; game.matchWinner=w; if(game.mode!=='demo'){ say(`${w.ch.speak||w.ch.name} wins`); announce(`${w.ch.name} WINS`,{max:80,size:0.7}); } return; }
+  if(w&&w.rounds>=2){ game.phase='over'; game.pt=0; game.matchWinner=w; game.vPend={w,L:w===a?b:a}; if(game.mode!=='demo'){ say(`${w.ch.speak||w.ch.name} wins`); announce(`${w.ch.name} WINS`,{max:80,size:0.7}); } return; }
   if(game.round>=5&&!w){ const ww=a.hp>=b.hp?a:b; ww.rounds=2; game.phase='over'; game.pt=0; game.matchWinner=ww; return; }
-  game.round++; resetRound();
+  game.round++; resetRound(); game.rlPend=w?(w===a?b:a):null;
 }
 
 /* ================= CAMERA ZOOM + KO FINISH =================

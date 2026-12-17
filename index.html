@@ -1399,6 +1399,7 @@ for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','he
 const VSET={attack:['attack1','attack2','attack3','punch'],special:'combo',big:'super',hit:['hit1','hit2','hit3'],ko:'ko',roundLost:'round_lost',defeat:'defeat',victory:'victory_cutscene'};
 const VOICE={fresh:{...VSET,hit:['hit1','hit2'],defeat:null},angel:{...VSET,hit:['hit1','hit2'],defeat:null},boss:{...VSET,attack:['attack1','attack2','attack3'],hit:['hit1','hit2'],defeat:null},nola:{...VSET,special:null,big:null,defeat:null}};
 for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat().filter(Boolean))) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
+for(const [k,f] of Object.entries(ANN)) if(!/^[A-Z]/.test(f)) SFX_FILES['a_'+k]=ANN_CF+f+'.wav';
 /* PREVIEW: TreeLau's fighting-game voice set (Higgsfield, studio-style, not cloned), loaded straight from Higgsfield's storage until the files are added to the repo */
 { const CF='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261217_';
   const G={attack1:'035028_e12fc7db-1b4d-4de3-a204-6e20b2664809',attack2:'035027_e596d6b0-f2f2-4ff3-ad40-1dfcfb4bf4b5',attack3:'035027_aeb22e81-4d2e-41d1-bc51-1454e3502d5d',punch:'035027_3db1c3fe-04f1-4400-8696-e13d1004634d',
@@ -1438,7 +1439,7 @@ function trimVoice(b,maxS){ try{ const d=b.getChannelData(0), sr=b.sampleRate; l
     const fi=Math.min(n,Math.round(sr*0.006)), fo=Math.min(n,Math.round(sr*0.09)); for(let i=0;i<fi;i++) dst[i]*=i/fi; for(let i=0;i<fo;i++) dst[n-1-i]*=i/fo; }
   return o; }catch(e){ return b; } }
 function loadSfx(){ for(const [k,u] of Object.entries(SFX_FILES)){ fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{ if(!ab||!AU.ctx) return;
-  const p=AU.ctx.decodeAudioData(ab,b=>{ AU.buf[k]=k.startsWith('v_')?trimVoice(b,/_(attack|punch|hit)/.test(k)?0.7:/_combo/.test(k)?1.3:/_(super|ko)$/.test(k)?2.2:3.5):b; },()=>{}); if(p&&p.catch) p.catch(()=>{}); }).catch(()=>{}); } }
+  const p=AU.ctx.decodeAudioData(ab,b=>{ AU.buf[k]=k.startsWith('v_')?trimVoice(b,/_(attack|punch|hit)/.test(k)?0.7:/_combo/.test(k)?1.3:/_(super|ko)$/.test(k)?2.2:3.5):k.startsWith('a_')?trimVoice(b,0):b; },()=>{}); if(p&&p.catch) p.catch(()=>{}); }).catch(()=>{}); } }
 function playBuf(k,vol=1,rate=1,steady=false){ const b=AU.buf[k]; if(!b||!AU.ctx) return false;
   const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); s.buffer=b; s.playbackRate.value=steady?rate:rate*(0.96+Math.random()*0.08); g.gain.value=vol; s.connect(g); g.connect(AU.sfx); s.start(); return true; }
 /* iPhone / iPad: the system can stop the game's audio (state 'interrupted' or 'suspended'): after spoken text, a video with sound,
@@ -1519,6 +1520,29 @@ function say(text,force){
   if(IS_IOS||!settings.sound || (game.mode==='demo'&&!force) || !('speechSynthesis' in window)) return;
   try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=0.92; u.pitch=0.35; u.volume=1; u.onend=u.onerror=()=>audioWake(); speechSynthesis.speak(u);}catch(e){}
 }
+/* ANNOUNCER: recorded lines (Higgsfield, one voice). Each new call cuts the one before; anything without a recording falls back to say(). */
+const ANN_CF='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261217_';
+const ANN={round1:'161858_fdb11f9a-0a53-49c8-8494-6e467c4c1f65',round2:'161109_399ff764-8f71-45ea-9248-f6deb47bf737',round3:'161109_ab57bcf1-14a8-40e0-908b-46ea2674776e',round4:'161110_6d30cdec-ca44-436d-8564-483c63b84092',
+  final_round:'161108_3a396fa7-dd14-4702-b1c4-60e1407c148a',fight:'161108_8a39a5bc-e8f0-49ce-bc2f-0a063b7d36f7',ko:'161108_45a137d4-1aba-4481-9235-88bb23a12c03',double_ko:'161108_162713f4-1e11-4ccb-9b6e-881767db1047',
+  time:'161228_2c3396c3-0ae8-4e3e-96d5-7e8016721f5d',perfect:'161227_b968c2c0-6ca7-4f1c-afd5-c5dfbdf88df5',draw_game:'161228_0bffc14d-62b4-47f7-9c04-6176a6692a3c',versus:'161227_942b52c4-89f6-426a-8da0-f719d3ae45dd',
+  angel:'161227_a1b5aee1-12a8-4575-83f2-3c3245e6ebfe',malo:'161227_2c0919cf-1574-4c19-86e6-4a05c2bc1ef8',ceo:'161227_4850dec5-02df-4c9a-a24d-0a9c17fa1611',treelau:'161350_160f36a3-3884-4576-a985-adbbddbaeddc',
+  angel_wins:'161350_f4c4fd7b-8cdc-4ca3-8d87-2c01212c1a60',malo_wins:'161350_667d4ec0-0701-4feb-8f99-2458816482f3',ceo_wins:'161350_5710f6c3-b8cb-478f-a2eb-f3bc72ae35ff',treelau_wins:'161349_79a51e6b-e464-4b21-84f6-88c35ed54275',
+  choose:'161351_8c80eb6f-83bd-4faa-b9f0-f0906e2c190d',ready:'161350_5e61050b-c3a2-438e-a1e5-dbfe05a02c3e',challenger:'161511_efd074f5-ed42-4db0-ab32-7f73af577cec',game_over:'161510_c87c9700-9870-48f9-9854-88e434ee7539',
+  draco:'161511_21e1f67d-bdbb-499b-b49c-46e45bdb5a33',big_draco:'161510_e1e6da3c-cd97-4d6c-a1ae-e48d16a1d093',drip_god:'161511_007525fd-c5a8-4059-9aa6-16a80d5c439f',
+  draco_wins:'161638_cdafcba0-8ddd-4bf5-9c89-4639865dfefb',big_draco_wins:'161638_9ef362fc-13ba-468e-af8c-3463643a3c21',drip_god_wins:'161638_2d511ea6-f2d8-4545-b726-b328a407fa9b'};
+const ANN_NAME={angel:'angel',nola:'malo',boss:'ceo',fresh:'treelau',draco:'draco',odraco:'big_draco',drip:'drip_god'};
+let annSrc=null;
+function ann(k,fallback,force,rate=1){
+  if(NET.resim) return 0;
+  const b=AU.buf['a_'+k];
+  if(b&&AU.ctx&&settings.sound&&(force||game.mode!=='demo')){
+    try{ speechSynthesis.cancel(); }catch(e){} try{ annSrc&&annSrc.stop(); }catch(e){}
+    const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); s.buffer=b; s.playbackRate.value=rate; g.gain.value=1.0; s.connect(g); g.connect(AU.sfx); s.start(); annSrc=s;
+    return b.duration/rate;
+  }
+  if(fallback) say(fallback,force); return 0;
+}
+function annName(ch){ return ch&&ANN_NAME[ch.id]; }
 const BPM=90, STEP=60/BPM/4;
 const BASS=[45,0,0,45,0,0,48,0,45,0,0,43,0,0,40,43, 41,0,0,41,0,0,45,0,41,0,0,40,0,43,0,40];
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -2781,7 +2805,7 @@ function koFighter(def,att,superKO){
     KOFX.rings=[{x:hx,y:hy,t:0,d:0,max:22,R:fin?340:260,c:'#ffffff'},{x:hx,y:hy,t:0,d:5,max:24,R:fin?420:320,c:superKO?att.ch.color:'#ffd25a'}];
     camZoom(fin?1.6:1.4,def,fin?game.stop+(96*3/4|0):game.stop+44,0.2); }
   game.koFlash=superKO?{c:att.ch.color,t:30}:{c:'#ffffff',t:10};
-  sfx.ko(); announce('K.O.',{c1:'#fff',c2:'#ff5a5a',c3:'#8a0f1f',max:120}); say('K.O.');
+  sfx.ko(); announce('K.O.',{c1:'#fff',c2:'#ff5a5a',c3:'#8a0f1f',max:120}); { const dbl=def.opp&&def.opp.hp<=0; ann(dbl?'double_ko':'ko',dbl?'Double K.O.':'K.O.'); }
   if(superKO) confetti(def.x,def.y+80,[att.ch.color,'#fff','#f2c14e'],50);
 }
 function resolvePush(a,b){
@@ -3064,8 +3088,8 @@ function phaseLogic(){
     if(game.glitch&&game.glitch.t<GL_END) return;   /* the world is still glitching into the rooftop: ROUND 1 waits */
     game.pt++;
     if(game.pt===30&&game.rlPend){ voice(game.rlPend,'roundLost',true); game.rlPend=null; }
-    if(game.pt===8){ const fin=a.rounds===1&&b.rounds===1; if(!demo){ announce(fin?'FINAL ROUND':`ROUND ${game.round}`,{max:62,size:fin?0.8:1}); say(fin?'Final round':`Round ${game.round}`);} }
-    if(game.pt===78){ if(!demo){ announce('FIGHT!',{max:40,c1:'#fff',c2:'#ffd25a',c3:'#ff5a3d'}); say('Fight!'); } }
+    if(game.pt===8){ const fin=a.rounds===1&&b.rounds===1; if(!demo){ announce(fin?'FINAL ROUND':`ROUND ${game.round}`,{max:62,size:fin?0.8:1}); ann(fin?'final_round':'round'+game.round,fin?'Final round':`Round ${game.round}`,false,1.1);} }
+    if(game.pt===78){ if(!demo){ announce('FIGHT!',{max:40,c1:'#fff',c2:'#ffd25a',c3:'#ff5a3d'}); ann('fight','Fight!'); } }
     if(game.pt>=(demo?20:96)) game.phase='fight';
   } else if(game.phase==='fight'){
     bossChorus();
@@ -3075,7 +3099,7 @@ function phaseLogic(){
     if(game.pt>=96&&w&&w.state!=='win'&&w.state!=='ko'&&w.y<=0&&(w.state!=='attack'||game.pt>140)){
       w.move=null; w.setState('win'); w.vx=0;
       if(game.koVictim&&game.koVictim.state!=='ko') game.koVictim.setState('lose');
-      if(!demo&&w.hp===w.ch.hp){ announce('PERFECT',{max:90,c1:'#fff',c2:'#7df0ff',c3:'#2a7ad1'}); say('Perfect'); }
+      if(!demo&&w.hp===w.ch.hp){ announce('PERFECT',{max:90,c1:'#fff',c2:'#7df0ff',c3:'#2a7ad1'}); ann('perfect','Perfect'); }
     }
     if(game.pt>=210&&winDone(w)) endRound();
   } else if(game.phase==='over'){
@@ -3091,14 +3115,14 @@ function timeUp(){
   const [a,b]=game.F; game.phase='timeup'; game.pt=0;
   const ra=a.hp/a.ch.hp, rb=b.hp/b.ch.hp;
   game.winner=ra>rb?a:rb>ra?b:null; game.koVictim=game.winner?game.winner.opp:null;
-  announce('TIME',{max:90}); say('Time');
+  announce('TIME',{max:90}); ann('time','Time'); if(!game.winner&&game.mode!=='demo') setTimeout(()=>ann('draw_game','Draw game'),1100);
 }
 function endRound(){
   const w=game.winner;
   if(w) w.rounds++;
   const [a,b]=game.F;
   if(w&&game.mode==='survival') w.rounds=2;   /* survival: one round per opponent */
-  if(w&&w.rounds>=2){ game.phase='over'; game.pt=0; game.matchWinner=w; game.vPend={w,L:w===a?b:a}; if(game.mode!=='demo'){ say(`${w.ch.speak||w.ch.name} wins`); announce(`${w.ch.name} WINS`,{max:80,size:0.7}); } return; }
+  if(w&&w.rounds>=2){ game.phase='over'; game.pt=0; game.matchWinner=w; game.vPend={w,L:w===a?b:a}; if(game.mode!=='demo'){ { const nk=annName(w.ch); if(nk&&AU.buf['a_'+nk+'_wins']) ann(nk+'_wins',null); else say(`${w.ch.speak||w.ch.name} wins`); } announce(`${w.ch.name} WINS`,{max:80,size:0.7}); } return; }
   if(game.round>=5&&!w){ const ww=a.hp>=b.hp?a:b; ww.rounds=2; game.phase='over'; game.pt=0; game.matchWinner=ww; return; }
   game.round++; resetRound(); game.rlPend=w?(w===a?b:a):null;
 }
@@ -3409,7 +3433,7 @@ function setModes(open){ const m=$('modes'); m.hidden=!open; $('playBtn').setAtt
   if(open&&(finePointer||gp.active)){ const f=m.querySelector('.mcard:not([hidden])'); if(f) f.focus({preventScroll:true}); } }
 function closeModes(){ if($('modes').hidden) return; setModes(false); sfx.ui(); $('playBtn').focus({preventScroll:true}); }
 const sel={mode:null,step:0,cursor:0,picks:[]};
-function chooseMode(mode){ sfx.confirm(); wantSong(mode==='boss'&&BOSS_ID!=='draco'?songFor(BOSS_STAGE):MENU_SONG);   /* Draco's boss select keeps the menu song in every edition; Yahhh comes in with his cutscene */ game.F=null; game.stage=null; sel.mode=mode; sel.step=0; sel.picks=[]; sel.cursor=0; sel.tab='main'; syncTabs();
+function chooseMode(mode){ sfx.confirm(); setTimeout(()=>ann('choose',null,true),250); wantSong(mode==='boss'&&BOSS_ID!=='draco'?songFor(BOSS_STAGE):MENU_SONG);   /* Draco's boss select keeps the menu song in every edition; Yahhh comes in with his cutscene */ game.F=null; game.stage=null; sel.mode=mode; sel.step=0; sel.picks=[]; sel.cursor=0; sel.tab='main'; syncTabs();
   if(EDITION.featured&&mode!=='boss'){ const fi=ROSTER.findIndex(c=>c.id===EDITION.featured); if(fi>=0&&tabList().includes(fi)&&!edLocked(ROSTER[fi])) sel.cursor=fi; }   /* a partner edition starts on its partner's fighter */
   if(mode==='boss'){ cutPrime(); sel.cursor=bossPicks()[0]; }   /* Yahhh starts as soon as the mode is picked */
   show('select'); renderSelect(); }
@@ -3865,7 +3889,7 @@ function goVS(c1,c2){
   ['.vs-l','.vs-r','.vs-mark'].forEach(s=>{ const e=v.querySelector(s); e.style.animation='none'; void e.offsetWidth; e.style.animation=''; });
   show('vs'); sfx.whoosh(true,true);
   if(AU.ctx&&settings.sound) setTimeout(()=>tone('sine',120,40,0.5,0.8),330);
-  say(`${c1.speak||c1.name}. versus. ${c2.speak||c2.name}`,true);
+  { const n1=annName(c1), n2=annName(c2); if(n1&&n2&&AU.buf['a_'+n1]&&AU.buf['a_'+n2]&&AU.buf['a_versus']&&sfxOK(true)){ const d1=ann(n1,null,true,1.1); setTimeout(()=>{ const dv=ann('versus',null,true,1.1); setTimeout(()=>ann(n2,null,true,1.1),Math.max(250,dv*900)); },Math.max(300,d1*850)); } else say(`${c1.speak||c1.name}. versus. ${c2.speak||c2.name}`,true); }
   clearTimeout(vsTimer); vsTimer=setTimeout(beginMatch,2600);
 }
 function beginMatch(){
@@ -3891,6 +3915,7 @@ function onMatchEnd(w){
   const mode=game.mode; const me=game.F[mode==='online'?NET.me:0];
   if(mode==='online') netMatchOver();
   const won=w===me;
+  if(!won&&['arcade','survival','boss','versus'].includes(mode)) setTimeout(()=>ann('game_over',null,true),900);
   const ch=w.ch;
   $('resCard').style.setProperty('--c',ch.color);
   $('resImg').src=artSrc(ch); requestAnimationFrame(()=>fitFigure($('resCard'),$('resImg'))); $('resImg').style.filter=w.alt?'drop-shadow(0 10px 12px rgba(0,0,0,.7)) hue-rotate(220deg) saturate(.6) brightness(.85)':'';
@@ -4039,7 +4064,7 @@ async function netJoin(code){
 }
 function netAttach(c){
   NET.conn=c; NET.on=true; NET.lastRx=performance.now(); c.onData(m=>{ NET.lastRx=performance.now(); netOnData(m); }); c.onClose(()=>netDropped());
-  netSend({t:'hello',v:BUILD_ID}); onStatus('Connected! Checking versions…');
+  netSend({t:'hello',v:BUILD_ID}); onStatus('Connected! Checking versions…'); ann('challenger',null,true);
   clearInterval(NET.pingT); NET.pingT=setInterval(()=>{ netSend({t:'pg',ts:performance.now()}); if(performance.now()-NET.lastRx>10000) netDropped(); },1000);   /* nothing heard for 10 s: they're gone */
 }
 function netSend(o){ if(NET.conn) NET.conn.send(o); }

@@ -1437,8 +1437,23 @@ function trimVoice(b,maxS){ try{ const d=b.getChannelData(0), sr=b.sampleRate; l
   for(let c=0;c<b.numberOfChannels;c++){ const src=b.getChannelData(c), dst=o.getChannelData(c); dst.set(src.subarray(s,e));
     const fi=Math.min(n,Math.round(sr*0.006)), fo=Math.min(n,Math.round(sr*0.09)); for(let i=0;i<fi;i++) dst[i]*=i/fi; for(let i=0;i<fo;i++) dst[n-1-i]*=i/fo; }
   return o; }catch(e){ return b; } }
+/* Announcer lines: the files carry dead air before the words, long pauses inside some names ("May ... Low"), a quiet tail and a click
+   at the very end. Keep only the spoken parts (20 ms windows above -32 dB of the peak, at least 0.16 s long) and join them with
+   pauses of at most 0.14 s, so every call starts on time and is no longer than the words. */
+function annTrim(b){ try{ const d=b.getChannelData(0), sr=b.sampleRate, h=Math.round(sr*0.02), n=Math.floor(d.length/h); if(n<3) return b;
+  const r=new Float32Array(n); let pk=0; for(let i=0;i<n;i++){ let s=0; for(let j=i*h;j<i*h+h;j++) s+=d[j]*d[j]; r[i]=Math.sqrt(s/h); if(r[i]>pk) pk=r[i]; }
+  if(pk<1e-4) return b; const th=pk*0.025, segs=[]; let a=-1;
+  for(let i=0;i<=n;i++){ const on=i<n&&r[i]>th; if(on&&a<0) a=i; else if(!on&&a>=0){ if(i-a>=8) segs.push([a,i]); a=-1; } }
+  if(!segs.length) return b; const pre=Math.round(sr*0.015), post=Math.round(sr*0.06), gapMax=Math.round(sr*0.14), tail=Math.round(sr*0.14);
+  const parts=[]; for(let k=0;k<segs.length;k++){ const s=Math.max(0,segs[k][0]*h-pre), e=Math.min(d.length,segs[k][1]*h+(k===segs.length-1?tail:post));
+    const last=parts[parts.length-1]; if(last&&s-last[1]<=gapMax) last[1]=e; else parts.push([s,e]); }
+  let m=0; for(const [s,e] of parts) m+=e-s; m+=(parts.length-1)*gapMax; const o=AU.ctx.createBuffer(b.numberOfChannels,m,sr), f=Math.round(sr*0.01);
+  for(let c=0;c<b.numberOfChannels;c++){ const src=b.getChannelData(c), dst=o.getChannelData(c); let at=0;
+    parts.forEach(([s,e],pi)=>{ const L=e-s; dst.set(src.subarray(s,e),at); const fi=Math.min(L,pi?f:Math.round(sr*0.006)), fo=Math.min(L,pi===parts.length-1?Math.round(sr*0.12):f);
+      for(let i=0;i<fi;i++) dst[at+i]*=i/fi; for(let i=0;i<fo;i++) dst[at+L-1-i]*=i/fo; at+=L+gapMax; }); }
+  return o; }catch(e){ return b; } }
 function loadSfx(){ for(const [k,u] of Object.entries(SFX_FILES)){ fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{ if(!ab||!AU.ctx) return;
-  const p=AU.ctx.decodeAudioData(ab,b=>{ AU.buf[k]=k.startsWith('v_')?trimVoice(b,/_(attack|punch|hit)/.test(k)?0.7:/_combo/.test(k)?1.3:/_(super|ko)$/.test(k)?2.2:3.5):k.startsWith('a_')?trimVoice(b,0):b; },()=>{}); if(p&&p.catch) p.catch(()=>{}); }).catch(()=>{}); } }
+  const p=AU.ctx.decodeAudioData(ab,b=>{ AU.buf[k]=k.startsWith('v_')?trimVoice(b,/_(attack|punch|hit)/.test(k)?0.7:/_combo/.test(k)?1.3:/_(super|ko)$/.test(k)?2.2:3.5):k.startsWith('a_')?annTrim(b):b; },()=>{}); if(p&&p.catch) p.catch(()=>{}); }).catch(()=>{}); } }
 function playBuf(k,vol=1,rate=1,steady=false){ const b=AU.buf[k]; if(!b||!AU.ctx) return false;
   const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); s.buffer=b; s.playbackRate.value=steady?rate:rate*(0.96+Math.random()*0.08); g.gain.value=vol; s.connect(g); g.connect(AU.sfx); s.start(); return true; }
 /* iPhone / iPad: the system can stop the game's audio (state 'interrupted' or 'suspended'): after spoken text, a video with sound,
@@ -3889,11 +3904,17 @@ function goVS(c1,c2){
   ['.vs-l','.vs-r','.vs-mark'].forEach(s=>{ const e=v.querySelector(s); e.style.animation='none'; void e.offsetWidth; e.style.animation=''; });
   show('vs'); sfx.whoosh(true,true);
   if(AU.ctx&&settings.sound) setTimeout(()=>tone('sine',120,40,0.5,0.8),330);
-  { const n1=annName(c1), n2=annName(c2); if(n1&&n2&&AU.buf['a_'+n1]&&AU.buf['a_'+n2]&&AU.buf['a_versus']&&sfxOK(true)){ const d1=ann(n1,null,true,1.1); setTimeout(()=>{ const dv=ann('versus',null,true,1.1); setTimeout(()=>ann(n2,null,true,1.1),Math.max(250,dv*900)); },Math.max(300,d1*850)); } else say(`${c1.speak||c1.name}. versus. ${c2.speak||c2.name}`,true); }
-  clearTimeout(vsTimer); vsTimer=setTimeout(beginMatch,2600);
+  let vsMs=2600; vsAnnT.forEach(clearTimeout); vsAnnT=[];
+  { const n1=annName(c1), n2=annName(c2), B=k=>AU.buf['a_'+k];
+    if(n1&&n2&&B(n1)&&B(n2)&&B('versus')&&sfxOK(true)){ const R=1.1, g=60, t1=B(n1).duration/R*1000+g, t2=t1+B('versus').duration/R*1000+g;
+      ann(n1,null,true,R); vsAnnT.push(setTimeout(()=>ann('versus',null,true,R),t1), setTimeout(()=>ann(n2,null,true,R),t2));
+      vsMs=Math.max(vsMs, t2+B(n2).duration/R*1000+450); }
+    else say(`${c1.speak||c1.name}. versus. ${c2.speak||c2.name}`,true); }
+  clearTimeout(vsTimer); vsTimer=setTimeout(beginMatch,vsMs);
 }
+let vsAnnT=[];
 function beginMatch(){
-  clearTimeout(vsTimer); if(!pendingMatch||current!==(pendingMatch.direct?'cutscene':'vs')) return;
+  clearTimeout(vsTimer); vsAnnT.forEach(clearTimeout); vsAnnT=[]; if(!pendingMatch||current!==(pendingMatch.direct?'cutscene':'vs')) return;
   if(!pendingMatch.ready){ pendingMatch.go=true; if(pendingMatch.direct) $('csLoad').hidden=false; else $('vsStage').textContent='LOADING…'; return; }
   if(sel.mode==='online'){ netReady(); return; }
   const {c1,c2}=pendingMatch; pendingMatch=null;

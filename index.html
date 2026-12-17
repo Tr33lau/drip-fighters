@@ -1561,7 +1561,7 @@ function ann(k,fallback,force,rate=1){
 function annName(ch){ return ch&&ANN_NAME[ch.id]; }
 for(const [k,f] of Object.entries(ANN)) SFX_FILES['a_'+k]=ANN_CF+f+'.wav';
 /* TreeLau's own announcer takes (his recordings): these lines use his voice; the rest keep the generated announcer */
-for(const k of ['round1','round2','final_round','fight','versus','angel','treelau','ceo','malo']) SFX_FILES['a_'+k]='sfx/ann/'+k+'.mp3';
+for(const k of ['round1','round2','final_round','final_round2','fight','versus','angel','treelau','ceo','malo']) SFX_FILES['a_'+k]='sfx/ann/'+k+'.mp3';
 const BPM=90, STEP=60/BPM/4;
 const BASS=[45,0,0,45,0,0,48,0,45,0,0,43,0,0,40,43, 41,0,0,41,0,0,45,0,41,0,0,40,0,43,0,40];
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -3106,9 +3106,13 @@ function phaseLogic(){
   if(game.phase==='intro'){
     if(game.glitch&&game.glitch.t<GL_END) return;   /* the world is still glitching into the rooftop: ROUND 1 waits */
     game.pt++;
-    if(game.pt===8){ const fin=a.rounds===1&&b.rounds===1; if(!demo){ announce(fin?'FINAL ROUND':`ROUND ${game.round}`,{max:62,size:fin?0.8:1}); ann(fin?'final_round':'round'+game.round,fin?'Final round':`Round ${game.round}`,false,1.1);} }
-    if(game.pt===78){ if(!demo){ announce('FIGHT!',{max:40,c1:'#fff',c2:'#ffd25a',c3:'#ff5a3d'}); ann('fight','Fight!'); } }
-    if(game.pt>=(demo?20:96)) game.phase='fight';
+    if(game.pt===8){ const fin=a.rounds===1&&b.rounds===1; game.introX=0; if(!demo){ announce(fin?'FINAL ROUND':`ROUND ${game.round}`,{max:62,size:fin?0.8:1});
+      /* final round: now and then TreeLau's "Well… I guess this is the final round" instead of the plain call; the intro waits for it (never online, so both players stay in step) */
+      const alt=fin&&!NET.on&&AU.buf['a_final_round2']&&Math.random()<0.5;
+      if(alt){ const d=ann('final_round2','Final round',false,1); game.introX=Math.max(0,Math.ceil(d*60)+16-70); }
+      else ann(fin?'final_round':'round'+game.round,fin?'Final round':`Round ${game.round}`,false,1.1);} }
+    if(game.pt===78+(game.introX||0)){ if(!demo){ announce('FIGHT!',{max:40,c1:'#fff',c2:'#ffd25a',c3:'#ff5a3d'}); ann('fight','Fight!'); } }
+    if(game.pt>=(demo?20:96+(game.introX||0))) game.phase='fight';
   } else if(game.phase==='fight'){
     bossChorus();
     if(++game.tc>=54){ game.tc=0; game.timer--; if(game.timer===30&&game.stage&&game.stage.id==='quarter') heliStart(); if(game.timer<=0){ game.timer=0; timeUp(); } }

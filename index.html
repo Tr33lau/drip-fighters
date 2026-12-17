@@ -1397,7 +1397,7 @@ const SFX_FILES={punch:'sfx/punch.mp3', throw:'sfx/throw.mp3', block:'sfx/block.
 for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','heavy3','heavy4','bigHit','swish1','swish2','swish3','bodyfall1','bodyfall2','land1','land2','landFlip','slam','gunshot']) SFX_FILES[k]='sfx/'+k+'.mp3';
 /* fighters' own voices (recorded by the real person): attack grunts, special/super shout, getting hit, K.O., round lost, defeat, victory */
 const VSET={attack:['attack1','attack2','attack3','punch'],special:'combo',big:'super',hit:['hit1','hit2','hit3'],ko:'ko',roundLost:'round_lost',defeat:'defeat',victory:'victory_cutscene'};
-const VOICE={fresh:VSET,angel:VSET};
+const VOICE={fresh:VSET,angel:{...VSET,hit:['hit1','hit2']}};
 for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat())) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
 /* PREVIEW: TreeLau's fighting-game voice set (Higgsfield, studio-style, not cloned), loaded straight from Higgsfield's storage until the files are added to the repo */
 { const CF='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261217_';

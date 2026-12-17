@@ -1396,14 +1396,20 @@ const SFX_FILES={punch:'sfx/punch.mp3', throw:'sfx/throw.mp3', block:'sfx/block.
 /* recorded fight sounds (cut from the user's fight pack): light punches, kicks, heavy hits, the super's big hit, and swishes for quick steps and flips */
 for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','heavy3','heavy4','bigHit','swish1','swish2','swish3','bodyfall1','bodyfall2','land1','land2','landFlip','slam','gunshot']) SFX_FILES[k]='sfx/'+k+'.mp3';
 /* fighters' own voices (recorded by the real person): attack grunts, special/super shout, getting hit, K.O., round lost, defeat, victory */
-const VOICE={fresh:{attack:['attack1','attack2','attack3','punch'],special:'combo',big:'super',hit:['hit1','hit2','hit3'],ko:'ko',roundLost:'round_lost',defeat:'defeat',victory:'victory_cutscene'}};
+const VSET={attack:['attack1','attack2','attack3','punch'],special:'combo',big:'super',hit:['hit1','hit2','hit3'],ko:'ko',roundLost:'round_lost',defeat:'defeat',victory:'victory_cutscene'};
+const VOICE={fresh:VSET,angel:VSET};
 for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat())) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
 /* PREVIEW: TreeLau's fighting-game voice set (Higgsfield, studio-style, not cloned), loaded straight from Higgsfield's storage until the files are added to the repo */
 { const CF='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261217_';
   const G={attack1:'035028_e12fc7db-1b4d-4de3-a204-6e20b2664809',attack2:'035027_e596d6b0-f2f2-4ff3-ad40-1dfcfb4bf4b5',attack3:'035027_aeb22e81-4d2e-41d1-bc51-1454e3502d5d',punch:'035027_3db1c3fe-04f1-4400-8696-e13d1004634d',
     combo:'035028_86c403c5-079a-4228-af05-3b7a7b23b055',super:'035129_4c98d773-493f-4614-a6f0-c0f58d69239d',hit1:'035130_2390740e-0fb7-452b-8f12-aec80510f0a1',hit2:'035028_f00a26d9-30ce-4284-b903-3614a4c64033',
     hit3:'035130_26e0dea4-8000-402f-b372-5a53d25acdb5',ko:'034255_25fb2a76-02ee-415c-b683-1195ee5ecedc',round_lost:'035129_82fc7c6a-1cc1-4911-8e17-6a0bd7d8f192',defeat:'035132_4d444241-706e-4fe3-9d09-04bfe5540c8f',victory_cutscene:'035130_d478c8e9-c403-4157-9f1c-186bcd90774e'};
-  for(const [k,f] of Object.entries(G)) SFX_FILES['v_fresh_'+k]=CF+f+'.wav'; }
+  for(const [k,f] of Object.entries(G)) SFX_FILES['v_fresh_'+k]=CF+f+'.wav';
+  /* Angel: generated from her own vocals */
+  const A={attack1:'041635_a8dbaa1d-b9ab-417b-a765-be79fc7c643f',attack2:'041635_50000534-1b24-403e-acb6-05e64ddf88a0',attack3:'041635_327084ec-4dc2-4c25-8042-300c3eecbbcf',punch:'041635_0a81c8ca-7248-45bd-b599-dbcd94bf9f8c',
+    combo:'041635_4e655d51-4a33-47f6-9181-f18c83d71c65',super:'041635_5abe5b2f-ccc2-4a2e-b3b8-0a0bac7d578c',hit1:'041636_fdd22f59-e969-466e-aa4b-29d93c4beeb0',hit2:'041636_462a3a5d-0a7f-457a-9d19-b90795b28ef5',
+    hit3:'041737_53d3162d-dcc9-43b9-bf6e-8ba42bda26c7',ko:'041737_993799b9-f999-4bd7-a3a2-a5fb33952065',round_lost:'041737_9ef07e3a-ac91-460f-a837-327c397eaa89',defeat:'041737_c2ebdfc5-159c-490e-bac1-ffa64683365c',victory_cutscene:'041741_7e6a7b2e-fc51-4622-a78c-0014d95f6c8b'};
+  for(const [k,f] of Object.entries(A)) SFX_FILES['v_angel_'+k]=CF+f+'.wav'; }
 function voice(f,kind,force){ const v=f&&f.ch&&VOICE[f.ch.id]; if(!v||!sfxOK()) return; const t=game.tick;
   if(!force&&t-(f.vT??-999)<(kind==='hit'?14:8)) return; let k=v[kind]; if(!k) return;
   if(Array.isArray(k)) k=k[Math.floor(Math.random()*k.length)]; f.vT=t; playBuf('v_'+f.ch.id+'_'+k,0.6,1,true); }

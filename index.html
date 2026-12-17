@@ -4562,7 +4562,7 @@ function ensureFighter(ch){
 /* Safari on a Mac has the same limit as on iPhones: with both fighters' sheets held as bitmaps, a fighter can blink out for a few frames */
 const SAFARI=/^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);
 async function warmSheets(chs){
-  if(window.createImageBitmap&&!IOS&&!PHONE&&!SAFARI) for(const ch of chs) if(ch&&ch.atlas&&!ch._imgs){   /* not on iPhones: with two fighters' worth of sheets held as bitmaps, Safari runs short of memory and some draws come out blank (a fighter vanishes for a frame) */   /* fully unpacked copies: the browser can't quietly drop these mid-fight and unpack them again (that was a stall when a move hopped to another sheet) */
+  if(window.createImageBitmap&&!IOS&&!PHONE&&!SAFARI&&!/[?&]nobitmap/.test(location.search)) for(const ch of chs) if(ch&&ch.atlas&&!ch._imgs){   /* not on iPhones: with two fighters' worth of sheets held as bitmaps, Safari runs short of memory and some draws come out blank (a fighter vanishes for a frame) */   /* fully unpacked copies: the browser can't quietly drop these mid-fight and unpack them again (that was a stall when a move hopped to another sheet) */
     const src=ch.atlas; try{ const bm=await Promise.all(src.map(im=>im&&im.naturalWidth?createImageBitmap(im):im)); if(ch.atlas===src){ ch._imgs=src; ch.atlas=bm; } }catch(e){} }
   const ims=[]; for(const ch of chs) if(ch&&ch.atlas) for(const im of ch.atlas) if(im&&!ims.includes(im)) ims.push(im);
   await Promise.all(ims.map(im=>im.decode?im.decode().catch(()=>{}):null));

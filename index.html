@@ -1399,7 +1399,6 @@ for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','he
 const VSET={attack:['attack1','attack2','attack3','punch'],special:'combo',big:'super',hit:['hit1','hit2','hit3'],ko:'ko',roundLost:'round_lost',defeat:'defeat',victory:'victory_cutscene'};
 const VOICE={fresh:{...VSET,hit:['hit1','hit2'],defeat:null},angel:{...VSET,hit:['hit1','hit2'],defeat:null},boss:{...VSET,attack:['attack1','attack2','attack3'],hit:['hit1','hit2'],defeat:null},nola:{...VSET,special:null,big:null,defeat:null}};
 for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat().filter(Boolean))) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
-for(const [k,f] of Object.entries(ANN)) if(!/^[A-Z]/.test(f)) SFX_FILES['a_'+k]=ANN_CF+f+'.wav';
 /* PREVIEW: TreeLau's fighting-game voice set (Higgsfield, studio-style, not cloned), loaded straight from Higgsfield's storage until the files are added to the repo */
 { const CF='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261217_';
   const G={attack1:'035028_e12fc7db-1b4d-4de3-a204-6e20b2664809',attack2:'035027_e596d6b0-f2f2-4ff3-ad40-1dfcfb4bf4b5',attack3:'035027_aeb22e81-4d2e-41d1-bc51-1454e3502d5d',punch:'035027_3db1c3fe-04f1-4400-8696-e13d1004634d',
@@ -1543,6 +1542,7 @@ function ann(k,fallback,force,rate=1){
   if(fallback) say(fallback,force); return 0;
 }
 function annName(ch){ return ch&&ANN_NAME[ch.id]; }
+for(const [k,f] of Object.entries(ANN)) SFX_FILES['a_'+k]=ANN_CF+f+'.wav';
 const BPM=90, STEP=60/BPM/4;
 const BASS=[45,0,0,45,0,0,48,0,45,0,0,43,0,0,40,43, 41,0,0,41,0,0,45,0,41,0,0,40,0,43,0,40];
 const mtof=m=>440*Math.pow(2,(m-69)/12);

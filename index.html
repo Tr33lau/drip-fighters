@@ -1397,7 +1397,7 @@ const SFX_FILES={punch:'sfx/punch.mp3', throw:'sfx/throw.mp3', block:'sfx/block.
 for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','heavy3','heavy4','bigHit','swish1','swish2','swish3','bodyfall1','bodyfall2','land1','land2','landFlip','slam','gunshot']) SFX_FILES[k]='sfx/'+k+'.mp3';
 /* fighters' own voices (recorded by the real person): attack grunts, special/super shout, getting hit, K.O., round lost, defeat, victory */
 const VSET={attack:['attack1','attack2','attack3','punch'],special:'combo',big:'super',hit:['hit1','hit2','hit3'],ko:'ko',roundLost:'round_lost',defeat:'defeat',victory:'victory_cutscene'};
-const VOICE={fresh:{...VSET,hit:['hit1','hit2'],defeat:null},angel:{...VSET,hit:['hit1','hit2'],defeat:null},boss:{...VSET,attack:['attack1','attack2','attack3'],hit:['hit1','hit2'],defeat:null},nola:{...VSET,special:null,big:null,defeat:null}};
+const VOICE={fresh:{...VSET,hit:['hit1','hit2'],defeat:null,victory:null},angel:{...VSET,hit:['hit1','hit2'],defeat:null},boss:{...VSET,attack:['attack1','attack2','attack3'],hit:['hit1','hit2'],defeat:null},nola:{...VSET,special:null,big:null,defeat:null}};
 for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat().filter(Boolean))) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
 /* PREVIEW: TreeLau's fighting-game voice set (Higgsfield, studio-style, not cloned), loaded straight from Higgsfield's storage until the files are added to the repo */
 { const CF='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261217_';
@@ -1426,7 +1426,7 @@ for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(
   for(const [ch,m] of Object.entries(TR)) for(const [k,id] of Object.entries(m)) SFX_FILES['v_'+ch+'_'+k]=UP+id+'.mp3'; }
 function voice(f,kind,force){ const v=f&&f.ch&&VOICE[f.ch.id]; if(!v||!sfxOK()) return; const t=game.tick;
   if(!force&&t-(f.vT??-999)<(kind==='hit'?14:8)) return; let k=v[kind]; if(!k) return;
-  if(Array.isArray(k)) k=k[Math.floor(Math.random()*k.length)]; f.vT=t; playBuf('v_'+f.ch.id+'_'+k,0.6,1,true); }
+  if(Array.isArray(k)) k=k[Math.floor(Math.random()*k.length)]; f.vT=t; const b=AU.buf['v_'+f.ch.id+'_'+k]; return playBuf('v_'+f.ch.id+'_'+k,0.6,1,true)&&b?b.duration:0; }
 const SFX_LAST={};
 function sfxPick(base,n){ let i=1+Math.floor(Math.random()*n); if(n>1&&i===SFX_LAST[base]) i=i%n+1; SFX_LAST[base]=i; return base+i; }   /* a different take each time, never the same one twice in a row */   /* oowee: Drip God's voice on Drip Splash */
 /* voice clips: cut the silence before the sound (so a grunt lands with the move, not late), trim trailing silence, and fade the edges so nothing clicks */
@@ -1545,13 +1545,15 @@ const ANN={round1:'161858_fdb11f9a-0a53-49c8-8494-6e467c4c1f65',round2:'161109_3
   draco:'161511_21e1f67d-bdbb-499b-b49c-46e45bdb5a33',big_draco:'161510_e1e6da3c-cd97-4d6c-a1ae-e48d16a1d093',drip_god:'161511_007525fd-c5a8-4059-9aa6-16a80d5c439f',
   draco_wins:'161638_cdafcba0-8ddd-4bf5-9c89-4639865dfefb',big_draco_wins:'161638_9ef362fc-13ba-468e-af8c-3463643a3c21',drip_god_wins:'161638_2d511ea6-f2d8-4545-b726-b328a407fa9b'};
 const ANN_NAME={angel:'angel',nola:'malo',boss:'ceo',fresh:'treelau',draco:'draco',odraco:'big_draco',drip:'drip_god'};
-let annSrc=null;
+let annSrc=null, annUntil=0;
+/* Fighter lines that would talk over the announcer wait until it has finished (plus a short breath). */
+function afterAnn(fn,pad=150){ const d=Math.max(0,annUntil-performance.now())+pad; return setTimeout(fn,d); }
 function ann(k,fallback,force,rate=1){
   if(NET.resim) return 0;
   const b=AU.buf['a_'+k];
   if(b&&AU.ctx&&settings.sound&&(force||game.mode!=='demo')){
     try{ speechSynthesis.cancel(); }catch(e){} try{ annSrc&&annSrc.stop(); }catch(e){}
-    const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); s.buffer=b; s.playbackRate.value=rate; g.gain.value=1.0; s.connect(g); g.connect(AU.sfx); s.start(); annSrc=s;
+    const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); s.buffer=b; s.playbackRate.value=rate; g.gain.value=1.0; s.connect(g); g.connect(AU.sfx); s.start(); annSrc=s; annUntil=performance.now()+b.duration/rate*1000;
     return b.duration/rate;
   }
   if(fallback) say(fallback,force); return 0;
@@ -2812,7 +2814,7 @@ function applyHit(att,def,h,isProj,pt){
 function koFighter(def,att,superKO){
   def.hp=0; def.setState('ko'); def.move=null; def.vy=10; def.airVy0=10; def.vx=Math.sign(def.x-att.x)*5.5||att.face*5.5; def.y=Math.max(def.y,1); def.koLanded=false;
   if(game.phase==='ko') return;
-  voice(def,'ko',true);
+  def.vKoDur=voice(def,'ko',true)||0;
   const fin=att.rounds>=1||!!game.surv; game.koFinal=fin;   /* the blow that wins the match */
   game.phase='ko'; game.pt=0; game.koVictim=def; game.winner=att; game.stop=fin?36:26; game.shake=16; game.hype=1;
   if(game.mode!=='demo'){ const hx=def.x, hy=def.y+def.ch.h*0.6;
@@ -2820,7 +2822,7 @@ function koFighter(def,att,superKO){
     KOFX.rings=[{x:hx,y:hy,t:0,d:0,max:22,R:fin?340:260,c:'#ffffff'},{x:hx,y:hy,t:0,d:5,max:24,R:fin?420:320,c:superKO?att.ch.color:'#ffd25a'}];
     camZoom(fin?1.6:1.4,def,fin?game.stop+(96*3/4|0):game.stop+44,0.2); }
   game.koFlash=superKO?{c:att.ch.color,t:30}:{c:'#ffffff',t:10};
-  sfx.ko(); announce('K.O.',{c1:'#fff',c2:'#ff5a5a',c3:'#8a0f1f',max:120}); { const dbl=def.opp&&def.opp.hp<=0; ann(dbl?'double_ko':'ko',dbl?'Double K.O.':'K.O.'); }
+  sfx.ko(); announce('K.O.',{c1:'#fff',c2:'#ff5a5a',c3:'#8a0f1f',max:120}); { const dbl=def.opp&&def.opp.hp<=0, k=dbl?'double_ko':'ko', fb=dbl?'Double K.O.':'K.O.', wait=Math.min(def.vKoDur||0,0.9); if(wait>0.05) setTimeout(()=>ann(k,fb),wait*1000+40); else ann(k,fb); }
   if(superKO) confetti(def.x,def.y+80,[att.ch.color,'#fff','#f2c14e'],50);
 }
 function resolvePush(a,b){
@@ -3102,7 +3104,6 @@ function phaseLogic(){
   if(game.phase==='intro'){
     if(game.glitch&&game.glitch.t<GL_END) return;   /* the world is still glitching into the rooftop: ROUND 1 waits */
     game.pt++;
-    if(game.pt===30&&game.rlPend){ voice(game.rlPend,'roundLost',true); game.rlPend=null; }
     if(game.pt===8){ const fin=a.rounds===1&&b.rounds===1; if(!demo){ announce(fin?'FINAL ROUND':`ROUND ${game.round}`,{max:62,size:fin?0.8:1}); ann(fin?'final_round':'round'+game.round,fin?'Final round':`Round ${game.round}`,false,1.1);} }
     if(game.pt===78){ if(!demo){ announce('FIGHT!',{max:40,c1:'#fff',c2:'#ffd25a',c3:'#ff5a3d'}); ann('fight','Fight!'); } }
     if(game.pt>=(demo?20:96)) game.phase='fight';
@@ -3115,11 +3116,14 @@ function phaseLogic(){
       w.move=null; w.setState('win'); w.vx=0;
       if(game.koVictim&&game.koVictim.state!=='ko') game.koVictim.setState('lose');
       if(!demo&&w.hp===w.ch.hp){ announce('PERFECT',{max:90,c1:'#fff',c2:'#7df0ff',c3:'#2a7ad1'}); ann('perfect','Perfect'); }
+      if(!demo&&!game.surv&&w.rounds<1){ const L=game.F.find(f=>f!==w); if(L) afterAnn(()=>{ if(game.F&&game.F.includes(L)) voice(L,'roundLost',true); },250); }
     }
     if(game.pt>=210&&winDone(w)) endRound();
   } else if(game.phase==='over'){
-    if(game.pt===18&&game.vPend){ voice(game.vPend.L,'defeat',true); voice(game.vPend.w,'victory',true); game.vPend=null; }
-    if(game.pt===60){ if(demo) startDemo(); else onMatchEnd(game.matchWinner); }
+    if(game.pt===18&&game.vPend){ const {L,w}=game.vPend; game.vPend=null; game.overHold=performance.now()+600;
+      afterAnn(()=>{ const d1=voice(L,'defeat',true)||0; const go=()=>{ const d2=voice(w,'victory',true)||0; game.overHold=performance.now()+d2*1000+250; };
+        if(d1>0){ game.overHold=performance.now()+d1*1000+600; setTimeout(go,d1*1000+120); } else go(); }); }
+    if(game.pt>=60&&!game.overDone&&(demo||NET.on||performance.now()>=(game.overHold||0))){ game.overDone=true; if(demo) startDemo(); else onMatchEnd(game.matchWinner); }
   }
 }
 /* Victory clips (A.win): one group frame per 2 frames of the 24 fps clip, played a touch faster than real speed (0.22 a tick; real speed is 0.2).
@@ -3137,8 +3141,8 @@ function endRound(){
   if(w) w.rounds++;
   const [a,b]=game.F;
   if(w&&game.mode==='survival') w.rounds=2;   /* survival: one round per opponent */
-  if(w&&w.rounds>=2){ game.phase='over'; game.pt=0; game.matchWinner=w; game.vPend={w,L:w===a?b:a}; if(game.mode!=='demo'){ { const nk=annName(w.ch); if(nk&&AU.buf['a_'+nk+'_wins']) ann(nk+'_wins',null); else say(`${w.ch.speak||w.ch.name} wins`); } announce(`${w.ch.name} WINS`,{max:80,size:0.7}); } return; }
-  if(game.round>=5&&!w){ const ww=a.hp>=b.hp?a:b; ww.rounds=2; game.phase='over'; game.pt=0; game.matchWinner=ww; return; }
+  if(w&&w.rounds>=2){ game.phase='over'; game.pt=0; game.overDone=false; game.overHold=0; game.matchWinner=w; game.vPend={w,L:w===a?b:a}; if(game.mode!=='demo'){ { const nk=annName(w.ch); if(nk&&AU.buf['a_'+nk+'_wins']) ann(nk+'_wins',null); else say(`${w.ch.speak||w.ch.name} wins`); } announce(`${w.ch.name} WINS`,{max:80,size:0.7}); } return; }
+  if(game.round>=5&&!w){ const ww=a.hp>=b.hp?a:b; ww.rounds=2; game.phase='over'; game.pt=0; game.overDone=false; game.overHold=0; game.matchWinner=ww; return; }
   game.round++; resetRound(); game.rlPend=w?(w===a?b:a):null;
 }
 

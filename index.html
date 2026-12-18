@@ -4018,8 +4018,8 @@ function prepMatch(c1,c2,direct){
 }
 /* ---- VS screen (2026 look) ---- */
 const FO_URL='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/';
-const FACEOFF={fresh:'42a360cd-e637-4161-ba19-3cb336fbc8de',nola:'b293af48-c082-4491-8fc6-17ec018b086a',angel:'cca25ddc-fcda-47d5-b475-764ff9ad5962',boss:'f47d9673-0f09-44e9-8051-9564da0800dc',
-  draco:'92703d54-8698-4b31-840c-50bfbb941f25',drip:'507c0864-be7f-48f3-85f5-8e97081a88f2',odraco:'cdb3fc2c-e9e3-4a1d-898f-b45b348fabea'};
+const FACEOFF={fresh:'e198f433-cb5f-4aad-aba3-0ace55a18b83',nola:'2fe35771-46d0-4f17-bef3-3d14a6a91c3f',angel:'7b385802-7155-4ed4-a11f-71f2181c6279',boss:'4161153b-b5b9-437b-b526-aa9ec2197465',
+  draco:'fa435ce3-e95e-4e12-9190-6fd5e1331609',drip:'bcb1a0af-f4e7-452c-9433-1f82ff525268',odraco:'a8e482f7-c1f3-4c30-af7f-ace1f03fe93e'};   /* game-style face-off portraits */
 const faceSrc=ch=>FACEOFF[ch.id]?FO_URL+FACEOFF[ch.id]+'.webp':artSrc(ch);
 const VX_BG={block:1,crank:1,quarter:1,arcade:1,roof:1,gym:1};
 const vxBg=ch=>VX_BG[ch.stage]?`url("stages3d/${ch.stage}/base.webp")`:'url("sprites/ic_selbg.webp")';

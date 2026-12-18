@@ -1509,8 +1509,8 @@ for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','he
 const VSET={attack:['attack1','attack2','attack3','punch'],special:'combo',big:'super',hit:['hit1','hit2','hit3'],ko:'ko',roundLost:'round_lost',defeat:'defeat',victory:'victory_cutscene'};
 const VOICE={fresh:{...VSET,hit:['hit1','hit2'],defeat:null,victory:null},angel:{...VSET,hit:['hit1','hit2'],defeat:null},boss:{...VSET,attack:['attack1','attack2','attack3'],hit:['hit1','hit2'],defeat:null},nola:{...VSET,special:null,big:null,defeat:null},
   /* Draco, Drip God, Big Draco: voices pulled from their own animation clips (music and effects removed) */
-  drip:{attack:['attack1','attack2','attack3']},draco:{attack:['attack1','attack2']},odraco:{attack:['attack1','attack2','attack3'],special:'combo',victory:'victory_cutscene'}};
-for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat().filter(Boolean))) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
+  drip:{always:1,attack:['attack1','attack2'],big:'attack1',hit:['hit1']},draco:{always:1,attack:['attack1','attack2'],special:'attack2',big:'attack1'},odraco:{always:1,attack:['attack1','attack2'],special:'combo',big:'combo',hit:['hit1','hit2','hit3'],victory:'victory_cutscene'}};
+for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat().filter(x=>typeof x==='string'))) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
 /* PREVIEW: TreeLau's fighting-game voice set (Higgsfield, studio-style, not cloned), loaded straight from Higgsfield's storage until the files are added to the repo */
 { const CF='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261217_';
   const G={attack1:'035028_e12fc7db-1b4d-4de3-a204-6e20b2664809',attack2:'035027_e596d6b0-f2f2-4ff3-ad40-1dfcfb4bf4b5',attack3:'035027_aeb22e81-4d2e-41d1-bc51-1454e3502d5d',punch:'035027_3db1c3fe-04f1-4400-8696-e13d1004634d',
@@ -2681,7 +2681,7 @@ class Fighter{
     { const k=m.kind, heavy=k==='kick'||k==='sweep'||k==='akick'||k==='cpunch';   /* the same kick over and over goes stale: weaker, slower to recover, barely pushes on block (so it can be punished) */
       this.stale=(heavy&&this.lastKick===k&&game.tick-this.lastKickT<180)?(this.stale||0)+1:0; if(heavy){ this.lastKick=k; this.lastKickT=game.tick; } else if(k!=='dash') this.stale=0; }
     this.move=m; this.mt=0; this.state='attack'; this.t=0; this.hitIds.clear(); this.moveHit=false; this.moveBlocked=false; this.moveSerial++;
-    if(game.phase==='fight'&&m.kind!=='dash'&&m.kind!=='counter'){ if(m===this.moves.super) voice(this,'big',true); else if(m===this.moves.special) voice(this,'special',true); else if(Math.random()<((m.kind==='punch'||m.kind==='apunch'||m.kind==='cpunch')?0.34:0.67)) voice(this,'attack'); }   /* light attacks grunt about 1 in 3, heavy about 2 in 3 */
+    if(game.phase==='fight'&&m.kind!=='dash'&&m.kind!=='counter'){ if(m===this.moves.super) voice(this,'big',true); else if(m===this.moves.special) voice(this,'special',true); else if((VOICE[this.ch.id]||{}).always||Math.random()<((m.kind==='punch'||m.kind==='apunch'||m.kind==='cpunch')?0.34:0.67)) voice(this,'attack'); }   /* light attacks grunt about 1 in 3, heavy about 2 in 3 */
     if(m.kind!=='dash'&&this.ctrl instanceof Human&&game.phase==='fight'){ const bt=beatNow(); if(bt&&Math.abs(bt.d)<=beatWin(bt.per)){ this.onBeat=this.moveSerial; this.beatT=45; } }   /* thrown on the beat */ this.landed=false; this.slam=false;
     if(!m.air&&!m.keepAir&&this.y<=0) this.vx=0;
     if(m.start) m.start(this);

@@ -2981,7 +2981,7 @@ function finStep(a,b,ia,ib){
     if(press&&F.t>10){ F.st='a'; sfx.superFlash(); game.koFlash={c:'#ffffff',t:8}; padRumble(0.8,200);
       finVideo(F.F.a,()=>{   /* back in the fight: code everywhere, the loser throws his last punch in slow motion, right at him */
         F.st='lunge'; F.lt=0; finPreload(F.F.b);
-        d.face=-W.face; d.x=clamp(W.x+W.face*((W.ch.bw+d.ch.bw)/2+86),40,STAGE_W-40); d.y=0; d.vx=0; W.vx=0; W.move=null; W.setState('idle');
+        d.face=-W.face; d.x=clamp(W.x+W.face*((W.ch.bw+d.ch.bw)/2+150),40,STAGE_W-40); d.y=0; d.vx=0; W.vx=0; W.move=null; W.setState('idle');
         const m=d.moves.jab3||d.moves.jab2||d.moves.jab; d.stun=0; d.setState('idle'); if(m) d.startMove(m);
         W.finAnim={g:F.F.dodge,t0:game.tick,rate:0.35};   /* his bullet-time lean-back, in the fight */
         slowMo(0.2,140); camZoom(1.35,W,150,0.12); });
@@ -3000,7 +3000,7 @@ function finStep(a,b,ia,ib){
 }
 function finLand(){ const F=game.fin, d=F.def, W=F.att; game.fin=null; game.finDone=true; game.phase='fight'; game.slow=null;
   /* cut back on the impact: he's at full stretch on the punch from the clip, and the loser takes it */
-  d.move=null; d.setState('idle'); d.face=-W.face; d.x=clamp(W.x+W.face*((W.ch.bw+d.ch.bw)/2+40),40,STAGE_W-40);
+  d.move=null; d.setState('idle'); d.face=-W.face; d.x=clamp(W.x+W.face*((W.ch.bw+d.ch.bw)/2+120),40,STAGE_W-40);
   if(!W.finAnim){ const m=W.moves.jab3||W.moves.kick||W.moves.jab; if(m){ W.startMove(m); W.mt=(m.su||4)+1; } }   /* no finisher sprites: a plain punch */
   koFighter(d,W,true); d.vx=W.face*14; d.vy=14; d.airVy0=14;
   game.stop=Math.max(game.stop,34); game.shake=26; sfx.hit(true,true,false,true);

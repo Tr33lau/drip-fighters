@@ -1475,8 +1475,11 @@ function audioInit(){
   for(const ev of ['touchend','pointerup','click','keydown']) addEventListener(ev,()=>{ if(c.state!=='running') audioWake(); },{capture:true,passive:true});
   AU.master=c.createGain(); AU.master.gain.value=settings.sound?0.9:0; AU.master.connect(c.destination);
   const comp=c.createDynamicsCompressor(); comp.threshold.value=-12; comp.ratio.value=4; comp.connect(AU.master); AU.comp=comp;
-  AU.sfx=c.createGain(); AU.sfx.gain.value=0.85; AU.sfx.connect(comp);
-  AU.mus=c.createGain(); AU.mus.gain.value=settings.music?0.3:0; AU.mus.connect(AU.master);
+  /* duck buses: while the announcer talks, music and everything else (hits, fighters' voices) dip so the call is always heard */
+  AU.sfxDuck=c.createGain(); AU.sfxDuck.connect(comp); AU.musDuck=c.createGain(); AU.musDuck.connect(AU.master);
+  AU.ann=c.createGain(); AU.ann.gain.value=1.1; AU.ann.connect(comp);
+  AU.sfx=c.createGain(); AU.sfx.gain.value=0.85; AU.sfx.connect(AU.sfxDuck);
+  AU.mus=c.createGain(); AU.mus.gain.value=settings.music?0.3:0; AU.mus.connect(AU.musDuck);
   const len=c.sampleRate; const b=c.createBuffer(1,len,c.sampleRate); const d=b.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; AU.noise=b;
   AU.step=0; AU.next=c.currentTime+0.15; AU.timer=setInterval(musicTick,25);
   loadSong(); loadSfx();
@@ -1553,11 +1556,13 @@ function ann(k,fallback,force,rate=1){
   const b=AU.buf['a_'+k];
   if(b&&AU.ctx&&settings.sound&&(force||game.mode!=='demo')){
     try{ speechSynthesis.cancel(); }catch(e){} try{ annSrc&&annSrc.stop(); }catch(e){}
-    const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); s.buffer=b; s.playbackRate.value=rate; g.gain.value=1.0; s.connect(g); g.connect(AU.sfx); s.start(); annSrc=s; annUntil=performance.now()+b.duration/rate*1000;
+    const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); s.buffer=b; s.playbackRate.value=rate; g.gain.value=1.0; s.connect(g); g.connect(AU.ann||AU.sfx); s.start(); annSrc=s; annUntil=performance.now()+b.duration/rate*1000; annDuck(b.duration/rate);
     return b.duration/rate;
   }
   if(fallback) say(fallback,force); return 0;
 }
+function annDuck(dur){ if(!AU.sfxDuck) return; const t=AU.ctx.currentTime;
+  for(const [n,lo] of [[AU.musDuck,0.3],[AU.sfxDuck,0.4]]){ const g=n.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.setTargetAtTime(lo,t,0.03); g.setTargetAtTime(1,t+dur,0.18); } }
 function annName(ch){ return ch&&ANN_NAME[ch.id]; }
 for(const [k,f] of Object.entries(ANN)) SFX_FILES['a_'+k]=ANN_CF+f+'.wav';
 /* TreeLau's own announcer takes (his recordings): these lines use his voice; the rest keep the generated announcer */

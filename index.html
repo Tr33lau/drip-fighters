@@ -505,6 +505,8 @@ body.gp :focus{outline:3px solid #fff !important;outline-offset:3px}
 .vx-fig::before{content:'';position:absolute;left:-10%;right:-10%;bottom:0;height:85%;background:radial-gradient(50% 55% at 50% 55%,var(--gc) 0%,transparent 70%);opacity:.55}
 .vx-l .vx-fig{--gc:var(--c1)}.vx-r .vx-fig{--gc:var(--c2)}
 .vx.in .vx-fig{animation:vxFigIn .7s .2s cubic-bezier(.16,1,.3,1) both,vxPush 6s .2s linear both;will-change:transform,opacity}
+.vx.in .vx-fig img{animation:vxBreath 1.6s ease-in-out infinite alternate;transform-origin:50% 100%;will-change:transform}
+.vx.in .vx-r .vx-fig img{animation-name:vxBreathR}
 .vx-plate{position:absolute;bottom:7%;display:flex;flex-direction:column;gap:2px;opacity:0;z-index:2}
 .vx-l .vx-plate{left:5%;align-items:flex-start}.vx-r .vx-plate{right:5%;align-items:flex-end}
 .vx.in .vx-plate{animation:vxPlate .5s .45s cubic-bezier(.16,1,.3,1) both}
@@ -575,6 +577,8 @@ body.gp :focus{outline:3px solid #fff !important;outline-offset:3px}
 @keyframes vxTypeR{from{transform:translateX(8%)}to{transform:translateX(30%)}}
 @keyframes vxFigIn{from{opacity:0;transform:translateY(4%) scale(1.18)}to{opacity:1;transform:none}}
 @keyframes vxPush{from{scale:1}to{scale:1.07}}
+@keyframes vxBreath{from{transform:translateY(0) scaleY(1)}to{transform:translateY(.6%) scaleY(.988)}}
+@keyframes vxBreathR{from{transform:scaleX(-1) translateY(0) scaleY(1)}to{transform:scaleX(-1) translateY(.6%) scaleY(.988)}}
 @keyframes vxPlate{from{opacity:0;transform:translateY(30%)}to{opacity:1;transform:none}}
 @keyframes vxSeam{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}
 @keyframes vxSlam{0%{opacity:0;transform:translate(-50%,-50%) scale(4) rotate(-10deg)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
@@ -4029,8 +4033,7 @@ function vxSetup(c1,c2){
     $('vsNm'+n).textContent=nm; $('vxFn'+n).textContent=nm; $('vxSub'+n).textContent=c.sub||''; $('vxFs'+n).textContent=c.sub||'';
     $('vxTag'+n).textContent=c.style||''; $('vxType'+n).textContent=(nm+' ').repeat(6);
     const pf=$('vxPf'+n); pf.src=faceSrc(c); pf.onerror=()=>{ pf.onerror=null; pf.src=artSrc(c); };
-    const idle=SEL_IDLE[c.id]&&!skinFor(c), cv=$('vxCv'+n), im=$('vsImg'+n);
-    vx.ids[i]=idle?c.id:null; vx.k[i]=-1; cv.hidden=!idle; im.hidden=!!idle; if(!idle) im.src=vxFigSrc(c); else selIdleSheet(c.id); });
+    const cv=$('vxCv'+n), im=$('vsImg'+n); vx.ids[i]=null; cv.hidden=true; im.hidden=false; im.src=vxFigSrc(c); });
 }
 function vxDraw(now){
   if(current!=='vs'){ vx.raf=0; return; }
@@ -4716,11 +4719,11 @@ function ensureFighter(ch){
 const SAFARI=/^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);
 async function warmSheets(chs){
   if(window.createImageBitmap&&!IOS&&!PHONE&&!SAFARI&&!/[?&]nobitmap/.test(location.search)) for(const ch of chs) if(ch&&ch.atlas&&!ch._imgs){   /* not on iPhones: with two fighters' worth of sheets held as bitmaps, Safari runs short of memory and some draws come out blank (a fighter vanishes for a frame) */   /* fully unpacked copies: the browser can't quietly drop these mid-fight and unpack them again (that was a stall when a move hopped to another sheet) */
-    const src=ch.atlas; try{ const bm=await Promise.all(src.map(im=>im&&im.naturalWidth?createImageBitmap(im):im)); if(ch.atlas===src){ ch._imgs=src; ch.atlas=bm; } }catch(e){} }
+    const src=ch.atlas; try{ const bm=[]; for(const im of src){ bm.push(im&&im.naturalWidth?await createImageBitmap(im):im); await new Promise(r=>setTimeout(r,0)); } if(ch.atlas===src){ ch._imgs=src; ch.atlas=bm; } }catch(e){} }   /* one sheet at a time, so the VS screen never freezes */
   const ims=[]; for(const ch of chs) if(ch&&ch.atlas) for(const im of ch.atlas) if(im&&!ims.includes(im)) ims.push(im);
   await Promise.all(ims.map(im=>im.decode?im.decode().catch(()=>{}):null));
   const targets=[ctx]; if(OFFX) targets.push(OFFX);
-  for(const c of targets){ c.save(); c.setTransform(1,0,0,1,0,0); c.globalAlpha=0.01; for(const im of ims){ try{ c.drawImage(im,0,0,2,2,0,0,2,2); }catch(e){} } c.restore(); }
+  for(const im of ims){ for(const c of targets){ c.save(); c.setTransform(1,0,0,1,0,0); c.globalAlpha=0.01; try{ c.drawImage(im,0,0,2,2,0,0,2,2); }catch(e){} c.restore(); } await new Promise(r=>setTimeout(r,0)); }   /* one sheet per task: the VS screen keeps animating while they upload */
 }
 function unloadFighter(ch){
   if(!ch.anim||!ch._base) return;

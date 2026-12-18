@@ -487,21 +487,24 @@ body.gp :focus{outline:3px solid #fff !important;outline-offset:3px}
 .vx-l{left:0;clip-path:polygon(0 0,100% 0,82% 100%,0 100%);transform:translateX(-105%)}
 .vx-r{right:0;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);transform:translateX(105%);transition-delay:.06s}
 .vx.in .vx-side{transform:none}
-.vx-bg{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(5px) saturate(1.25) brightness(.62)}
+.vx-bg{position:absolute;inset:-8%;background-size:cover;background-position:center;will-change:transform}
+.vx-bg::after{content:'';position:absolute;inset:0;background:rgba(6,5,12,.38)}
 .vx-l .vx-bg{background-image:linear-gradient(110deg,var(--c1) -30%,rgba(6,5,12,.25) 40%,rgba(6,5,12,.9) 95%),var(--bg1)}
 .vx-r .vx-bg{background-image:linear-gradient(250deg,var(--c2) -30%,rgba(6,5,12,.25) 40%,rgba(6,5,12,.9) 95%),var(--bg2)}
 .vx.in .vx-bg{animation:vxBg 7s linear both}
-.vx-side::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(100deg,rgba(255,255,255,.06) 0 2px,transparent 2px 26px);mix-blend-mode:overlay;animation:vxLines 1.1s linear infinite;pointer-events:none}
+.vx-side::after{content:'';position:absolute;top:0;bottom:0;left:-60px;right:-60px;background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px);animation:vxLines 1.1s linear infinite;pointer-events:none;will-change:transform}
 .vx-r::after{animation-direction:reverse}
-.vx-type{position:absolute;left:-10%;right:-10%;font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(90px,30vh,320px);line-height:.82;white-space:nowrap;color:transparent;-webkit-text-stroke:2px currentColor;opacity:.22;text-transform:uppercase;pointer-events:none}
+.vx-type{position:absolute;left:-10%;right:-10%;will-change:transform;font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(90px,30vh,320px);line-height:.82;white-space:nowrap;color:transparent;-webkit-text-stroke:2px currentColor;opacity:.22;text-transform:uppercase;pointer-events:none}
 .vx-l .vx-type{top:6%;color:var(--c1);animation:vxTypeL 9s linear infinite}
 .vx-r .vx-type{bottom:22%;color:var(--c2);animation:vxTypeR 9s linear infinite;text-align:right}
 .vx-fig{position:absolute;bottom:-3%;height:97%;width:46%;opacity:0}
 .vx-l .vx-fig{left:13%}.vx-r .vx-fig{right:13%}
 .vx-fig canvas,.vx-fig img{position:absolute;bottom:0;height:100%;width:auto;max-width:none}
-.vx-l .vx-fig canvas,.vx-l .vx-fig img{left:0;filter:drop-shadow(0 0 22px var(--c1)) drop-shadow(0 18px 18px rgba(0,0,0,.7))}
-.vx-r .vx-fig canvas,.vx-r .vx-fig img{right:0;transform:scaleX(-1);filter:var(--mir,) drop-shadow(0 0 22px var(--c2)) drop-shadow(0 18px 18px rgba(0,0,0,.7))}
-.vx.in .vx-fig{animation:vxFigIn .8s .2s cubic-bezier(.16,1,.3,1) both,vxPush 6s .2s linear both}
+.vx-l .vx-fig canvas,.vx-l .vx-fig img{left:0}
+.vx-r .vx-fig canvas,.vx-r .vx-fig img{right:0;transform:scaleX(-1);filter:var(--mir,)}
+.vx-fig::before{content:'';position:absolute;left:-10%;right:-10%;bottom:0;height:85%;background:radial-gradient(50% 55% at 50% 55%,var(--gc) 0%,transparent 70%);opacity:.55}
+.vx-l .vx-fig{--gc:var(--c1)}.vx-r .vx-fig{--gc:var(--c2)}
+.vx.in .vx-fig{animation:vxFigIn .7s .2s cubic-bezier(.16,1,.3,1) both,vxPush 6s .2s linear both;will-change:transform,opacity}
 .vx-plate{position:absolute;bottom:7%;display:flex;flex-direction:column;gap:2px;opacity:0;z-index:2}
 .vx-l .vx-plate{left:5%;align-items:flex-start}.vx-r .vx-plate{right:5%;align-items:flex-end}
 .vx.in .vx-plate{animation:vxPlate .5s .45s cubic-bezier(.16,1,.3,1) both}
@@ -512,21 +515,21 @@ body.gp :focus{outline:3px solid #fff !important;outline-offset:3px}
 .vx-l .vx-tag{background:var(--c1)}.vx-r .vx-tag{background:var(--c2)}
 .vx-seam{position:absolute;top:0;bottom:0;right:0;width:58%;clip-path:polygon(17.4% 0,18.9% 0,.9% 100%,-.6% 100%);background:linear-gradient(180deg,#fff,var(--c2) 40%,var(--c1) 70%,#fff);filter:drop-shadow(0 0 10px #fff);opacity:0;z-index:3}
 .vx.in .vx-seam{animation:vxSeam .5s .35s ease-out both}
-.vx-mark{position:absolute;left:47.2%;top:47%;display:flex;gap:.02em;font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(90px,26vh,260px);line-height:1;transform:translate(-50%,-50%);opacity:0;z-index:6;pointer-events:none}
+.vx-mark{will-change:transform,opacity;position:absolute;left:47.2%;top:47%;display:flex;gap:.02em;font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(90px,26vh,260px);line-height:1;transform:translate(-50%,-50%);opacity:0;z-index:6;pointer-events:none}
 .vx-mark span{background:linear-gradient(180deg,#fff 0%,#ffe9a8 38%,#f2a531 55%,#7a3b06 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(20,10,0,.6);filter:drop-shadow(0 0 22px rgba(255,190,80,.85)) drop-shadow(0 8px 0 rgba(0,0,0,.5))}
 .vx-mark span:last-child{transform:translateY(.12em)}
 .vx-mark::after{content:'';position:absolute;left:50%;top:50%;width:1.4em;height:1.4em;border:.06em solid rgba(255,220,150,.9);border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0}
 .vx.slam .vx-mark{animation:vxSlam .5s cubic-bezier(.2,1.6,.35,1) both}
 .vx.slam .vx-mark::after{animation:vxRing .6s .05s ease-out both}
 .vx.face .vx-mark{animation:none;opacity:1;transform:translate(-50%,-50%) scale(.6);transition:transform .35s cubic-bezier(.16,1,.3,1)}
-.vx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;mix-blend-mode:screen}
+.vx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;will-change:opacity}
 .vx-flash.go{animation:vxFlash .45s ease-out}
 .vx-face{position:absolute;inset:0;opacity:0;visibility:hidden;z-index:5;background:#05040a}
 .vx.face .vx-face{opacity:1;visibility:visible}
 .vx-pf{position:absolute;top:0;bottom:0;width:57%;overflow:hidden}
 .vx-pf1{left:0;clip-path:polygon(0 0,100% 0,82.5% 100%,0 100%)}
 .vx-pf2{right:0;clip-path:polygon(17.5% 0,100% 0,100% 100%,0 100%)}
-.vx-pf img{position:absolute;top:-6%;height:116%;width:auto;max-width:none}
+.vx-pf img{position:absolute;top:-6%;height:116%;width:auto;max-width:none;will-change:transform}
 .vx-pf1 img{right:4%}.vx-pf2 img{left:4%;transform:scaleX(-1);filter:var(--mir,)}
 .vx.face .vx-pf1{animation:vxInL .45s cubic-bezier(.16,1,.3,1) both}.vx.face .vx-pf2{animation:vxInR .45s cubic-bezier(.16,1,.3,1) both}
 .vx.face .vx-pf img{animation:vxKen 3.5s ease-out both}
@@ -544,8 +547,8 @@ body.gp :focus{outline:3px solid #fff !important;outline-offset:3px}
 #scr-vs .vs-stage{bottom:max(12px,2.2vh);z-index:7;left:50%;right:auto;transform:translateX(-50%) skewX(-12deg);padding:.42em 1.4em;background:rgba(5,4,10,.78);border:1px solid rgba(255,255,255,.18);border-left:4px solid var(--c1);border-right:4px solid var(--c2);white-space:nowrap;font-size:clamp(11px,1.8vh,16px)}
 /* win screen (2026): winner's face-off portrait in front of their world, light rays, name over a paint swipe, quote typed out */
 .res-card.rx{display:block;max-width:1180px;height:min(70vh,620px);border:0;border-radius:0;overflow:hidden;background:#06050b;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.rx-bg{position:absolute;inset:-6%;background-image:linear-gradient(100deg,rgba(6,5,11,.2) 20%,rgba(6,5,11,.92) 62%),linear-gradient(0deg,var(--c) -60%,transparent 60%),var(--rbg);background-size:cover;background-position:center;filter:blur(4px) saturate(1.2) brightness(.6);animation:vxBg 8s linear both}
-.rx-rays{position:absolute;left:-20%;top:-60%;width:90%;aspect-ratio:1;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c) 40%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);opacity:.5;animation:rxSpin 24s linear infinite;mix-blend-mode:screen}
+.rx-bg{position:absolute;inset:-6%;background-image:linear-gradient(100deg,rgba(6,5,11,.2) 20%,rgba(6,5,11,.92) 62%),linear-gradient(0deg,var(--c) -60%,transparent 60%),var(--rbg);background-size:cover;background-position:center;animation:vxBg 8s linear both;will-change:transform}
+.rx-rays{position:absolute;left:-20%;top:-60%;width:90%;aspect-ratio:1;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c) 40%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);opacity:.35;animation:rxSpin 24s linear infinite;will-change:transform}
 .rx-type{position:absolute;right:-6%;bottom:-6%;font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(120px,34vh,360px);line-height:.8;white-space:nowrap;color:transparent;-webkit-text-stroke:2px var(--c);opacity:.18;text-transform:uppercase;animation:vxTypeR 14s linear infinite}
 .rx-pf{position:absolute;left:0;top:0;bottom:0;width:52%;clip-path:polygon(0 0,100% 0,80% 100%,0 100%);overflow:hidden;animation:vxInL .6s cubic-bezier(.16,1,.3,1) both}
 .rx-pf img{position:absolute;right:0;left:auto;bottom:auto;top:-4%;height:112%;width:auto;max-width:none;animation:vxKen 6s ease-out both;filter:var(--rmir,)}
@@ -561,20 +564,20 @@ body.gp :focus{outline:3px solid #fff !important;outline-offset:3px}
 .rx-stats span{padding:.35em .8em;font-weight:900;letter-spacing:.16em;font-size:clamp(10px,1.6vh,13px);text-transform:uppercase;color:#fff;background:rgba(255,255,255,.08);border-left:3px solid var(--c);transform:skewX(-12deg);animation:vxPlate .4s cubic-bezier(.16,1,.3,1) both}
 .rx-stats span.hot{background:var(--c);color:#07060b}
 @keyframes rxSpin{to{transform:rotate(360deg)}}
-@keyframes rxName{from{opacity:0;transform:translateX(-12%) skewX(-6deg);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes rxName{from{opacity:0;transform:translateX(-12%) skewX(-6deg)}to{opacity:1;transform:none}}
 @keyframes rxSwipe{to{transform:skewX(-14deg) scaleX(1)}}
 @keyframes rxBlink{50%{opacity:0}}
 @media (max-aspect-ratio:1/1){.res-card.rx{height:min(74vh,640px)}.rx-pf{width:100%;height:58%;bottom:auto;clip-path:polygon(0 0,100% 0,100% 84%,0 100%)}.rx-pf img{height:auto;width:100%;top:-8%}.rx-pf::before{display:none}
   .rx .res-txt{left:5%;right:5%;top:auto;bottom:4%;transform:none}.rx .res-name{font-size:clamp(44px,13vw,90px)}}
 @keyframes vxBg{from{transform:scale(1.12) translateX(-2%)}to{transform:scale(1.2) translateX(2%)}}
-@keyframes vxLines{from{background-position:0 0}to{background-position:52px 0}}
+@keyframes vxLines{from{transform:translateX(0)}to{transform:translateX(52.4px)}}
 @keyframes vxTypeL{from{transform:translateX(-8%)}to{transform:translateX(-30%)}}
 @keyframes vxTypeR{from{transform:translateX(8%)}to{transform:translateX(30%)}}
-@keyframes vxFigIn{from{opacity:0;transform:translateY(4%) scale(1.18);filter:blur(10px) brightness(3)}to{opacity:1;transform:none;filter:none}}
+@keyframes vxFigIn{from{opacity:0;transform:translateY(4%) scale(1.18)}to{opacity:1;transform:none}}
 @keyframes vxPush{from{scale:1}to{scale:1.07}}
 @keyframes vxPlate{from{opacity:0;transform:translateY(30%)}to{opacity:1;transform:none}}
 @keyframes vxSeam{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}
-@keyframes vxSlam{0%{opacity:0;transform:translate(-50%,-50%) scale(4) rotate(-10deg);filter:blur(12px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes vxSlam{0%{opacity:0;transform:translate(-50%,-50%) scale(4) rotate(-10deg)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
 @keyframes vxRing{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}
 @keyframes vxFlash{0%{opacity:.95}100%{opacity:0}}
 @keyframes vxShake{0%,100%{transform:none}15%{transform:translate(-14px,8px)}30%{transform:translate(12px,-10px)}45%{transform:translate(-9px,6px)}60%{transform:translate(7px,-4px)}80%{transform:translate(-3px,2px)}}

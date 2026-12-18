@@ -931,7 +931,7 @@ body.ed-icon .bs-tile.sel{box-shadow:0 0 0 2px var(--dc-cy),0 0 22px rgba(255,90
 <div id="app">
   <canvas id="cv3d" aria-hidden="true"></canvas>
   <canvas id="cv" aria-label="Fight arena"></canvas>
-  <video id="finVid" playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback></video>
+  <video id="finVid" crossorigin="anonymous" playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback></video>
 
   <div id="pad" hidden>
     <div id="stick" aria-label="Move: drag to walk, up to jump, down to crouch, hold back to block"><div id="knob"></div></div>
@@ -3477,9 +3477,13 @@ function clipFrame(){   /* compose this frame: blurred-look backdrop, the fight 
   if(!CLIP.on||CLIP.paused||!game.F) return; const x=CLIP.cx, W=CLIP.W, H=CLIP.H, gh=Math.round(W*VIEW_H/VIEW_W), gy=Math.round((H-gh)*0.46);
   const v3=game.stage&&game.stage.three?$('cv3d'):null;
   x.fillStyle='#07060b'; x.fillRect(0,0,W,H);
-  x.save(); x.globalAlpha=0.32; const bw=H*VIEW_W/VIEW_H, bx=(W-bw)/2; if(v3) x.drawImage(v3,bx,0,bw,H); x.drawImage(cv,bx,0,bw,H); x.restore();
+  const fv=$('finVid'), fvOn=game.finVid&&fv&&fv.readyState>=2&&fv.videoWidth;   /* a finisher clip is playing: it goes in the saved clip too */
+  const drawFight=(dx,dy,dw,dh)=>{ if(fvOn){ const vr=fv.videoWidth/fv.videoHeight, r=dw/dh; let sw=fv.videoWidth, sh=fv.videoHeight, sx=0, sy=0;
+      if(vr>r){ sw=sh*r; sx=(fv.videoWidth-sw)/2; } else { sh=sw/r; sy=(fv.videoHeight-sh)/2; } x.drawImage(fv,sx,sy,sw,sh,dx,dy,dw,dh); return; }
+    if(v3) x.drawImage(v3,dx,dy,dw,dh); x.drawImage(cv,dx,dy,dw,dh); };
+  x.save(); x.globalAlpha=0.32; const bw=H*VIEW_W/VIEW_H, bx=(W-bw)/2; drawFight(bx,0,bw,H); x.restore();
   const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(7,6,11,.55)'); g.addColorStop(0.5,'rgba(7,6,11,.15)'); g.addColorStop(1,'rgba(7,6,11,.6)'); x.fillStyle=g; x.fillRect(0,0,W,H);
-  if(v3) x.drawImage(v3,0,gy,W,gh); x.drawImage(cv,0,gy,W,gh);
+  drawFight(0,gy,W,gh);
   x.strokeStyle='rgba(242,193,78,.85)'; x.lineWidth=3; x.strokeRect(1.5,gy-1.5,W-3,gh+3);
   const [a,b]=game.F; x.textAlign='center'; x.textBaseline='middle'; x.lineJoin='round';
   const T=(t,y,sz,fill)=>{ x.font=`${sz}px ${FONT_D}`; x.lineWidth=sz*0.2; x.strokeStyle='#0b0805'; x.strokeText(t,W/2,y); x.fillStyle=fill; x.fillText(t,W/2,y); };

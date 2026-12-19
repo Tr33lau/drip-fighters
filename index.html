@@ -3042,7 +3042,7 @@ function finStep(a,b,ia,ib){
     if(p>=FIN_TAP.length){ F.st='combo'; F.c=4; F.hi=0; F.tx=d.x-W.face*(bw+70); return; }
     W.finAnim={g:F.F.tap,i:FIN_TAP[p]}; return; }
   if(F.st==='cut') return 'freeze';
-  if(F.st==='drop'){ F.dt++; d.finFade=Math.max(0,1-F.dt/24); d.finGlitch=Math.max(d.finGlitch,d.finFade>0?10:0);
+  if(F.st==='drop'){ F.dt++; d.finFade=Math.max(0,1-F.dt/10); if(F.dt===1) d.finGlitch=8;   /* re-forms fast: she's herself for the tumble and the hit */
     if(d.finFade>0) for(let i=0;i<4;i++) sparkle(d.x+rnd(-50,50),d.y+rnd(0,d.ch.h),i%2?F.F.c1:'#d8ffe0');   /* the code stream pulling back together */
     if(F.crash) d.finAnim={g:'finCrash',i:Math.min(3.9,4*(1-Math.max(0,d.y)/F.y0))};
     if(d.y<=1&&F.dt>4){ d.finFade=0; const cr=F.crash; finLand('drop'); if(cr) d.finAnim={g:'finCrash',t0:game.tick+10-4/0.2,rate:0.2,from:4,hold:true}; } return; }
@@ -3067,7 +3067,7 @@ function finStep(a,b,ia,ib){
 function finDropIn(){ const F=game.fin; if(!F) return; const d=F.def, W=F.att, bw=(W.ch.bw+d.ch.bw)/2;
   F.st='drop'; F.dt=0; game.finVidMirror=false; W.finAnim=null; W.move=null; W.setState('idle'); W.vx=0; W.blend=null; W.animKey=undefined; W.ghosts.length=0; d.blend=null; d.animKey=undefined;   /* a hard cut: no cross-fade from the pose before the clip */
   finPlace(W,d,bw+110); const tx=d.x, y0=VIEW_H*1.05, vy0=-4, T=(vy0+Math.sqrt(vy0*vy0+2*GRAV*y0))/GRAV;
-  d.x=clamp(tx+W.face*300,40,STAGE_W-40); d.vx=(tx-d.x)/T; d.finFade=1; d.finGlitch=40; d.finHold=false; d.setState('air'); d.y=y0; d.vy=vy0; d.airVy0=14; F.y0=y0; F.crash=!!(d.ch.anim&&d.ch.anim.finCrash); if(F.crash) d.finAnim={g:'finCrash',i:0};
+  d.x=clamp(tx+W.face*300,40,STAGE_W-40); d.vx=(tx-d.x)/T; d.finFade=1; d.finGlitch=8; d.finHold=false; d.setState('air'); d.y=y0; d.vy=vy0; d.airVy0=14; F.y0=y0; F.crash=!!(d.ch.anim&&d.ch.anim.finCrash); if(F.crash) d.finAnim={g:'finCrash',i:0};
   game.koFlash={c:F.F.c1,t:18}; camZoom(1.1,d,200,0.08); }
 function finLand(kind){ const F=game.fin, d=F.def, W=F.att; game.fin=null; game.finDone=true; game.phase='fight'; game.slow=null; game.finCine=null; d.hp=0;
   d.finHold=false; d.finGlitch=0; d.finDaze=false; d.finFade=0; F.hits++; W.comboShow=Math.max(2,F.hits); W.comboT=150; d.move=null; d.setState('idle');

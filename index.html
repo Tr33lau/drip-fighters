@@ -2719,7 +2719,6 @@ class Fighter{
   trySpecial(){ if(!this.spReady()) return false; this.startMove(this.moves.special); this.spCD=this.moves.special.cd||SP_CD; this.spLeft--; return true; }
   doSuper(){ this.meter=0; this.startMove(this.moves.super); game.flash={f:this,t:44,max:44}; game.hype=1; sfx.superFlash(); camZoom(1.3,this,52,0.16); for(let i=0;i<14;i++) sparkle(this.x+rnd(-50,50),this.y+rnd(20,this.ch.h),this.ch.color); }
   update(inp,opp){
-    if(this.finHold){ this.vx=this.vy=0; if(this.flash>0) this.flash--; return; }   /* frozen by a finisher (hacked) */
     if(this.lockT>0){ this.lockT--; inp=NO_INPUT; this.dashBuf=this.dashBBuf=0; if(this.lockT===0) this.ctrSlow=false; }   /* caught by a counter: no buffered quick step either */
     if(this.ctrLungeX!=null&&!isFinite(this.ctrLungeX)) this.ctrLungeX=null;
     if(this.ctrLungeX!=null){ const d=this.ctrLungeX-this.x; if(Math.abs(d)<1||this.state!=='attack') this.ctrLungeX=null; else this.x+=Math.sign(d)*Math.min(Math.abs(d),5); }   /* caught by a counter: frozen out of their controls until it lands */
@@ -2795,7 +2794,7 @@ class Fighter{
     if(this.mt>=m.total+(this.stale>=2?Math.min(12,4*(this.stale-1)):0)) this.endMove();
   }
   physics(){
-    if(this.finHold) return;
+    if(this.finHold){ this.vx=0; return; }   /* a finisher moves him by hand */
     const airborne=this.y>0||this.vy>0;
     if(airborne){ this.vy-=GRAV; this.x+=this.vx; this.y+=this.vy; if(this.y<=0){ this.y=0; this.vy=0; this.onLand(); } }
     else {
@@ -2987,13 +2986,13 @@ function finLen(W,g){ const L=W.ch.anim&&W.ch.anim[g]; return L?L.length:0; }
 /* puts the loser sp in front of the winner, keeping both on the stage */
 function finPlace(W,d,sp){ let x=clamp(W.x,60,STAGE_W-60); if(x+W.face*sp<40||x+W.face*sp>STAGE_W-40) x=clamp(x+W.face*sp,40,STAGE_W-40)-W.face*sp;
   W.x=x; d.x=x+W.face*sp; d.face=-W.face; }
-function finHit(F,heavy,x,y){ const d=F.def, W=F.att; F.hits++; W.comboShow=F.hits; W.comboT=110; d.flash=5; d.x+=W.face*(heavy?6:3);
+function finReact(d,n,low){ if(d.state!=='air'){ d.setState('hitstun'); d.stun=d.stunMax=n; d.hitLow=!!low; d.crouchStun=false; } }
+function finHit(F,heavy,x,y,low){ const d=F.def, W=F.att; F.hits++; W.comboShow=F.hits; W.comboT=110; d.flash=5; d.x+=W.face*(heavy?9:5); d.finGlitch=heavy?14:9; finReact(d,heavy?26:20,low); voice(d,'hit',heavy);
   sfx.hit(heavy,true,false,false); hitSpark(x,y,heavy,F.F.c1); game.stop=Math.max(game.stop,heavy?8:5); game.shake=Math.max(game.shake,heavy?10:6); padRumble(heavy?0.6:0.35,90); }
 function finStep(a,b,ia,ib){
   const F=game.fin; if(!F) return; F.t++;
   const d=F.def, W=F.att; d.hp=Math.max(1,d.ch.hp*0.06);
   if(F.st==='wait'){
-    d.stun=9999; if(d.state!=='hitstun') d.setState('hitstun');
     const wi=W===a?ia:ib, human=W.ctrl instanceof Human;
     const press=human?(wi.px||wi.ps||(wi.pp&&wi.pk)):F.t===80;
     if(press&&F.t>10){ F.st='flash'; sfx.superFlash(); padRumble(0.8,200); game.hype=1;
@@ -3004,8 +3003,9 @@ function finStep(a,b,ia,ib){
     return;
   }
   const bw=(W.ch.bw+d.ch.bw)/2, chest=d.y+d.ch.h*0.62;
-  if(d.finHold&&d.flash>0) d.flash--;
-  if(F.st==='flash'){   /* the cut-in is over: he powers up where he stands, the loser is stuck in place */
+  if(d.finGlitch>0) d.finGlitch--;
+  if(F.st==='power'||F.st==='front'||F.st==='wait'){ if(d.state!=='hitstun') d.setState('hitstun'); d.stunMax=90; d.stun=Math.round(32+28*Math.sin(F.t*0.07)); d.hitLow=false; }   /* dazed: rocks on his heels */
+  if(F.st==='flash'){   /* the cut-in is over: he powers up where he stands, the loser reels */
     W.move=null; W.setState('idle'); W.vx=0; d.vx=0; d.vy=0; d.move=null; d.finHold=true;
     if(!finLen(W,F.F.power)||!finLen(W,F.F.combo)){ finLand(null); return; }   /* his finisher sheets didn't load: a plain finishing blow */
     F.st='power'; F.c=0; camZoom(1.4,W,400,0.06); return; }
@@ -3018,22 +3018,23 @@ function finStep(a,b,ia,ib){
     if(G.c>=G.end){ game.finCine=null; F.st='power'; F.c=31; F.lit=true; finPlace(W,d,bw+135); }   /* back to the side: the lights come back */
     W.finAnim={g:F.F.power,i:Math.min(F.c,finLen(W,F.F.power)-1)}; return 'freeze'; }
   if(F.st==='tap'){ F.c+=FIN_R; const p=Math.floor(F.c);
-    if(!F.tapd&&p>=FIN_TAP_HIT){ F.tapd=true; d.finGlitch=1; finHit(F,true,d.x-W.face*d.ch.bw*0.3,chest); game.stop=14;
-      KOFX.rings.push({x:d.x,y:chest,R:240,t:0,d:0,max:22,c:F.F.c1}); announce('SYSTEM FROZEN',{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:70,size:0.42}); }
+    if(!F.tapd&&p>=FIN_TAP_HIT){ F.tapd=true; finHit(F,true,d.x-W.face*d.ch.bw*0.3,chest); finReact(d,70,false); d.finGlitch=40; game.stop=14;
+      KOFX.rings.push({x:d.x,y:chest,R:240,t:0,d:0,max:22,c:F.F.c1}); announce('SYSTEM HACKED',{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:70,size:0.42}); }
     if(p>=FIN_TAP.length){ F.st='combo'; F.c=4; F.hi=0; F.tx=d.x-W.face*(bw+70); return; }
     W.finAnim={g:F.F.tap,i:FIN_TAP[p]}; return; }
   if(F.st==='combo'){ F.c+=FIN_R; const p=Math.floor(F.c);
     if(p<10) W.x+=(F.tx-W.x)*0.25;   /* steps in close */
-    if(F.hi<FIN_COMBO_HITS.length&&p>=FIN_COMBO_HITS[F.hi]){ const hv=F.hi>=4; F.hi++; finHit(F,hv,d.x-W.face*d.ch.bw*0.3,d.y+d.ch.h*(F.hi%2?0.68:0.5)); }
+    if(F.hi<FIN_COMBO_HITS.length&&p>=FIN_COMBO_HITS[F.hi]){ const hv=F.hi>=4; F.hi++; finHit(F,hv,d.x-W.face*d.ch.bw*0.3,d.y+d.ch.h*(F.hi%2?0.68:0.5),F.hi%2===0); }
     if(p>=33){ if(finCineOK('upper')){ F.st='upper'; game.finCine={key:'upper',c:21,end:50,hit:31}; return 'freeze'; }
-      F.st='launch'; finHit(F,true,d.x,chest); game.shake=20; F.c=38; d.y=d.ch.h*0.9; return; }
+      F.st='launch'; finHit(F,true,d.x,chest); game.shake=20; F.c=38; F.air=0; d.y=d.ch.h*0.9; d.setState('air'); d.airVy0=12; d.vy=12; return; }
     W.finAnim={g:F.F.combo,i:F.c}; return; }
   if(F.st==='upper'){ const G=game.finCine; G.c+=FIN_CR;
     if(!G.hitd&&G.c>=G.hit){ G.hitd=true; G.hitT=0; G.fl=0.9; F.hits++; W.comboShow=F.hits; W.comboT=110; sfx.hit(true,true,false,true); game.shake=24; padRumble(1,160); }
     if(G.hitd) G.hitT++;
-    if(G.c>=G.end){ game.finCine=null; F.st='launch'; F.c=38; d.y=d.ch.h*1.25; d.x=W.x+W.face*(bw+60); }
+    if(G.c>=G.end){ game.finCine=null; F.st='launch'; F.c=38; F.air=0; d.y=d.ch.h*1.25; d.x=W.x+W.face*(bw+60); d.setState('air'); d.airVy0=12; d.vy=12; }
     return 'freeze'; }
   const kickY=W.ch.h*0.22;
+  if(F.st==='launch'||F.st==='kick'){ F.air++; d.vy=12-24*Math.min(0.95,F.air/80); if(d.state!=='air') d.setState('air'); }   /* tumbling: the knockdown air frames follow this */
   if(F.st==='launch'){ F.c+=FIN_R; d.y+=(kickY+40-d.y)*0.06; W.finAnim={g:F.F.combo,i:F.c};
     if(F.c>=46){ F.st='kick'; F.c=3; } return; }
   if(F.st==='kick'){ F.c+=FIN_R; d.y+=(kickY-d.y)*0.1; const tx=W.x+W.face*(bw+105); d.x+=(tx-d.x)*0.15;

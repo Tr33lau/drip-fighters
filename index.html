@@ -3086,6 +3086,7 @@ function finWallIn(){ const F=game.fin; if(!F) return; const d=F.def, W=F.att, A
   d.finHold=true; d.setState('hitstun'); d.stun=d.stunMax=999; d.face=-W.face; d.y=0; d.vx=d.vy=0;
   const H=d.ch.drawH||d.ch.h, off=((d.ch.ax??0.5)*A.W0-A.finWallX)*H/A.H0, edge=W.face>0?cam.x+VIEW_W-6:cam.x+6;
   F.wallX=edge; F.wx=edge-W.face*off; d.x=F.wx; d.finFade=1; d.finGlitch=6; d.finAnim={g:'finWall',i:0};
+  CAMZ.z=CAMZ.to=1; CAMZ.hold=0; CAMZ.fi=-1;   /* full view: the edge of the screen is the wall */
   game.koFlash={c:F.F.c1,t:14}; }
 function finDropIn(){ const F=game.fin; if(!F) return; const d=F.def, W=F.att, bw=(W.ch.bw+d.ch.bw)/2;
   F.st='drop'; F.dt=0; game.finVidMirror=false; W.finAnim=null; W.move=null; W.setState('idle'); W.vx=0; W.blend=null; W.animKey=undefined; W.ghosts.length=0; d.blend=null; d.animKey=undefined;   /* a hard cut: no cross-fade from the pose before the clip */
@@ -3104,7 +3105,7 @@ function finLand(kind){ const F=game.fin, d=F.def, W=F.att; game.fin=null; game.
     const m=W.moves.jab3||W.moves.kick||W.moves.jab; if(m){ W.startMove(m); W.mt=(m.su||4)+1; }   /* no finisher sprites: a plain punch */
     koFighter(d,W,true); d.vx=W.face*16; d.vy=21; d.airVy0=21; game.finSlam={d,air:false,t:0}; }
   game.stop=Math.max(game.stop,40); game.shake=30; sfx.hit(true,true,false,true); sfx.ko(); game.finImpact={t:0};
-  const rx=kind==='wall'?F.wallX:d.x; camZoom(1.95,d,26,0.5); KOFX.rings.push({x:rx,y:d.y+d.ch.h*0.55,R:420,t:0,d:0,max:30,c:F.F.c1},{x:d.x,y:d.y+d.ch.h*0.55,R:260,t:0,d:5,max:26,c:'#ffffff'});
+  const rx=kind==='wall'?F.wallX:d.x; if(kind!=='wall') camZoom(1.95,d,26,0.5); KOFX.rings.push({x:rx,y:d.y+d.ch.h*0.55,R:420,t:0,d:0,max:30,c:F.F.c1},{x:d.x,y:d.y+d.ch.h*0.55,R:260,t:0,d:5,max:26,c:'#ffffff'});
   announce(F.F.tag,{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:160,size:0.5});
   confetti(d.x,d.y+90,[F.F.c1,'#bfffd0','#ffffff',F.F.c2],120);
   if(F.F.code) game.finDrain={t:0,max:70,c:F.F.c1};

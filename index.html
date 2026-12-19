@@ -3066,7 +3066,7 @@ function finStep(a,b,ia,ib){
 }
 function finDropIn(){ const F=game.fin; if(!F) return; const d=F.def, W=F.att, bw=(W.ch.bw+d.ch.bw)/2;
   F.st='drop'; F.dt=0; game.finVidMirror=false; W.finAnim=null; W.move=null; W.setState('idle'); W.vx=0; W.blend=null; W.animKey=undefined; W.ghosts.length=0; d.blend=null; d.animKey=undefined;   /* a hard cut: no cross-fade from the pose before the clip */
-  finPlace(W,d,bw+110); const tx=d.x, y0=VIEW_H*1.05, vy0=-4, T=(vy0+Math.sqrt(vy0*vy0+2*GRAV*y0))/GRAV;
+  finPlace(W,d,bw+110); const tx=d.x, y0=VIEW_H*0.72, vy0=-2, T=(vy0+Math.sqrt(vy0*vy0+2*GRAV*y0))/GRAV;
   d.x=clamp(tx+W.face*300,40,STAGE_W-40); d.vx=(tx-d.x)/T; d.finFade=1; d.finGlitch=8; d.finHold=false; d.setState('air'); d.y=y0; d.vy=vy0; d.airVy0=14; F.y0=y0; game.finFlip={t:0,T:Math.max(10,T-1)}; F.crash=!!(d.ch.anim&&d.ch.anim.finCrash); if(F.crash) d.finAnim={g:'finCrash',i:0};
   game.koFlash={c:F.F.c1,t:18}; camZoom(1.1,d,200,0.08); }
 function finLand(kind){ const F=game.fin, d=F.def, W=F.att; game.fin=null; game.finDone=true; game.phase='fight'; game.slow=null; game.finCine=null; d.hp=0;

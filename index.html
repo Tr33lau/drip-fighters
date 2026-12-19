@@ -3018,7 +3018,7 @@ function finStep(a,b,ia,ib){
     if(G.c>=G.end){ game.finCine=null; F.st='power'; F.c=31; F.lit=true; finPlace(W,d,bw+135); }   /* back to the side: the lights come back */
     W.finAnim={g:F.F.power,i:Math.min(F.c,finLen(W,F.F.power)-1)}; return 'freeze'; }
   if(F.st==='tap'){ F.c+=FIN_R; const p=Math.floor(F.c);
-    if(!F.tapd&&p>=FIN_TAP_HIT){ F.tapd=true; finHit(F,true,d.x-W.face*d.ch.bw*0.3,chest); finReact(d,70,false); d.finGlitch=40; game.stop=14;
+    if(!F.tapd&&p>=FIN_TAP_HIT){ F.tapd=true; finHit(F,true,d.x-W.face*d.ch.bw*0.3,chest); finReact(d,110,false); d.finGlitch=40; game.stop=14;
       KOFX.rings.push({x:d.x,y:chest,R:240,t:0,d:0,max:22,c:F.F.c1}); announce('SYSTEM HACKED',{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:70,size:0.42}); }
     if(p>=FIN_TAP.length){ F.st='combo'; F.c=4; F.hi=0; F.tx=d.x-W.face*(bw+70); return; }
     W.finAnim={g:F.F.tap,i:FIN_TAP[p]}; return; }

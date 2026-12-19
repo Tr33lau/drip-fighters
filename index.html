@@ -464,8 +464,7 @@ body.gp :focus{outline:3px solid #fff !important;outline-offset:3px}
 /* vs */
 #scr-vs{background:#07060b;padding:0;cursor:pointer}
 #scr-cutscene{background:#000;padding:0;z-index:9}
-#finVid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:80;opacity:0;pointer-events:none;transition:opacity .12s}
-#finVid.on{opacity:1;pointer-events:auto}
+#finVid{position:fixed;left:0;top:0;width:64px;height:36px;z-index:-1;pointer-events:none}   /* plays out of sight: the fight canvas draws it, under the HUD */
 #csVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .35s}
 #csVid.on{opacity:1}
 #csGl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}#csGl.on{display:block}
@@ -2949,12 +2948,12 @@ function applyHit(att,def,h,isProj,pt){
    One clip per fighter, filmed on its own (no opponent in the shot), so it works against anyone on any stage. */
 const FV='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/';
 /* a: the set-up (glasses on) · b: the dodge and the punch at the camera, cut back to the game on the impact · c: his win, after the loser lands */
-const FINISHERS={fresh:{a:FV+'8ce10bea-2df5-4bdd-a2a0-6a0429d19330.mp4',dodge:'finDodge',punch:'finPunch',hitAt:15,win:'finWin',tag:'CONNECTION TERMINATED',c1:'#3dff7a',c2:'#0a6a2c',code:true}};
+const FINISHERS={fresh:{a:FV+'8ce10bea-2df5-4bdd-a2a0-6a0429d19330.mp4',dodge:'finDodge',punch:'finPunch',hitAt:15,win:'finWin',tag:'CONNECTION TERMINATED',name:'HACKED',c1:'#3dff7a',c2:'#0a6a2c',code:true}};
 const FIN_WIN=180, FIN_IDLE={l:0,r:0,u:0,d:0,p:0,k:0,s:0,x:0,pp:0,pk:0,ps:0,px:0};
 function finCan(def,att){ return game.mode!=='demo'&&!NET.on&&!game.surv&&!game.finDone&&game.phase==='fight'&&att.rounds>=1&&att.hp>0&&!!FINISHERS[att.ch.id]; }
 function finPreload(src){ try{ const v=$('finVid'); if(v.getAttribute('src')!==src){ v.src=src; v.load(); } }catch(e){} }
 function finStart(def,att){
-  def.hp=0; def.move=null; def.setState('hitstun'); def.stun=9999; def.stunMax=40; def.vx=Math.sign(def.x-att.x)*4||att.face*4;
+  def.hp=Math.max(1,def.ch.hp*0.06); def.hpLag=Math.max(def.hpLag||0,def.hp); def.move=null; def.setState('hitstun'); def.stun=9999; def.stunMax=40; def.vx=Math.sign(def.x-att.x)*4||att.face*4;
   game.phase='finish'; game.pt=0; game.fin={att,def,t:0,st:'wait',lt:0,F:FINISHERS[att.ch.id]};
   game.stop=26; game.shake=14; game.hype=1; game.koFlash={c:'#ffffff',t:12}; sfx.ko(); voice(def,'hit',true);
   camZoom(1.25,def,200,0.12);
@@ -2965,29 +2964,34 @@ function finStart(def,att){
 function finVideo(src,done){ const v=$('finVid'); game.finVid=true; game.slow=null;
   duckSong(true); finPreload(src); v.muted=!settings.sound; v.volume=1; try{ v.currentTime=0; }catch(e){}
   let over=false; const t0=performance.now();
-  const end=()=>{ if(over) return; over=true; clearTimeout(cap); try{ v.pause(); }catch(e){} v.classList.remove('on'); v.onended=v.onerror=v.onclick=null;
+  const end=()=>{ if(over) return; over=true; clearTimeout(cap); removeEventListener('pointerdown',tap); try{ v.pause(); }catch(e){} v.onended=v.onerror=null; game.finVidK=0;
     game.finVid=false; duckSong(false); try{ audioWake(); }catch(e){} done&&done(); };
-  v.onended=end; v.onerror=end; v.onclick=()=>{ if(performance.now()-t0>500) end(); };
+  const tap=()=>{ if(performance.now()-t0>500) end(); }; v.onended=end; v.onerror=end; addEventListener('pointerdown',tap,{once:true});
   const cap=setTimeout(end,7000);
-  v.classList.add('on'); const p=v.play(); if(p&&p.catch) p.catch(()=>{ v.muted=true; v.play().catch(end); });
+  const p=v.play(); if(p&&p.catch) p.catch(()=>{ v.muted=true; v.play().catch(end); });
   game.finEnd=end; }
 function finStep(a,b,ia,ib){
   const F=game.fin; if(!F) return; F.t++;
-  const d=F.def, W=F.att; d.hp=0;
+  const d=F.def, W=F.att; d.hp=Math.max(1,d.ch.hp*0.06);
   if(F.st==='wait'){
     d.stun=9999; if(d.state!=='hitstun') d.setState('hitstun');
     const wi=W===a?ia:ib, human=W.ctrl instanceof Human;
     const press=human?(wi.px||wi.ps||(wi.pp&&wi.pk)):F.t===80;
-    if(press&&F.t>10){ F.st='a'; sfx.superFlash(); game.koFlash={c:'#ffffff',t:8}; padRumble(0.8,200);
+    if(press&&F.t>10){ F.st='flash'; sfx.superFlash(); padRumble(0.8,200); game.hype=1;
+      game.flash={f:W,t:54,max:54,top:'FINISHER',name:F.F.name,col:F.F.c1}; camZoom(1.4,W,70,0.2);
+      for(let i=0;i<26;i++) sparkle(W.x+rnd(-70,70),W.y+rnd(10,W.ch.h),i%2?F.F.c1:'#ffffff');
+      return 'freeze'; }
+    if(F.t>=FIN_WIN) finCancel();
+    return;
+  }
+  if(F.st==='flash'){ F.st='a';
       finVideo(F.F.a,()=>{   /* back in the fight: code everywhere, the loser throws his last punch in slow motion, right at him */
         F.st='lunge'; F.lt=0; finPreload(F.F.b);
         d.face=-W.face; d.x=clamp(W.x+W.face*((W.ch.bw+d.ch.bw)/2+150),40,STAGE_W-40); d.y=0; d.vx=0; W.vx=0; W.move=null; W.setState('idle');
         const m=d.moves.jab3||d.moves.jab2||d.moves.jab; d.stun=0; d.setState('idle'); if(m) d.startMove(m);
         W.finAnim={g:F.F.dodge,t0:game.tick,rate:0.35};   /* his bullet-time lean-back, in the fight */
-        slowMo(0.2,140); camZoom(1.35,W,150,0.12); });
-      return 'freeze'; }
-    if(F.t>=FIN_WIN) finCancel();
-    return;
+        slowMo(0.2,140); camZoom(1.35,W,150,0.12); game.finTilt={t:0,max:150,a:-0.05}; });
+      return 'freeze';
   }
   if(F.st==='lunge'){ F.lt++; d.vx=0; W.vx=0;
     const L=W.ch.anim&&W.ch.anim[F.F.dodge], i=W.finAnim?(game.tick-W.finAnim.t0)*W.finAnim.rate:99;
@@ -2998,7 +3002,8 @@ function finStep(a,b,ia,ib){
     if(i>=F.F.hitAt) finLand(); return; }
   return 'freeze';
 }
-function finLand(){ const F=game.fin, d=F.def, W=F.att; game.fin=null; game.finDone=true; game.phase='fight'; game.slow=null;
+function finLand(){ const F=game.fin, d=F.def, W=F.att; game.fin=null; game.finDone=true; game.phase='fight'; game.slow=null; d.hp=0;
+  W.comboShow=Math.max(2,(W.comboShow||1)+1); W.comboT=110; game.finSlam={d,air:false,t:0};
   /* cut back on the impact: he's at full stretch on the punch from the clip, and the loser takes it */
   d.move=null; d.setState('idle'); d.face=-W.face; d.x=clamp(W.x+W.face*((W.ch.bw+d.ch.bw)/2+120),40,STAGE_W-40);
   if(!W.finAnim){ const m=W.moves.jab3||W.moves.kick||W.moves.jab; if(m){ W.startMove(m); W.mt=(m.su||4)+1; } }   /* no finisher sprites: a plain punch */
@@ -3008,7 +3013,18 @@ function finLand(){ const F=game.fin, d=F.def, W=F.att; game.fin=null; game.finD
   confetti(d.x,d.y+90,[F.F.c1,'#bfffd0','#ffffff',F.F.c2],120);
   if(F.F.code) game.finDrain={t:0,max:70,c:F.F.c1};
   if(F.F.win) game.finWinAnim=F.F.win; }
-function finCancel(){ const F=game.fin; game.fin=null; game.finDone=true; game.phase='fight'; const d=F.def; d.setState('idle'); koFighter(d,F.att,false); }
+/* the finisher clip, drawn inside the fight frame so the HUD (health, hit counter) stays on top of it */
+function drawFinVid(c){ const v=$('finVid'); if(!v||v.readyState<2||!v.videoWidth) { c.fillStyle='#000'; c.fillRect(0,0,VIEW_W,VIEW_H); return; }
+  game.finVidK=Math.min(1,(game.finVidK||0)+0.12); const vr=v.videoWidth/v.videoHeight, r=VIEW_W/VIEW_H; let sw=v.videoWidth, sh=v.videoHeight, sx=0, sy=0;
+  if(vr>r){ sw=sh*r; sx=(v.videoWidth-sw)/2; } else { sh=sw/r; sy=(v.videoHeight-sh)/2; }
+  c.save(); c.globalAlpha=game.finVidK; c.drawImage(v,sx,sy,sw,sh,0,0,VIEW_W,VIEW_H); c.restore(); }
+/* after the last hit: when the loser comes down on the real stage, it lands hard (dust, debris, shake) and the camera eases back out */
+function finSlamStep(){ const S=game.finSlam; if(!S) return; const d=S.d; S.t++;
+  if(d.y>8) S.air=true;
+  if((S.air&&d.y<=0)||S.t>150){ game.finSlam=null; game.shake=Math.max(game.shake,18); sfx.hit(true,true,false,true);
+    for(let i=0;i<4;i++) dust(d.x+rnd(-30,30),0,i%2?1:-1);
+    confetti(d.x,10,['#6b6170','#9a90a6','#3dff7a','#d8cfe6'],50); camZoom(1,d,1,0.06); } }
+function finCancel(){ const F=game.fin; game.fin=null; game.finDone=true; game.phase='fight'; const d=F.def; d.hp=0; d.setState('idle'); koFighter(d,F.att,false); }
 /* falling code over the stage: comes in as the finisher starts, drains away after */
 const FIN_COLS=[]; for(let i=0;i<64;i++) FIN_COLS.push({x:i/64,sp:0.6+Math.random()*1.4,o:Math.random()*40,n:8+Math.floor(Math.random()*16)});
 function finFx(c){
@@ -3279,11 +3295,13 @@ function resetRound(){
   const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a;
   game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   game.slow=null;
-  projs=[]; parts.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
+  projs=[]; parts.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finTilt=null; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
   cam.x=clamp(STAGE_W/2-VIEW_W/2,0,STAGE_W-VIEW_W);
 }
 function step(){
-  if(game.finVid) return;   /* a finisher clip is playing over the fight */
+  if(game.finVid) return;
+  if(game.finSlam) finSlamStep();
+  if(game.finTilt&&++game.finTilt.t>=game.finTilt.max) game.finTilt=null;   /* a finisher clip is playing over the fight */
   game.tick++;
   if(game.glitch){ const G=game.glitch; G.t++; const sw=songFor(game.stage.id)!==AU.songKey;
     if(!G.sfx&&G.t>=GL_HOLD){ G.sfx=true; glitchSfx(sw); }
@@ -3399,7 +3417,9 @@ function zoomReset(){ GFX.length=0; CAMZ.z=CAMZ.to=1; CAMZ.hold=0; CAMZ.fi=-1; C
 function zoomXform(c){   /* scale around the fighter, drawing him toward the middle without ever showing past the edges of the picture */
   const z=CAMZ.z, fx=CAMZ.fx, fy=CAMZ.fy;
   const cx=clamp(VIEW_W/2,VIEW_W-(VIEW_W-fx)*z,fx*z), cy=clamp(VIEW_H*0.48,VIEW_H-(VIEW_H-fy)*z,fy*z);
-  c.translate(cx,cy); c.scale(z,z); c.translate(-fx,-fy); }
+  c.translate(cx,cy); c.scale(z,z);
+  if(game.finTilt){ const T=game.finTilt; c.rotate(T.a*Math.sin(Math.PI*Math.min(1,T.t/T.max))*Math.min(1,(z-1)/0.3)); }   /* the finisher's slow-mo: a slight dutch angle */
+  c.translate(-fx,-fy); }
 function drawKORings(c){
   for(const r of KOFX.rings){ const t=r.t-r.d; if(t<0) continue; const k=t/r.max, a=(1-k);
     c.save(); c.globalAlpha=a*0.9; c.strokeStyle=r.c; c.lineWidth=14*a+1.5; c.beginPath(); c.arc(r.x-cam.x,GROUND-r.y,24+r.R*easeOut(k),0,Math.PI*2); c.stroke(); c.restore(); }
@@ -3441,6 +3461,7 @@ function render(){
     const g=c.createRadialGradient(VIEW_W/2,VIEW_H*0.55,VIEW_H*0.18,VIEW_W/2,VIEW_H*0.55,VIEW_W*0.48); g.addColorStop(0,'rgba(10,20,40,0)'); g.addColorStop(1,`rgba(4,8,22,${0.8*e})`);
     c.fillStyle=g; c.fillRect(0,0,VIEW_W,VIEW_H); c.fillStyle=`rgba(120,190,255,${0.12*e})`; c.fillRect(0,0,VIEW_W,VIEW_H); }
   if(game.flash) drawCutin(c);
+  if(game.finVid) drawFinVid(c);
   if(game.fin||game.finDrain) finFx(c);
   if(game.mode!=='demo'){ drawHUD(c); drawAnnounce(c); }
   clipFrame();
@@ -3515,7 +3536,7 @@ function drawCutin(c){
   const bh=Math.min(130,VIEW_H*0.24), by=VIEW_H*0.3;
   c.save(); c.translate(off,0);
   c.beginPath(); c.moveTo(0,by+18); c.lineTo(VIEW_W,by-18); c.lineTo(VIEW_W,by+bh-18); c.lineTo(0,by+bh+18); c.closePath();
-  const g=c.createLinearGradient(0,by,VIEW_W,by); const cA=hexA(f.ch.color,0.95), cB='rgba(20,14,30,.95)';
+  const g=c.createLinearGradient(0,by,VIEW_W,by); const cA=hexA(fl.col||f.ch.color,0.95), cB='rgba(20,14,30,.95)';
   g.addColorStop(0,f.side?cB:cA); g.addColorStop(1,f.side?cA:cB); c.fillStyle=g; c.fill();
   c.save(); c.clip();
   c.strokeStyle='rgba(255,255,255,.25)'; c.lineWidth=2; for(let i=0;i<14;i++){ const y=by+((i*37+fl.t*9)%bh); c.beginPath(); c.moveTo(((i*131+fl.t*30)%VIEW_W),y); c.lineTo(((i*131+fl.t*30)%VIEW_W)+120,y-3); c.stroke(); }
@@ -3524,8 +3545,8 @@ function drawCutin(c){
   c.restore();
   const tx=f.side?VIEW_W-fs-40:fs+40; c.textAlign=f.side?'right':'left'; c.textBaseline='middle';
   c.transform(1,0,-0.18,1,by*0.18,0);
-  const size=Math.min(52,VIEW_W*0.07); c.font=`${size*0.42}px ${FONT_D}`; c.fillStyle='#fff'; c.fillText('SUPER',tx,by+bh*0.28);
-  c.font=`${size}px ${FONT_D}`; c.lineWidth=7; c.lineJoin='round'; c.strokeStyle='#120a02'; c.strokeText(f.ch.suName.toUpperCase(),tx,by+bh*0.6); c.fillStyle='#fff'; c.fillText(f.ch.suName.toUpperCase(),tx,by+bh*0.6);
+  const size=Math.min(52,VIEW_W*0.07); c.font=`${size*0.42}px ${FONT_D}`; c.fillStyle='#fff'; c.fillText(fl.top||'SUPER',tx,by+bh*0.28);
+  c.font=`${size}px ${FONT_D}`; c.lineWidth=7; c.lineJoin='round'; c.strokeStyle='#120a02'; c.strokeText((fl.name||f.ch.suName).toUpperCase(),tx,by+bh*0.6); c.fillStyle='#fff'; c.fillText((fl.name||f.ch.suName).toUpperCase(),tx,by+bh*0.6);
   c.restore();
 }
 /* HUD styled after the mockup: ringed portraits, gold bars, shield timer, glowing round markers, 3-orb super panels in each fighter's color */

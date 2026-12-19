@@ -3037,12 +3037,17 @@ function finStep(a,b,ia,ib){
       KOFX.rings.push({x:d.x,y:chest,R:240,t:0,d:0,max:22,c:F.F.c1}); announce('SYSTEM HACKED',{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:70,size:0.42}); }
     const CUT=(FIN_CUTS[W.ch.id]||{})[d.ch.id];
     if(CUT&&F.tapd&&!F.up){ F.up=0; }
-    if(CUT&&F.up!=null){ F.up++; d.finGlitch=Math.max(d.finGlitch,30); d.finFade=Math.min(1,F.up/22);   /* breaking up into green pixels */
-      if(F.up%3===0) for(let i=0;i<5;i++) sparkle(d.x+rnd(-40,40),d.y+rnd(10,d.ch.h),i%2?F.F.c1:'#d8ffe0');
-      if(F.up===24){ game.ann=null; F.st='cut'; F.cut=CUT; F.vh=0; F.vb=false; game.finVidMirror=W.face<0; game.koFlash={c:F.F.c1,t:16};
+    if(CUT&&F.up!=null){ F.up++;   /* the palm flash, her hit reaction, then she freezes (hacked) and the cutscene takes over */
+      if(F.up===1){ const hx=d.x-W.face*d.ch.bw*0.45, hy=d.y+d.ch.h*0.62; game.koFlash={c:'#ffffff',t:9}; finReact(d,26,false); d.finGlitch=0;
+        for(let i=0;i<22;i++) sparkle(hx+rnd(-30,30),hy+rnd(-30,30),i%2?F.F.c1:'#ffffff'); hitSpark(hx,hy,true,F.F.c1);
+        KOFX.rings.push({x:hx,y:hy,R:180,t:0,d:0,max:16,c:'#ffffff'}); }
+      const L=d.ch.anim&&d.ch.anim.hitHi;
+      if(F.up===12&&L){ d.finAnim={g:'hitHi',i:Math.floor(L.length*0.5)}; }   /* frozen mid-reaction */
+      if(F.up>=12){ d.finGlitch=Math.max(d.finGlitch,6); if(F.up%4===0) game.shake=Math.max(game.shake,3); }
+      if(F.up===26){ game.ann=null; F.st='cut'; F.cut=CUT; F.vh=0; F.vb=false; game.finVidMirror=W.face<0; game.koFlash={c:F.F.c1,t:16};
         if(CUT.snd){ songPause(); finVidAudio(); }
         finVideo(CUT.src,()=>{ if(CUT.snd) songResume(); if(CUT.out==='wall'&&d.ch.anim&&d.ch.anim.finWall) finWallIn(); else finDropIn(); },(CUT.len+2)*1000); return 'freeze'; }
-      W.finAnim={g:F.F.tap,i:FIN_TAP[Math.min(p,FIN_TAP_HIT+3)]}; return; }
+      W.finAnim={g:F.F.tap,i:FIN_TAP[Math.min(p,FIN_TAP_HIT+2)]}; return; }
     if(p>=FIN_TAP.length){ F.st='combo'; F.c=4; F.hi=0; F.tx=d.x-W.face*(bw+70); return; }
     W.finAnim={g:F.F.tap,i:FIN_TAP[p]}; return; }
   if(F.st==='cut') return 'freeze';

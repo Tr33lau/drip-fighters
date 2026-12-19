@@ -3629,7 +3629,9 @@ function clipSave(){   /* hand over the recording that has run the longest (10�
     if(CLIP.on&&!CLIP.paused) clipNewRec(i); else CLIP.recs[i]=null; }); }
 async function clipOpen(){
   const box=$('clipBox'), vid=$('clipVid'), msg=$('clipMsg'); box.hidden=false; vid.hidden=true; msg.textContent='Saving your clip…'; $('clipShare').hidden=true; $('clipDl').hidden=true;
-  const blob=await clipSave(); if(!blob||!blob.size){ msg.textContent=clipSupported()?'Nothing recorded yet. Fight a few seconds, then try again.':'This browser can\'t record clips.'; return; }
+  const why=!clipSupported()?'This browser can\'t record clips.':settings.clips===false?'Clip recording is turned off. Turn it on in Options → Clips → Record on, then fight again.':qual()==='lowest'?'Clips don\'t record on Lowest quality (it keeps the game smooth). Set Quality to Low or higher in Options, then fight again.':null;
+  if(why&&!CLIP.recs.length){ msg.textContent=why; return; }
+  const blob=await clipSave(); if(!blob||!blob.size){ msg.textContent=why||'Nothing recorded yet. Fight a few seconds, then try again.'; return; }
   const ext=blob.type.includes('mp4')?'mp4':'webm', name=`drip-fighters-${Date.now().toString(36)}.${ext}`, url=URL.createObjectURL(blob);
   if(CLIP.url) URL.revokeObjectURL(CLIP.url); CLIP.url=url; vid.src=url; vid.hidden=false; msg.textContent=ext==='webm'?'Saved. (WebM: some apps want MP4. Download works everywhere.)':'Saved. Share it or download it.';
   const file=new File([blob],name,{type:blob.type}), canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
@@ -4365,7 +4367,7 @@ function onMatchEnd(w){
     btns.push(['Rematch',e=>netRematch(e),true],['Change fighters',()=>netReselect(true)],['Leave',()=>netLeave()]); }
   const box=$('resBtns'); box.innerHTML='';
   btns.forEach(([label,fn,primary])=>{ const b=document.createElement('button'); b.className='btn'+(primary?' primary':''); b.innerHTML=`<span>${label}</span>`; b.addEventListener('click',e=>{ audioInit(); sfx.confirm(); fn(e); }); box.appendChild(b); });
-  $('clipResBtn').hidden=!CLIP.recs.length;
+  $('clipResBtn').hidden=mode==='online';   /* always there: if nothing was recorded, it says why */
   show('result');
   if(finePointer){ const f=box.querySelector('button'); if(f) f.focus({preventScroll:true}); }
 }
@@ -4793,7 +4795,7 @@ function vipWelcome(){
 
 function pauseGame(){ if(current!==null||game.mode==='demo') return;
   if(NET.running){ show('pause'); $('restartBtn').hidden=true; return; }
-  $('restartBtn').hidden=false; $('clipPauseBtn').hidden=!CLIP.on; game.paused=true; clipPause(true); show('pause'); songPause(); try{speechSynthesis.cancel();}catch(e){} }
+  $('restartBtn').hidden=false; $('clipPauseBtn').hidden=game.mode==='online'; game.paused=true; clipPause(true); show('pause'); songPause(); try{speechSynthesis.cancel();}catch(e){} }
 function resumeGame(){ if(NET.running){ show(null); return; } game.paused=false; CAMZ.lastStep=performance.now(); show(null); last=performance.now(); songResume(); clipPause(false); }
 
 /* ================= EVENTS ================= */

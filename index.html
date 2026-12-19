@@ -3085,7 +3085,10 @@ function finWallIn(){ const F=game.fin; if(!F) return; const d=F.def, W=F.att, A
   W.blend=null; W.animKey=undefined; W.ghosts.length=0; d.blend=null; d.animKey=undefined;
   d.finHold=true; d.setState('hitstun'); d.stun=d.stunMax=999; d.face=-W.face; d.y=0; d.vx=d.vy=0;
   const H=d.ch.drawH||d.ch.h, off=((d.ch.ax??0.5)*A.W0-A.finWallX)*H/A.H0, edge=W.face>0?cam.x+VIEW_W-6:cam.x+6;
-  F.wallX=edge; F.wx=edge-W.face*off; d.x=F.wx; d.finFade=1; d.finGlitch=6; d.finAnim={g:'finWall',i:0};
+  /* the camera follows the middle of the two fighters, so put her where the edge will be once it settles */
+  let wx=W.x+W.face*(VIEW_W-12-2*off), camT=(W.x+wx)/2-VIEW_W/2;
+  if(camT<0||camT>STAGE_W-VIEW_W){ camT=clamp(camT,0,STAGE_W-VIEW_W); wx=(W.face>0?camT+VIEW_W-6:camT+6)-W.face*off; }
+  F.wx=clamp(wx,d.ch.bw/2+21,STAGE_W-d.ch.bw/2-21); F.wallX=F.wx+W.face*off; d.x=F.wx; cam.x=clamp((W.x+F.wx)/2-VIEW_W/2,0,STAGE_W-VIEW_W); d.finFade=1; d.finGlitch=6; d.finAnim={g:'finWall',i:0};
   CAMZ.z=CAMZ.to=1; CAMZ.hold=0; CAMZ.fi=-1; game.finNoZoom=true;   /* full view: the edge of the screen is the wall, so no zooming in until the next round */
   game.koFlash={c:F.F.c1,t:14}; }
 function finDropIn(){ const F=game.fin; if(!F) return; const d=F.def, W=F.att, bw=(W.ch.bw+d.ch.bw)/2;

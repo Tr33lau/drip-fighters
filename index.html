@@ -2965,7 +2965,7 @@ function finVideo(src,done){ const v=$('finVid'); game.finVid=true; game.slow=nu
   duckSong(true); finPreload(src); v.muted=!settings.sound; v.volume=1; try{ v.currentTime=0; }catch(e){}
   let over=false; const t0=performance.now();
   const end=()=>{ if(over) return; over=true; clearTimeout(cap); removeEventListener('pointerdown',tap); try{ v.pause(); }catch(e){} v.onended=v.onerror=null; game.finVidK=0;
-    game.finVid=false; duckSong(false); try{ audioWake(); }catch(e){} done&&done(); };
+    game.finVid=false; if(!game.fin) duckSong(false); try{ audioWake(); }catch(e){} done&&done(); };
   const tap=()=>{ if(performance.now()-t0>500) end(); }; v.onended=end; v.onerror=end; addEventListener('pointerdown',tap,{once:true});
   const cap=setTimeout(end,7000);
   const p=v.play(); if(p&&p.catch) p.catch(()=>{ v.muted=true; v.play().catch(end); });
@@ -2978,7 +2978,7 @@ function finStep(a,b,ia,ib){
     const wi=W===a?ia:ib, human=W.ctrl instanceof Human;
     const press=human?(wi.px||wi.ps||(wi.pp&&wi.pk)):F.t===80;
     if(press&&F.t>10){ F.st='flash'; sfx.superFlash(); padRumble(0.8,200); game.hype=1;
-      game.flash={f:W,t:54,max:54,top:'FINISHER',name:F.F.name,col:F.F.c1}; camZoom(1.4,W,70,0.2);
+      game.flash={f:W,t:70,max:70,top:'FINISHER',name:F.F.name,col:F.F.c1}; camZoom(1.75,W,90,0.25); duckSong(true); sfx.ko();
       for(let i=0;i<26;i++) sparkle(W.x+rnd(-70,70),W.y+rnd(10,W.ch.h),i%2?F.F.c1:'#ffffff');
       return 'freeze'; }
     if(F.t>=FIN_WIN) finCancel();
@@ -3007,8 +3007,9 @@ function finLand(){ const F=game.fin, d=F.def, W=F.att; game.fin=null; game.finD
   /* cut back on the impact: he's at full stretch on the punch from the clip, and the loser takes it */
   d.move=null; d.setState('idle'); d.face=-W.face; d.x=clamp(W.x+W.face*((W.ch.bw+d.ch.bw)/2+120),40,STAGE_W-40);
   if(!W.finAnim){ const m=W.moves.jab3||W.moves.kick||W.moves.jab; if(m){ W.startMove(m); W.mt=(m.su||4)+1; } }   /* no finisher sprites: a plain punch */
-  koFighter(d,W,true); d.vx=W.face*14; d.vy=14; d.airVy0=14;
-  game.stop=Math.max(game.stop,34); game.shake=26; sfx.hit(true,true,false,true);
+  koFighter(d,W,true); d.vx=W.face*16; d.vy=21; d.airVy0=21;
+  game.stop=Math.max(game.stop,40); game.shake=30; sfx.hit(true,true,false,true); sfx.ko(); game.finImpact={t:0};
+  camZoom(1.95,d,26,0.5); KOFX.rings.push({x:d.x,y:d.y+d.ch.h*0.55,R:420,t:0,d:0,max:30,c:F.F.c1},{x:d.x,y:d.y+d.ch.h*0.55,R:260,t:0,d:5,max:26,c:'#ffffff'});
   announce(F.F.tag,{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:160,size:0.5});
   confetti(d.x,d.y+90,[F.F.c1,'#bfffd0','#ffffff',F.F.c2],120);
   if(F.F.code) game.finDrain={t:0,max:70,c:F.F.c1};
@@ -3023,13 +3024,39 @@ function finSlamStep(){ const S=game.finSlam; if(!S) return; const d=S.d; S.t++;
   if(d.y>8) S.air=true;
   if((S.air&&d.y<=0)||S.t>150){ game.finSlam=null; game.shake=Math.max(game.shake,18); sfx.hit(true,true,false,true);
     for(let i=0;i<4;i++) dust(d.x+rnd(-30,30),0,i%2?1:-1);
-    confetti(d.x,10,['#6b6170','#9a90a6','#3dff7a','#d8cfe6'],50); camZoom(1,d,1,0.06); } }
-function finCancel(){ const F=game.fin; game.fin=null; game.finDone=true; game.phase='fight'; const d=F.def; d.hp=0; d.setState('idle'); koFighter(d,F.att,false); }
+    confetti(d.x,10,['#6b6170','#9a90a6','#3dff7a','#d8cfe6'],70); camZoom(1,d,1,0.05); duckSong(false);
+    KOFX.rings.push({x:d.x,y:4,R:520,t:0,d:0,max:34,c:'#d8cfe6'}); game.finImpact={t:6,slam:true}; } }
+/* the stage turns into the code world behind the fighters while he works */
+function finWorldK(){ const F=game.fin; if(F&&(F.st==='lunge'||F.st==='punch')) return 1; const D=game.finDrain; if(D&&D.c) return Math.max(0,1-D.t/26); return 0; }
+function finWorld(c,sc){ const k=finWorldK(); if(k<=0) return; const col=(game.fin&&game.fin.F.c1)||'#3dff7a';
+  c.save(); c.setTransform(sc,0,0,sc,0,0); c.globalAlpha=k;
+  c.fillStyle='#010a04'; c.fillRect(0,0,VIEW_W,VIEW_H);
+  const hz=VIEW_H*0.6, vx=VIEW_W/2;
+  c.strokeStyle=hexA(col,0.55); c.lineWidth=1.5; c.beginPath();
+  for(let i=-14;i<=14;i++){ c.moveTo(vx+i*14,hz); c.lineTo(vx+i*VIEW_W*0.16,VIEW_H); }
+  const sp=(game.tick*0.02)%1; for(let j=0;j<12;j++){ const t=(j+sp)/12, y=hz+(VIEW_H-hz)*t*t; c.moveTo(0,y); c.lineTo(VIEW_W,y); }
+  c.stroke();
+  const g=c.createLinearGradient(0,hz-60,0,hz+30); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(0.7,hexA(col,0.35)); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(0,hz-60,VIEW_W,90);
+  c.font='bold 13px monospace'; c.textAlign='center';
+  for(const L of FIN_COLS){ const x=L.x*VIEW_W+4, y0=((game.tick*L.sp*2.2+L.o*30)%(hz+260))-130;
+    for(let j=0;j<L.n;j++){ c.fillStyle=hexA(col,(1-j/L.n)*0.45); c.fillText(String.fromCharCode(48+((L.o*5+j*11+(game.tick>>3))%42)),x,y0-j*15); } }
+  c.restore(); }
+/* cinematic bars slide in for the finisher; inverted impact frame and speed lines on the big hits */
+function finBars(c){ const on=!!(game.fin||game.finVid||game.finSlam); game.finBarK=(game.finBarK||0)+((on?1:0)-(game.finBarK||0))*0.14;
+  const k=game.finBarK; if(k>0.01){ const h=VIEW_H*0.085*k; c.fillStyle='#000'; c.fillRect(0,0,VIEW_W,h); c.fillRect(0,VIEW_H-h,VIEW_W,h); }
+  const I=game.finImpact; if(!I) return; I.t++;
+  if(I.t<=3&&!I.slam){ c.save(); c.globalCompositeOperation='difference'; c.fillStyle='#fff'; c.fillRect(0,0,VIEW_W,VIEW_H); c.restore(); }
+  if(I.t<28){ const a=1-I.t/28, cx=VIEW_W/2, cy=VIEW_H*0.5; c.save(); c.strokeStyle=`rgba(255,255,255,${0.55*a})`; c.lineWidth=3;
+    for(let i=0;i<48;i++){ const an=i*0.1309+((i*7)%5)*0.03, r0=VIEW_H*(0.32+((i*13)%7)*0.03); c.beginPath(); c.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0); c.lineTo(cx+Math.cos(an)*VIEW_W,cy+Math.sin(an)*VIEW_W); c.stroke(); }
+    c.restore(); } else game.finImpact=null; }
+function finCancel(){ duckSong(false); const F=game.fin; game.fin=null; game.finDone=true; game.phase='fight'; const d=F.def; d.hp=0; d.setState('idle'); koFighter(d,F.att,false); }
 /* falling code over the stage: comes in as the finisher starts, drains away after */
 const FIN_COLS=[]; for(let i=0;i<64;i++) FIN_COLS.push({x:i/64,sp:0.6+Math.random()*1.4,o:Math.random()*40,n:8+Math.floor(Math.random()*16)});
 function finFx(c){
   const F=game.fin, D=game.finDrain; let k=0, col='#3dff7a';
-  if(F){ col=F.F.c1; if(F.st!=='wait') k=1; else { const pu=0.5+0.5*Math.sin(game.tick*0.25);
+  if(F&&F.st==='flash'&&game.flash){ const fl=game.flash, e=1-fl.t/fl.max; c.save(); c.translate(VIEW_W/2,VIEW_H*0.5); c.rotate(e*0.6);
+    for(let i=0;i<16;i++){ c.rotate(Math.PI/8); c.fillStyle=hexA(F.F.c1,0.16*(1-e*0.5)); c.beginPath(); c.moveTo(0,0); c.lineTo(VIEW_W,-60); c.lineTo(VIEW_W,60); c.fill(); } c.restore(); }
+  if(F){ col=F.F.c1; if(F.st!=='wait') k=F.st==='lunge'||F.st==='punch'?0.45:1; else { const pu=0.5+0.5*Math.sin(game.tick*0.25);
       if(F.att.ctrl instanceof Human){ c.save(); c.font=`900 ${Math.round(VIEW_H*0.05)}px ${getComputedStyle(document.body).getPropertyValue('--display')||'sans-serif'}`; c.textAlign='center';
         c.fillStyle=`rgba(255,255,255,${0.6+0.4*pu})`; c.strokeStyle='rgba(0,0,0,.8)'; c.lineWidth=6; const tx=isTouch?'TAP SUPER!':'PRESS SUPER!';
         c.strokeText(tx,VIEW_W/2,VIEW_H*0.72); c.fillText(tx,VIEW_W/2,VIEW_H*0.72); c.restore(); } } }
@@ -3295,7 +3322,7 @@ function resetRound(){
   const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a;
   game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   game.slow=null;
-  projs=[]; parts.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finTilt=null; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
+  projs=[]; parts.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finTilt=null; game.finImpact=null; game.finBarK=0; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
   cam.x=clamp(STAGE_W/2-VIEW_W/2,0,STAGE_W-VIEW_W);
 }
 function step(){
@@ -3442,6 +3469,7 @@ function render(){
   if(game.heliT0!=null) drawHeli(c,game.tick);   /* the rooftop's helicopter pass */
   const [a,b]=game.F;
   if(game.stage.wet&&reflectionsOn()){ drawReflection(c,a); drawReflection(c,b); }
+  finWorld(c,sc);
   drawShadow(c,a); drawShadow(c,b);
   let front=game.lastAtk||a; if(front!==a&&front!==b) front=a;
   const back=front===a?b:a;
@@ -3463,6 +3491,7 @@ function render(){
   if(game.flash) drawCutin(c);
   if(game.finVid) drawFinVid(c);
   if(game.fin||game.finDrain) finFx(c);
+  finBars(c);
   if(game.mode!=='demo'){ drawHUD(c); drawAnnounce(c); }
   clipFrame();
 }

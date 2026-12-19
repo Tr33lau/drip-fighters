@@ -3024,7 +3024,7 @@ function finStep(a,b,ia,ib){
   if(d.finGlitch>0) d.finGlitch--;
   if(F.st==='power'||F.st==='front'||F.st==='wait'){ if(d.state!=='hitstun') d.setState('hitstun'); d.stun=d.stunMax=90; d.hitLow=false; 
     const DZ=d.ch.anim&&d.ch.anim.finDaze, L=d.ch.anim&&d.ch.anim.hitHi;
-    if(DZ){ const n=DZ.length-1, p=(F.t*0.15)%(2*n); d.finDaze=false; d.finAnim={g:'finDaze',i:p<=n?p:2*n-p}; }   /* her own dazed animation */
+    if(DZ){ const a0=4, n=DZ.length-1-a0, p=(F.t*0.15)%(2*n); d.finDaze=false; d.finAnim={g:'finDaze',i:a0+(p<=n?p:2*n-p)}; }   /* her own dazed animation */
     else { d.finDaze=true; if(L) d.finAnim={g:'hitHi',i:Math.floor(L.length*0.3)}; } }   /* dazed: one stagger pose, swaying */
   if(F.st==='flash'){   /* the cut-in is over: he powers up where he stands, the loser reels */
     W.move=null; W.setState('idle'); W.vx=0; d.vx=0; d.vy=0; d.move=null; d.finHold=true;

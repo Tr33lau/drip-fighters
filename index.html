@@ -3086,7 +3086,7 @@ function finWallIn(){ const F=game.fin; if(!F) return; const d=F.def, W=F.att, A
   d.finHold=true; d.setState('hitstun'); d.stun=d.stunMax=999; d.face=-W.face; d.y=0; d.vx=d.vy=0;
   const H=d.ch.drawH||d.ch.h, off=((d.ch.ax??0.5)*A.W0-A.finWallX)*H/A.H0, edge=W.face>0?cam.x+VIEW_W-6:cam.x+6;
   F.wallX=edge; F.wx=edge-W.face*off; d.x=F.wx; d.finFade=1; d.finGlitch=6; d.finAnim={g:'finWall',i:0};
-  CAMZ.z=CAMZ.to=1; CAMZ.hold=0; CAMZ.fi=-1;   /* full view: the edge of the screen is the wall */
+  CAMZ.z=CAMZ.to=1; CAMZ.hold=0; CAMZ.fi=-1; game.finNoZoom=true;   /* full view: the edge of the screen is the wall, so no zooming in until the next round */
   game.koFlash={c:F.F.c1,t:14}; }
 function finDropIn(){ const F=game.fin; if(!F) return; const d=F.def, W=F.att, bw=(W.ch.bw+d.ch.bw)/2;
   F.st='drop'; F.dt=0; game.finVidMirror=false; W.finAnim=null; W.move=null; W.setState('idle'); W.vx=0; W.blend=null; W.animKey=undefined; W.ghosts.length=0; d.blend=null; d.animKey=undefined;   /* a hard cut: no cross-fade from the pose before the clip */
@@ -3461,7 +3461,7 @@ function resetRound(){
   const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a;
   game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   game.slow=null;
-  projs=[]; parts.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finCine=null; game.finLight=0; game.finFlip=null; game.finWallHit=null; for(const f of (game.F||[])){ f.finHold=false; f.finGlitch=0; f.finAnim=null; f.finDaze=false; f.finFade=0; } game.finVidMirror=false; game.finTilt=null; game.finImpact=null; game.finBarK=0; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
+  projs=[]; parts.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finCine=null; game.finLight=0; game.finFlip=null; game.finWallHit=null; game.finNoZoom=false; for(const f of (game.F||[])){ f.finHold=false; f.finGlitch=0; f.finAnim=null; f.finDaze=false; f.finFade=0; } game.finVidMirror=false; game.finTilt=null; game.finImpact=null; game.finBarK=0; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
   cam.x=clamp(STAGE_W/2-VIEW_W/2,0,STAGE_W-VIEW_W);
 }
 function step(){
@@ -3560,7 +3560,7 @@ function endRound(){
 const CAMZ={z:1,to:1,rate:0.12,hold:0,fi:-1,long:0,lastStep:0,fx:VIEW_W/2,fy:VIEW_H/2,tx:VIEW_W/2,ty:VIEW_H/2};
 const KOFX={flash:null,rings:[]};
 function camZoom(z,f,hold,rate){
-  if(game.mode==='demo'||!game.F) return; const fi=game.F.indexOf(f); if(fi<0) return;
+  if(game.mode==='demo'||!game.F||game.finNoZoom) return; const fi=game.F.indexOf(f); if(fi<0) return;
   if(CAMZ.to>z&&CAMZ.hold>0&&CAMZ.fi!==fi) return;   /* a bigger zoom already running (a KO) keeps the camera */
   if(CAMZ.z<1.02) aimZoom(f,true); CAMZ.long=0; CAMZ.to=z; CAMZ.hold=hold; CAMZ.rate=rate||0.14; CAMZ.fi=fi; }
 function aimZoom(f,snap){ CAMZ.tx=f.x-cam.x; CAMZ.ty=GROUND-f.y-(f.ch.h||300)*0.55; if(snap){ CAMZ.fx=CAMZ.tx; CAMZ.fy=CAMZ.ty; } }

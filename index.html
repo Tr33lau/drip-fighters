@@ -3575,7 +3575,7 @@ function render(){
   beatFrame();
   if(is3){ r3draw(cam.x,shx,shy,game.tick); c.clearRect(0,0,VIEW_W,VIEW_H); }
   c.save(); const ZM=CAMZ.z>1.002, FL=game.finFlip;
-  if(FL){ const e=Math.min(1,FL.t/FL.T), th=Math.PI*(1-e*e), sc=Math.abs(Math.cos(th))+Math.abs(Math.sin(th))*VIEW_W/VIEW_H;   /* back from the cutscene upside down, turning right way up as she lands */
+  if(FL){ const e0=clamp((FL.t/FL.T-0.5)/0.5,0,1), e=e0*e0*(3-2*e0), th=Math.PI*(1-e), sc=Math.abs(Math.cos(th))+Math.abs(Math.sin(th))*VIEW_W/VIEW_H;   /* back from the cutscene upside down, turning right way up as she lands */
     const D=game.fin&&game.fin.def, px=D?clamp(D.x-cam.x,0,VIEW_W):VIEW_W/2, py=D?clamp(GROUND-D.y-D.ch.h*0.5,0,VIEW_H):VIEW_H/2;   /* turns around her, so she stays in the picture */
     const k=1+2*Math.max(Math.abs(px-VIEW_W/2)/VIEW_W,Math.abs(py-VIEW_H/2)/VIEW_H);   /* enough zoom that the turned picture always covers the screen */
     c.translate(px,py); c.rotate(th); c.scale(sc*k,sc*k); c.translate(-px,-py); }

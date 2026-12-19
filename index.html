@@ -2957,7 +2957,7 @@ const FIN_CINE={
   upper:{k:0.45,W:1280,H:720,full:['87cb591b-3454-4f06-b68f-27b8ddb92e12'],phone:['8679a37b-b350-4c75-bbb0-9e28f3057ebd'],f:[[0,0,258,291,134,7,0],[260,0,258,291,134,7,0],[520,0,258,291,134,7,0],[780,0,258,291,134,7,0],[1040,0,258,291,134,7,0],[1300,0,258,291,134,7,0],[1560,0,258,291,134,7,0],[0,293,258,291,134,7,0],[260,293,258,291,134,7,0],[520,293,258,291,134,7,0],[780,293,258,291,134,7,0],[1040,293,258,290,134,8,0],[1300,293,258,290,134,8,0],[1560,293,258,290,134,8,0],[0,586,258,293,134,5,0],[260,586,258,299,134,0,0],[520,586,258,300,134,0,0],[780,586,258,301,134,0,0],[1040,586,258,304,134,0,0],[1300,586,258,306,134,0,0],[1560,586,259,309,133,0,0],[0,897,259,313,133,0,0],[261,897,259,318,132,0,0],[522,897,259,324,132,0,0],[783,897,257,324,133,0,0],[1042,897,255,324,133,0,0],[1299,897,241,324,134,0,0],[1542,897,226,324,134,0,0],[1770,897,214,324,133,0,0],[0,1223,206,324,130,0,0],[208,1223,205,324,126,0,0],[415,1223,212,324,118,0,0],[629,1223,227,324,112,0,0],[858,1223,259,324,95,0,0],[1119,1223,280,316,81,8,0],[1401,1223,277,298,76,26,0],[1680,1223,239,287,101,37,0],[0,1549,175,324,138,0,0],[177,1549,250,324,128,0,0],[429,1549,325,316,71,8,0],[756,1549,331,312,66,12,0],[1089,1549,331,306,68,18,0],[1422,1549,334,312,61,12,0],[0,1875,324,302,73,22,0],[326,1875,333,314,63,10,0],[661,1875,324,302,74,22,0],[987,1875,334,311,62,13,0],[1323,1875,324,305,73,19,0],[1649,1875,335,307,61,17,0],[0,2191,324,307,73,17,0],[326,2191,331,307,66,17,0],[659,2191,329,309,69,15,0],[990,2191,326,306,71,18,0],[1318,2191,328,308,68,16,0],[1648,2191,332,307,65,17,0],[0,2502,327,304,70,20,0],[329,2502,330,305,66,19,0],[661,2502,328,306,68,18,0],[991,2502,328,307,69,17,0],[1321,2502,331,307,65,17,0],[1654,2502,330,307,65,17,0],[0,2811,328,306,68,18,0],[330,2811,329,306,66,18,0],[661,2811,330,307,66,17,0],[993,2811,330,307,66,17,0]]}};
 /* full cutscenes (both fighters, filmed together) for some opponents: the palm tap "uploads" them into the code world, the clip plays,
    and they crash back down onto the real stage. Hit times in seconds drive the hit counter and the hit sounds. */
-const FIN_CUTS={fresh:{angel:{src:FV+'f116fed3-9188-4427-a186-aa2fc1ac8ff4.mp4',len:12.1,hits:[2.65,3.2,3.5,4.2,4.9,6.2],big:9.8}}};
+const FIN_CUTS={fresh:{angel:{src:FV+'166e5116-a69c-45b3-be25-84a4e7dc7b9e.mp4',snd:true,len:12.1,hits:[2.65,3.2,3.5,4.2,4.9,6.2],big:9.8}}};
 const FINISHERS={fresh:{power:'finPower',tap:'finTap',combo:'finCombo',kick:'finKick',win:'finWin',tag:'CONNECTION TERMINATED',name:'HACKED',c1:'#3dff7a',c2:'#0a6a2c',code:true}};
 const FIN_WIN=180, FIN_IDLE={l:0,r:0,u:0,d:0,p:0,k:0,s:0,x:0,pp:0,pk:0,ps:0,px:0};
 const FIN_R=0.3, FIN_CR=0.4;   /* side moves: 12 fps clip frames a little faster than real time · cinematics: 24 fps, real time */
@@ -2976,6 +2976,8 @@ function finStart(def,att){
   ann('finish_it','Finish it!'); finCineLoad('front'); { const C=(FIN_CUTS[att.ch.id]||{})[def.ch.id]; if(C) finPreload(C.src); }
 }
 /* plays one finisher clip over the fight; the fight is frozen underneath until it ends */
+/* the clip's sound goes through the game's mixer (master volume, mute, saved clips) */
+function finVidAudio(){ try{ const v=$('finVid'); if(!AU.ctx||v._au) return; v._au=AU.ctx.createMediaElementSource(v); v._au.connect(AU.comp); }catch(e){} }
 function finVideo(src,done,capMs){ const v=$('finVid'); game.finVid=true; game.slow=null;
   duckSong(true); finPreload(src); v.muted=!settings.sound; v.volume=1; try{ v.currentTime=0; }catch(e){}
   let over=false; const t0=performance.now();
@@ -3029,7 +3031,8 @@ function finStep(a,b,ia,ib){
     if(CUT&&F.up!=null){ F.up++; d.finGlitch=Math.max(d.finGlitch,30); d.finFade=Math.min(1,F.up/22);   /* breaking up into green pixels */
       if(F.up%3===0) for(let i=0;i<5;i++) sparkle(d.x+rnd(-40,40),d.y+rnd(10,d.ch.h),i%2?F.F.c1:'#d8ffe0');
       if(F.up===24){ game.ann=null; F.st='cut'; F.cut=CUT; F.vh=0; F.vb=false; game.finVidMirror=W.face<0; game.koFlash={c:F.F.c1,t:16};
-        finVideo(CUT.src,()=>finDropIn(),(CUT.len+2)*1000); return 'freeze'; }
+        if(CUT.snd){ songPause(); finVidAudio(); }
+        finVideo(CUT.src,()=>{ if(CUT.snd) songResume(); finDropIn(); },(CUT.len+2)*1000); return 'freeze'; }
       W.finAnim={g:F.F.tap,i:FIN_TAP[Math.min(p,FIN_TAP_HIT+3)]}; return; }
     if(p>=FIN_TAP.length){ F.st='combo'; F.c=4; F.hi=0; F.tx=d.x-W.face*(bw+70); return; }
     W.finAnim={g:F.F.tap,i:FIN_TAP[p]}; return; }
@@ -3078,8 +3081,8 @@ function drawFinVid(c){ const v=$('finVid'); if(!v||v.readyState<2||!v.videoWidt
   if(vr>r){ sw=sh*r; sx=(v.videoWidth-sw)/2; } else { sh=sw/r; sy=(v.videoHeight-sh)/2; }
   c.save(); c.globalAlpha=game.finVidK; if(game.finVidMirror){ c.translate(VIEW_W,0); c.scale(-1,1); } c.drawImage(v,sx,sy,sw,sh,0,0,VIEW_W,VIEW_H); c.restore();
   const F=game.fin; if(F&&F.st==='cut'&&F.cut){ const t=v.currentTime, H=F.cut.hits;
-    while(F.vh<H.length&&t>=H[F.vh]){ F.vh++; F.hits++; F.att.comboShow=F.hits; F.att.comboT=110; sfx.hit(F.vh>=H.length-1,true,false,false); game.shake=Math.max(game.shake,6); }
-    if(!F.vb&&t>=F.cut.big){ F.vb=true; F.hits++; F.att.comboShow=F.hits; F.att.comboT=110; sfx.hit(true,true,false,true); game.shake=16; padRumble(0.9,160); } } }
+    while(F.vh<H.length&&t>=H[F.vh]){ F.vh++; F.hits++; F.att.comboShow=F.hits; F.att.comboT=110; if(!F.cut.snd) sfx.hit(F.vh>=H.length-1,true,false,false); }
+    if(!F.vb&&t>=F.cut.big){ F.vb=true; F.hits++; F.att.comboShow=F.hits; F.att.comboT=110; if(!F.cut.snd) sfx.hit(true,true,false,true); padRumble(0.9,160); } } }
 /* after the last hit: when the loser comes down on the real stage, it lands hard (dust, debris, shake) and the camera eases back out */
 function finSlamStep(){ const S=game.finSlam; if(!S) return; const d=S.d; S.t++;
   if(d.y>8) S.air=true;
@@ -3593,8 +3596,9 @@ function render(){
   if(game.finVid) drawFinVid(c);
   if(game.fin||game.finDrain) finFx(c);
   if(game.finCine) drawFinCine(c);
-  finBars(c);
-  if(game.mode!=='demo'){ drawHUD(c); drawAnnounce(c); }
+  const finFull=game.finVid||game.finCine;
+  if(!finFull) finBars(c);
+  if(game.mode!=='demo'&&!finFull){ drawHUD(c); drawAnnounce(c); }
   clipFrame();
 }
 /* ================= HIGHLIGHT CLIPS =================

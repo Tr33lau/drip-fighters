@@ -3028,7 +3028,7 @@ function finStep(a,b,ia,ib){
     if(CUT&&F.tapd&&!F.up){ F.up=0; }
     if(CUT&&F.up!=null){ F.up++; d.finGlitch=Math.max(d.finGlitch,30); d.finFade=Math.min(1,F.up/22);   /* breaking up into green pixels */
       if(F.up%3===0) for(let i=0;i<5;i++) sparkle(d.x+rnd(-40,40),d.y+rnd(10,d.ch.h),i%2?F.F.c1:'#d8ffe0');
-      if(F.up===24){ F.st='cut'; F.cut=CUT; F.vh=0; F.vb=false; game.finVidMirror=W.face<0; game.koFlash={c:F.F.c1,t:16};
+      if(F.up===24){ game.ann=null; F.st='cut'; F.cut=CUT; F.vh=0; F.vb=false; game.finVidMirror=W.face<0; game.koFlash={c:F.F.c1,t:16};
         finVideo(CUT.src,()=>finDropIn(),(CUT.len+2)*1000); return 'freeze'; }
       W.finAnim={g:F.F.tap,i:FIN_TAP[Math.min(p,FIN_TAP_HIT+3)]}; return; }
     if(p>=FIN_TAP.length){ F.st='combo'; F.c=4; F.hi=0; F.tx=d.x-W.face*(bw+70); return; }

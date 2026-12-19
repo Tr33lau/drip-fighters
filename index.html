@@ -3025,7 +3025,7 @@ function finStep(a,b,ia,ib){
   if(F.st==='combo'){ F.c+=FIN_R; const p=Math.floor(F.c);
     if(p<10) W.x+=(F.tx-W.x)*0.25;   /* steps in close */
     if(F.hi<FIN_COMBO_HITS.length&&p>=FIN_COMBO_HITS[F.hi]){ const hv=F.hi>=4; F.hi++; finHit(F,hv,d.x-W.face*d.ch.bw*0.3,d.y+d.ch.h*(F.hi%2?0.68:0.5)); }
-    if(p>=33){ if(finCineOK('upper')){ F.st='upper'; game.finCine={key:'upper',c:14,end:50,hit:31}; return 'freeze'; }
+    if(p>=33){ if(finCineOK('upper')){ F.st='upper'; game.finCine={key:'upper',c:21,end:50,hit:31}; return 'freeze'; }
       F.st='launch'; finHit(F,true,d.x,chest); game.shake=20; F.c=38; d.y=d.ch.h*0.9; return; }
     W.finAnim={g:F.F.combo,i:F.c}; return; }
   if(F.st==='upper'){ const G=game.finCine; G.c+=FIN_CR;
@@ -3082,9 +3082,9 @@ function finWorld(c,sc){ const tg=finLightTarget(); let L=game.finLight||0; L+=(
   c.restore(); }
 /* the frozen loser: green copies pulled apart, slices of him shifted sideways */
 function finGlitch(c){ const F=game.fin; if(!F||!F.def.finGlitch||game.finCine) return; const d=F.def, t=game.tick;
-  spriteOff(fDesc(d),d,d.dp,F.F.c1); blitOff(c,d.x,d.y,0.32,'lighter',-7+((t>>1)%3),0); blitOff(c,d.x,d.y,0.22,'lighter',8,2);
+  spriteOff(fDesc(d),d,d.dp,F.F.c1); blitOff(c,d.x,d.y,0.2,'lighter',-7+((t>>1)%3),0); blitOff(c,d.x,d.y,0.13,'lighter',8,2);
   const [bx,by,bw,bh]=OFFB, s=OFFS, X0=d.x-cam.x-OFF_OX+bx/s, Y0=GROUND-d.y-OFF_OY+by/s;
-  c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=0.7;
+  c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=0.5;
   for(let i=0;i<5;i++){ if(((t>>2)+i*3)%4===0) continue; const yy=Math.floor(bh*(((t*7+i*31)%97)/97)), hh=Math.max(2,Math.floor(bh*0.04)); const ox=(((i*13+t*5)%21)-10)*1.6;
     c.drawImage(OFF,bx,by+yy,bw,Math.min(hh,bh-yy),X0+ox,Y0+yy/s,bw/s,Math.min(hh,bh-yy)/s); }
   c.restore(); }
@@ -3108,7 +3108,7 @@ function drawFinCine(c){ const G=game.finCine; if(!G) return; const C=FIN_CINE[G
   else finCodeBG(c,G.e,VIEW_H*0.8,col);
   c.globalAlpha=G.e; c.drawImage(im,fr[0]*r,fr[1]*r,fr[2]*r,fr[3]*r,X0+fr[4]*S,fr[5]*S,fr[2]*S,fr[3]*S); c.globalAlpha=1;
   if(G.key==='upper'&&F){ const d=F.def; spriteOff(fDesc(d),d,d.dp,col); const [bx,by,bw,bh]=OFFB, s=OFFS;   /* the loser, in front of the camera: a green glitch */
-    const Z=VIEW_H*0.95/(bh/s), w=bw/s*Z, h=bh/s*Z, ht=G.hitT||0, cx=VIEW_W*0.24, by0=VIEW_H*1.12-ht*ht*1.6-ht*10;
+    const Z=VIEW_H*1.7/(bh/s), w=bw/s*Z, h=bh/s*Z, ht=G.hitT||0, cx=VIEW_W*0.2, by0=VIEW_H*1.32-ht*ht*1.8-ht*12;
     c.save(); c.translate(cx,by0); if(d.face<0) c.scale(-1,1); c.rotate(-ht*0.012); c.globalCompositeOperation='lighter';
     for(const [ox,al] of [[0,0.55],[-9,0.22],[10,0.18]]) { c.globalAlpha=al; c.drawImage(OFF,bx,by,bw,bh,-w/2+ox,-h,w,h); }
     const t=game.tick; c.globalAlpha=0.6;
@@ -3136,7 +3136,7 @@ function finFx(c){
       if(F.att.ctrl instanceof Human){ c.save(); c.font=`900 ${Math.round(VIEW_H*0.05)}px ${getComputedStyle(document.body).getPropertyValue('--display')||'sans-serif'}`; c.textAlign='center';
         c.fillStyle=`rgba(255,255,255,${0.6+0.4*pu})`; c.strokeStyle='rgba(0,0,0,.8)'; c.lineWidth=6; const tx=isTouch?'TAP SUPER!':'PRESS SUPER!';
         c.strokeText(tx,VIEW_W/2,VIEW_H*0.72); c.fillText(tx,VIEW_W/2,VIEW_H*0.72); c.restore(); } } }
-  else if(D){ D.t++; col=D.c; k=Math.max(0,1-D.t/D.max); if(D.t>=D.max) game.finDrain=null; }
+  else if(D){ D.t++; col=D.c; k=0.4*Math.max(0,1-D.t/D.max); if(D.t>=D.max) game.finDrain=null; }
   if(k<=0) return;
   if(F&&!F.F.code) return;
   c.save(); c.fillStyle=`rgba(0,16,6,${0.55*k})`; c.fillRect(0,0,VIEW_W,VIEW_H);

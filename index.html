@@ -3477,15 +3477,15 @@ const cam={x:(STAGE_W-960)/2};
 const game={mode:null,menu:true,F:null,phase:'intro',pt:0,round:1,timer:99,tc:0,stop:0,shake:0,flash:null,hype:0,ann:null,lastAtk:null,paused:false,stage:null,tick:0,koFlash:null,winner:null,koVictim:null,diff:1,arcade:null,picks:[]};
 function announce(text,o={}){ game.ann=Object.assign({text,t:0,max:70},o); }
 /* the big letterings (art): FINISH IT!, CONNECTION TERMINATED, PERFECT */
-const ANN_IMG={}; for(const k of ['finish','conn','perfect']){ const im=new Image(); im.src='sprites/ann_'+k+'.webp'; ANN_IMG[k]=im; }
-const ANN_W={finish:0.6,conn:0.78,perfect:0.58};
+const ANN_IMG={}; for(const k of ['finish','conn','perfect','fight']){ const im=new Image(); im.src='sprites/ann_'+k+'.webp'; ANN_IMG[k]=im; }
+const ANN_W={finish:0.6,conn:0.78,perfect:0.58,fight:0.55};
 let annBuf=null;
 function drawAnnImg(c,a,im){
   const t=a.t, k=t/a.max, w=VIEW_W*(ANN_W[a.img]||0.6), h=w*im.naturalHeight/im.naturalWidth;
   const inK=Math.min(1,t/9), pop=inK<1?2.1-1.16*easeOut(inK):(t<15?0.94+0.06*(t-9)/6:1);   /* slams in, overshoots, settles */
   const alpha=k>0.82?(1-k)/0.18:1, sh=t<12?(12-t)*1.4:0;
   c.save(); c.globalAlpha=clamp(alpha,0,1); c.translate(VIEW_W/2+(sh?rnd(-sh,sh):0),VIEW_H*(a.y||0.4)+(sh?rnd(-sh,sh)*0.6:0)); c.scale(pop,pop);
-  if(a.img==='finish'){ const rv=Math.min(1,t/7); c.beginPath(); c.rect(-w/2-20,-h/2-20,(w+40)*rv,h+40); c.clip();   /* brushed on left to right */
+  if(a.img==='finish'||a.img==='fight'){ const rv=Math.min(1,t/7); c.beginPath(); c.rect(-w/2-20,-h/2-20,(w+40)*rv,h+40); c.clip();   /* brushed on left to right */
     c.rotate(Math.sin(t*0.08)*0.012); c.drawImage(im,-w/2,-h/2,w,h); }
   else if(a.img==='conn'){ const gl=t<16||(t%46)<5;   /* glitches in, and again now and then */
     if(gl){ c.globalCompositeOperation='lighter'; c.globalAlpha*=0.45; c.drawImage(im,-w/2-7,-h/2,w,h); c.drawImage(im,-w/2+6,-h/2+2,w,h); c.globalCompositeOperation='source-over'; c.globalAlpha=clamp(alpha,0,1);
@@ -3563,7 +3563,7 @@ function phaseLogic(){
       const alt=fin&&!NET.on&&AU.buf['a_final_round2']&&Math.random()<0.5;
       if(alt){ const d=ann('final_round2','Final round',false,1); game.introX=Math.max(0,Math.ceil(d*60)+16-70); }
       else ann(fin?'final_round':'round'+game.round,fin?'Final round':`Round ${game.round}`,false,1.1);} }
-    if(game.pt===78+(game.introX||0)){ if(!demo){ announce('FIGHT!',{max:40,c1:'#fff',c2:'#ffd25a',c3:'#ff5a3d'}); ann('fight','Fight!'); } }
+    if(game.pt===78+(game.introX||0)){ if(!demo){ announce('FIGHT!',{max:48,c1:'#fff',c2:'#ffd25a',c3:'#ff5a3d',img:'fight'}); ann('fight','Fight!'); } }
     if(game.pt>=(demo?20:96+(game.introX||0))) game.phase='fight';
   } else if(game.phase==='fight'){
     bossChorus();

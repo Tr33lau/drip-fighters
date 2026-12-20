@@ -3040,9 +3040,13 @@ function finStep(a,b,ia,ib){
   if(F.st==='power'){ F.c+=FIN_R; const n=finLen(W,F.F.power);
     if(F.c>=24&&F.c<24+FIN_R) { W.finGlitch=16; game.koFlash={c:F.F.c1,t:8}; sfx.superFlash(); for(let i=0;i<18;i++) sparkle(W.x+rnd(-30,30),W.y+W.ch.h*rnd(0.78,0.95),i%2?F.F.c1:'#ffffff'); }   /* the glasses go on: glitch */
     else if(Math.random()<0.04) W.finGlitch=Math.max(W.finGlitch||0,5);
-    if(F.c>=n-1){ F.st='dazed'; F.c=0; W.finAnim=null; W.setState('idle'); return; }
+    if(F.c>=n-1){ F.st='dazed'; F.c=0; d.finGlitch=18; game.koFlash={c:F.F.c1,t:6}; sfx.superFlash();   /* the foe glitches into the daze */
+      const ch=d.y+d.ch.h*0.6; for(let i=0;i<20;i++) sparkle(d.x+rnd(-40,40),d.y+rnd(0,d.ch.h),i%2?F.F.c1:'#ffffff'); KOFX.rings.push({x:d.x,y:ch,R:150,t:0,d:0,max:14,c:F.F.c1}); return; }
     W.finAnim={g:F.F.power,i:F.c}; return; }
-  if(F.st==='dazed'){ F.c++; if(F.c>=48){ F.st='tap'; F.c=0; W.x=F.tw; d.x=F.td; d.y=0; camZoom(1.25,d,400,0.08); } return; }
+  if(F.st==='dazed'){ F.c++;
+    const n=finLen(W,F.F.power), k=Math.min(5,n-1), q=(F.c*0.25)%(2*k), j=q<=k?q:2*k-q; W.finAnim={g:F.F.power,i:n-1-j};   /* glasses stay on: he holds his stance from the end of the glasses move */
+    if(F.c<10&&(F.c&2)){ const I=d.ch.anim&&d.ch.anim.idle; if(I) d.finAnim={g:'idle',i:(game.tick*0.25)%I.length}; }   /* stance and daze flicker for a moment, then the daze takes over */
+    if(F.c>=48){ F.st='tap'; F.c=0; W.x=F.tw; d.x=F.td; d.y=0; camZoom(1.25,d,400,0.08); } return; }
   if(F.st==='tap'){ F.c+=FIN_R; const p=Math.floor(F.c);
     if(!F.tapd&&p>=FIN_TAP_HIT){ F.tapd=true; d.finDaze=false; d.finAnim=null; finHit(F,true,d.x-W.face*d.ch.bw*0.3,chest); finReact(d,110,false); d.finGlitch=40; game.stop=0;
       KOFX.rings.push({x:d.x,y:chest,R:240,t:0,d:0,max:22,c:F.F.c1}); }

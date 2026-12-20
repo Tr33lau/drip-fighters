@@ -3038,7 +3038,7 @@ function finStep(a,b,ia,ib){
     F.st='power'; F.c=0; F.t0=F.t; camZoom(1.3,W,400,0.05); return; }
   if(F.st==='power'||F.st==='dazed'){ W.x+=(F.tw-W.x)*0.08; if(d.state==='idle'||F.dz){ d.x+=(F.td-d.x)*0.08; d.face=-W.face; } }
   if(F.st==='power'){ const n=finLen(W,F.F.power), up=d.state==='idle'||d.state==='walk'||d.state==='crouch';
-    if(F.c<23.9||up||F.t>F.t0+260) F.c+=FIN_R; else F.c=23.9;   /* the glasses don't go on until he's back on his feet */
+    if(F.c<23.9||up||F.dz||F.t>F.t0+260) F.c+=FIN_R; else F.c=23.9;   /* the glasses don't go on until he's back on his feet */
     if(!F.dz&&F.c>=24){ F.dz=true; F.dzc=0; d.setState('hitstun'); d.stun=d.stunMax=90; d.x=d.x; d.vx=0;   /* the glasses go on: he and the foe glitch at the same moment, the foe into the daze */
       W.finGlitch=16; d.finGlitch=18; game.koFlash={c:F.F.c1,t:8}; sfx.superFlash();
       for(let i=0;i<18;i++) sparkle(W.x+rnd(-30,30),W.y+W.ch.h*rnd(0.78,0.95),i%2?F.F.c1:'#ffffff');

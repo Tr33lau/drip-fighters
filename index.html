@@ -3279,7 +3279,7 @@ function koFighter(def,att,superKO){
     KOFX.rings=[{x:hx,y:hy,t:0,d:0,max:22,R:fin?340:260,c:'#ffffff'},{x:hx,y:hy,t:0,d:5,max:24,R:fin?420:320,c:superKO?att.ch.color:'#ffd25a'}];
     camZoom(fin?1.6:1.4,def,fin?game.stop+(96*3/4|0):game.stop+44,0.2); }
   game.koFlash=superKO?{c:att.ch.color,t:30}:{c:'#ffffff',t:10};
-  sfx.ko(); announce('K.O.',{c1:'#fff',c2:'#ff5a5a',c3:'#8a0f1f',max:120}); { const dbl=def.opp&&def.opp.hp<=0, k=dbl?'double_ko':'ko', fb=dbl?'Double K.O.':'K.O.', wait=Math.min(def.vKoDur||0,0.9); if(wait>0.05) setTimeout(()=>ann(k,fb),wait*1000+40); else ann(k,fb); }
+  sfx.ko(); announce('K.O.',{c1:'#fff',c2:'#ff5a5a',c3:'#8a0f1f',max:120,img:(def.opp&&def.opp.hp<=0)?'doubleko':'ko'}); { const dbl=def.opp&&def.opp.hp<=0, k=dbl?'double_ko':'ko', fb=dbl?'Double K.O.':'K.O.', wait=Math.min(def.vKoDur||0,0.9); if(wait>0.05) setTimeout(()=>ann(k,fb),wait*1000+40); else ann(k,fb); }
   if(superKO) confetti(def.x,def.y+80,[att.ch.color,'#fff','#f2c14e'],50);
 }
 function resolvePush(a,b){
@@ -3509,15 +3509,15 @@ const cam={x:(STAGE_W-960)/2};
 const game={mode:null,menu:true,F:null,phase:'intro',pt:0,round:1,timer:99,tc:0,stop:0,shake:0,flash:null,hype:0,ann:null,lastAtk:null,paused:false,stage:null,tick:0,koFlash:null,winner:null,koVictim:null,diff:1,arcade:null,picks:[]};
 function announce(text,o={}){ game.ann=Object.assign({text,t:0,max:70},o); }
 /* the big letterings (art): FINISH IT!, CONNECTION TERMINATED, PERFECT */
-const ANN_IMG={}; for(const k of ['finish','conn','perfect','fight']){ const im=new Image(); im.src='sprites/ann_'+k+'.webp'; ANN_IMG[k]=im; }
-const ANN_W={finish:0.6,conn:0.78,perfect:0.58,fight:0.55};
+const ANN_IMG={}; for(const k of ['finish','conn','perfect','fight','round1','round2','finalround','ko','doubleko','timesup','draw','youwin','youlose','rematch']){ const im=new Image(); im.src='sprites/ann_'+k+'.webp'; ANN_IMG[k]=im; }
+const ANN_W={finish:0.6,conn:0.78,perfect:0.58,fight:0.55,round1:0.52,round2:0.52,finalround:0.6,ko:0.42,doubleko:0.62,timesup:0.56,draw:0.46,youwin:0.56,youlose:0.56};
 let annBuf=null;
 function drawAnnImg(c,a,im){
   const t=a.t, k=t/a.max, w=VIEW_W*(ANN_W[a.img]||0.6), h=w*im.naturalHeight/im.naturalWidth;
   const inK=Math.min(1,t/9), pop=inK<1?2.1-1.16*easeOut(inK):(t<15?0.94+0.06*(t-9)/6:1);   /* slams in, overshoots, settles */
   const alpha=k>0.82?(1-k)/0.18:1, sh=t<12?(12-t)*1.4:0;
   c.save(); c.globalAlpha=clamp(alpha,0,1); c.translate(VIEW_W/2+(sh?rnd(-sh,sh):0),VIEW_H*(a.y||0.4)+(sh?rnd(-sh,sh)*0.6:0)); c.scale(pop,pop);
-  if(a.img==='finish'||a.img==='fight'){ const rv=Math.min(1,t/7); c.beginPath(); c.rect(-w/2-20,-h/2-20,(w+40)*rv,h+40); c.clip();   /* brushed on left to right */
+  if(a.img!=='conn'&&a.img!=='perfect'){ const rv=Math.min(1,t/7); c.beginPath(); c.rect(-w/2-20,-h/2-20,(w+40)*rv,h+40); c.clip();   /* brushed on left to right */
     c.rotate(Math.sin(t*0.08)*0.012); c.drawImage(im,-w/2,-h/2,w,h); }
   else if(a.img==='conn'){ const gl=t<16||(t%46)<5;   /* glitches in, and again now and then */
     if(gl){ c.globalCompositeOperation='lighter'; c.globalAlpha*=0.45; c.drawImage(im,-w/2-7,-h/2,w,h); c.drawImage(im,-w/2+6,-h/2+2,w,h); c.globalCompositeOperation='source-over'; c.globalAlpha=clamp(alpha,0,1);
@@ -3592,7 +3592,7 @@ function phaseLogic(){
   if(game.phase==='intro'){
     if(game.glitch&&game.glitch.t<GL_END) return;   /* the world is still glitching into the rooftop: ROUND 1 waits */
     game.pt++;
-    if(game.pt===8){ const fin=a.rounds===1&&b.rounds===1; game.introX=0; if(!demo){ announce(fin?'FINAL ROUND':`ROUND ${game.round}`,{max:62,size:fin?0.8:1});
+    if(game.pt===8){ const fin=a.rounds===1&&b.rounds===1; game.introX=0; if(!demo){ announce(fin?'FINAL ROUND':`ROUND ${game.round}`,{max:62,size:fin?0.8:1,img:fin?'finalround':game.round===1?'round1':game.round===2?'round2':null});
       /* final round: now and then TreeLau's "Well… I guess this is the final round" instead of the plain call; the intro waits for it (never online, so both players stay in step) */
       const alt=fin&&!NET.on&&AU.buf['a_final_round2']&&Math.random()<0.5;
       if(alt){ const d=ann('final_round2','Final round',false,1); game.introX=Math.max(0,Math.ceil(d*60)+16-70); }
@@ -3627,14 +3627,14 @@ function timeUp(){
   const [a,b]=game.F; game.phase='timeup'; game.pt=0;
   const ra=a.hp/a.ch.hp, rb=b.hp/b.ch.hp;
   game.winner=ra>rb?a:rb>ra?b:null; game.koVictim=game.winner?game.winner.opp:null;
-  announce('TIME',{max:90}); ann('time','Time'); if(!game.winner&&game.mode!=='demo') setTimeout(()=>ann('draw_game','Draw game'),1100);
+  announce('TIME',{max:90,img:'timesup'}); ann('time','Time'); if(!game.winner&&game.mode!=='demo') setTimeout(()=>{ ann('draw_game','Draw game'); if(game.phase==='timeup') announce('DRAW',{max:80,img:'draw'}); },1100);
 }
 function endRound(){
   const w=game.winner;
   if(w) w.rounds++;
   const [a,b]=game.F;
   if(w&&game.mode==='survival') w.rounds=2;   /* survival: one round per opponent */
-  if(w&&w.rounds>=2){ game.phase='over'; game.pt=0; game.overDone=false; game.overHold=0; game.matchWinner=w; game.vPend={w,L:w===a?b:a}; if(game.mode!=='demo'){ { const nk=annName(w.ch); if(nk&&AU.buf['a_'+nk+'_wins']) ann(nk+'_wins',null); else say(`${w.ch.speak||w.ch.name} wins`); } announce(`${w.ch.name} WINS`,{max:80,size:0.7}); } return; }
+  if(w&&w.rounds>=2){ game.phase='over'; game.pt=0; game.overDone=false; game.overHold=0; game.matchWinner=w; game.vPend={w,L:w===a?b:a}; if(game.mode!=='demo'){ { const nk=annName(w.ch); if(nk&&AU.buf['a_'+nk+'_wins']) ann(nk+'_wins',null); else say(`${w.ch.speak||w.ch.name} wins`); } { const hW=w.ctrl instanceof Human, hL=w.opp&&w.opp.ctrl instanceof Human; announce(`${w.ch.name} WINS`,{max:80,size:0.7,img:hW&&!hL?'youwin':hL&&!hW?'youlose':null}); } } return; }
   if(game.round>=5&&!w){ const ww=a.hp>=b.hp?a:b; ww.rounds=2; game.phase='over'; game.pt=0; game.overDone=false; game.overHold=0; game.matchWinner=ww; return; }
   game.round++; resetRound(); game.rlPend=w?(w===a?b:a):null;
 }
@@ -4524,7 +4524,7 @@ function onMatchEnd(w){
   if(mode==='online'){ btns.length=0; $('resKick').textContent=won?'You win':'Opponent wins';
     btns.push(['Rematch',e=>netRematch(e),true],['Change fighters',()=>netReselect(true)],['Leave',()=>netLeave()]); }
   const box=$('resBtns'); box.innerHTML='';
-  btns.forEach(([label,fn,primary])=>{ const b=document.createElement('button'); b.className='btn'+(primary?' primary':''); b.innerHTML=`<span>${label}</span>`; b.addEventListener('click',e=>{ audioInit(); sfx.confirm(); fn(e); }); box.appendChild(b); });
+  btns.forEach(([label,fn,primary])=>{ const b=document.createElement('button'); b.className='btn'+(primary?' primary':''); b.innerHTML=(label==='Rematch'&&ANN_IMG.rematch&&ANN_IMG.rematch.naturalWidth)?`<img src="sprites/ann_rematch.webp" alt="Rematch" style="height:1.6em;display:block;margin:-3px auto">`:`<span>${label}</span>`; b.addEventListener('click',e=>{ audioInit(); sfx.confirm(); fn(e); }); box.appendChild(b); });
   $('clipResBtn').hidden=mode==='online';   /* always there: if nothing was recorded, it says why */
   show('result');
   if(finePointer){ const f=box.querySelector('button'); if(f) f.focus({preventScroll:true}); }

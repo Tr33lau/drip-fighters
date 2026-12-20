@@ -2419,12 +2419,26 @@ function drawImpact(c){ const I=game.impact; if(!I) return; if(I.t++>=I.n){ game
   c.save(); c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation='difference'; c.fillStyle='#fff'; c.fillRect(0,0,c.canvas.width,c.canvas.height);
   if(I.t===1){ c.globalCompositeOperation='saturation'; c.fillStyle='#000'; c.fillRect(0,0,c.canvas.width,c.canvas.height); }   /* first frame: black and white */
   c.restore(); }
-function hitSpark(x,y,heavy,col){
+/* generated hit effects (on black, added as light) */
+const VFX_DEF={light:{id:'bff61a86-ba62-4b4e-9ffa-a2a9be030133',n:14,cols:8,S:256,size:150,rate:1.25},
+  heavy:{id:'e4c3e186-114b-4ef5-9497-d310c592d660',n:20,cols:8,S:320,size:300,rate:0.8},
+  ko:{id:'8211423e-1286-4520-bb1b-0f32f6d0db3d',n:19,cols:8,S:320,size:620,rate:0.5}};
+const FV_FX='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/';
+const VFX=[]; for(const k in VFX_DEF){ const im=new Image(); im.crossOrigin='anonymous'; im.src=FV_FX+VFX_DEF[k].id+'.webp'; VFX_DEF[k].im=im; }
+function vfxOK(k){ const D=VFX_DEF[k], im=D&&D.im; return !!(im&&im.complete&&im.naturalWidth); }
+function vfx(k,x,y,dir,sc){ if(!vfxOK(k)||VFX.length>24) return false; VFX.push({k,x,y,dir:dir||1,sc:sc||1,t:0,rot:k==='light'?rnd(-0.5,0.5):0}); return true; }
+function drawVFX(c){ c.save(); c.globalCompositeOperation='lighter';
+  for(let i=VFX.length-1;i>=0;i--){ const v=VFX[i], D=VFX_DEF[v.k], f=Math.floor(v.t*D.rate); if(f>=D.n){ VFX.splice(i,1); continue; } v.t++;
+    const sz=D.size*v.sc, sx=v.x-cam.x, sy=GROUND-v.y; c.save(); c.translate(sx,sy); if(v.rot) c.rotate(v.rot); c.scale(v.dir<0?-1:1,1);
+    c.drawImage(D.im,(f%D.cols)*D.S,Math.floor(f/D.cols)*D.S,D.S,D.S,-sz/2,-sz/2,sz,sz); c.restore(); }
+  c.restore(); }
+function hitSpark(x,y,heavy,col,dir){
+  const fx=vfx(heavy?'heavy':'light',x,y,dir,heavy?1:1);
   const n=heavy?16:10;
   for(let i=0;i<n;i++){ const a=rnd(6.283), s=(heavy?7:5)+rnd(6); P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:9+rnd(8),size:heavy?3.4:2.4,color:i%3?'#fff':col,type:'spark',drag:0.86}); }
   P({x,y,type:'ring',r0:6,r1:heavy?74:46,life:12,size:heavy?6:4,color:'#fff'});
-  P({x,y,type:'star',size:heavy?52:32,life:8,color:col,rot:rnd(1)});
-  P({x,y,type:'star',size:heavy?30:18,life:6,color:'#fff',rot:0.4});
+  if(!fx){ P({x,y,type:'star',size:heavy?52:32,life:8,color:col,rot:rnd(1)});
+    P({x,y,type:'star',size:heavy?30:18,life:6,color:'#fff',rot:0.4}); }
 }
 function blockSpark(x,y){
   P({x,y,type:'ring',r0:8,r1:40,life:10,size:5,color:'#8fdcff'});
@@ -2977,7 +2991,7 @@ function applyHit(att,def,h,isProj,pt){
   game.stop=Math.max(game.stop,h.big?14:h.heavy?10:7);
   game.shake=Math.max(game.shake,h.big?12:h.heavy?6:3);
   game.hype=Math.min(1,game.hype+(h.heavy?0.25:0.12));
-  hitSpark(pt.x,pt.y,h.heavy||h.big,col);
+  hitSpark(pt.x,pt.y,h.heavy||h.big,col,dir);
   if(game.mode!=='demo'){ game.kick=dir*(h.big?16:h.heavy?8:3);   /* the screen gets pushed the way the hit went */
     if(h.heavy||h.big) game.hitLight={x:pt.x,y:pt.y,t:0,max:h.big?16:11,col,big:!!h.big};   /* the hit lights up the street */
     if(h.big||(h.kd&&h.heavy)){ game.impact={t:0,n:h.big?3:2}; camZoom(1.08,def,10,0.4); } }   /* impact frame + a punch in on the hardest hits */
@@ -3260,7 +3274,7 @@ function koFighter(def,att,superKO){
   def.vKoDur=voice(def,'ko',true)||0;
   const fin=att.rounds>=1||!!game.surv; game.koFinal=fin;   /* the blow that wins the match */
   game.phase='ko'; game.pt=0; game.koVictim=def; game.winner=att; game.stop=fin?36:26; game.shake=16; game.hype=1;
-  if(game.mode!=='demo'){ const hx=def.x, hy=def.y+def.ch.h*0.6;
+  if(game.mode!=='demo'){ const hx=def.x, hy=def.y+def.ch.h*0.6; vfx('ko',hx,hy,1,fin?1.15:0.95); game.impact={t:0,n:3};
     KOFX.flash={t:fin?9:6,max:fin?9:6};
     KOFX.rings=[{x:hx,y:hy,t:0,d:0,max:22,R:fin?340:260,c:'#ffffff'},{x:hx,y:hy,t:0,d:5,max:24,R:fin?420:320,c:superKO?att.ch.color:'#ffd25a'}];
     camZoom(fin?1.6:1.4,def,fin?game.stop+(96*3/4|0):game.stop+44,0.2); }
@@ -3531,7 +3545,7 @@ function resetRound(){
   const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a;
   game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   game.slow=null;
-  projs=[]; parts.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finCine=null; game.finLight=0; game.finFlip=null; game.finWallHit=null; game.finNoZoom=false; for(const f of (game.F||[])){ f.finHold=false; f.finGlitch=0; f.finAnim=null; f.finDaze=false; f.finFade=0; } game.finVidMirror=false; game.finTilt=null; game.finImpact=null; game.finBarK=0; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
+  projs=[]; parts.length=0; VFX.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finCine=null; game.finLight=0; game.finFlip=null; game.finWallHit=null; game.finNoZoom=false; for(const f of (game.F||[])){ f.finHold=false; f.finGlitch=0; f.finAnim=null; f.finDaze=false; f.finFade=0; } game.finVidMirror=false; game.finTilt=null; game.finImpact=null; game.finBarK=0; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
   cam.x=clamp(STAGE_W/2-VIEW_W/2,0,STAGE_W-VIEW_W);
 }
 function step(){
@@ -3697,6 +3711,7 @@ function render(){
   drawParts(c);
   if(KOFX.rings.length) drawKORings(c);
   if(GFX.length) drawGFX(c);
+  if(VFX.length) drawVFX(c);
   if(game.hitLight) drawHitLight(c);
   if(game.heliT0!=null) drawHeliBeam(c,game.tick);
   c.restore();

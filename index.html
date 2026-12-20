@@ -2400,6 +2400,7 @@ function drawParts(c){
     switch(p.type){
       case 'spark': c.strokeStyle=p.color; c.lineWidth=p.size*k+0.6; c.lineCap='round'; c.beginPath(); c.moveTo(sx,sy); c.lineTo(sx-p.vx*2.4,sy+p.vy*2.4); c.stroke(); break;
       case 'ring': { const r=p.r0+(p.r1-p.r0)*easeOut(1-k); c.strokeStyle=p.color; c.lineWidth=p.size*k+1; c.beginPath(); c.ellipse(sx,sy,r,r*(p.flat||1),0,0,6.283); c.stroke(); break; }
+      case 'drop': c.strokeStyle=p.color; c.lineWidth=p.size; c.lineCap='round'; c.beginPath(); c.moveTo(sx,sy); c.lineTo(sx-p.vx*1.4,sy+p.vy*1.4); c.stroke(); break;
       case 'dot': c.fillStyle=p.color; c.beginPath(); c.arc(sx,sy,p.size*(0.35+0.65*k),0,6.283); c.fill(); break;
       case 'dust': c.globalAlpha=0.3*k; c.fillStyle=p.color; c.beginPath(); c.arc(sx,sy,p.size*(1.7-k),0,6.283); c.fill(); break;
       case 'star': drawStar(c,sx,sy,p.size*k,p.color,p.rot); break;
@@ -2408,6 +2409,16 @@ function drawParts(c){
     } }
   c.globalAlpha=1;
 }
+function drawHitLight(c){ const L=game.hitLight, k=1-L.t/L.max, x=L.x-cam.x, y=GROUND-L.y, R=(L.big?520:360)*(0.7+0.3*k);
+  c.save(); c.globalCompositeOperation='lighter';
+  let g=c.createRadialGradient(x,y,4,x,y,R); g.addColorStop(0,hexA('#ffffff',0.5*k)); g.addColorStop(0.25,hexA(L.col,0.28*k)); g.addColorStop(1,hexA(L.col,0)); c.fillStyle=g; c.fillRect(x-R,y-R,R*2,R*2);
+  if(game.stage.wet){ const gy=GROUND+8; c.translate(x,gy); c.scale(1,0.16); g=c.createRadialGradient(0,0,2,0,0,R*0.9); g.addColorStop(0,hexA('#ffffff',0.45*k)); g.addColorStop(0.3,hexA(L.col,0.3*k)); g.addColorStop(1,hexA(L.col,0)); c.fillStyle=g; c.fillRect(-R,-R,R*2,R*2); }   /* and its reflection in the puddles */
+  c.restore(); }
+/* impact frame: for a couple of frames the whole picture flips to a hard negative, the anime way */
+function drawImpact(c){ const I=game.impact; if(!I) return; if(I.t++>=I.n){ game.impact=null; return; }
+  c.save(); c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation='difference'; c.fillStyle='#fff'; c.fillRect(0,0,c.canvas.width,c.canvas.height);
+  if(I.t===1){ c.globalCompositeOperation='saturation'; c.fillStyle='#000'; c.fillRect(0,0,c.canvas.width,c.canvas.height); }   /* first frame: black and white */
+  c.restore(); }
 function hitSpark(x,y,heavy,col){
   const n=heavy?16:10;
   for(let i=0;i<n;i++){ const a=rnd(6.283), s=(heavy?7:5)+rnd(6); P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:9+rnd(8),size:heavy?3.4:2.4,color:i%3?'#fff':col,type:'spark',drag:0.86}); }
@@ -2419,7 +2430,11 @@ function blockSpark(x,y){
   P({x,y,type:'ring',r0:8,r1:40,life:10,size:5,color:'#8fdcff'});
   for(let i=0;i<6;i++){ const a=rnd(6.283), s=3+rnd(4); P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:8+rnd(6),size:2,color:'#bfeaff',type:'spark',drag:0.85}); }
 }
-function dust(x,y,dir){ for(let i=0;i<3;i++) P({x:x+rnd(-6,6),y:y+rnd(4),vx:dir*rnd(0.5,2),vy:rnd(0.3,1.2),life:18+rnd(10),size:6+rnd(6),color:'#d8cfe6',type:'dust',drag:0.94}); }
+function dust(x,y,dir){ for(let i=0;i<3;i++) P({x:x+rnd(-6,6),y:y+rnd(4),vx:dir*rnd(0.5,2),vy:rnd(0.3,1.2),life:18+rnd(10),size:6+rnd(6),color:'#d8cfe6',type:'dust',drag:0.94});
+  if(game.stage&&game.stage.wet&&y<12) splash(x,dir); }
+function splash(x,dir){   /* wet streets: water kicks up and a ripple spreads on the puddle */
+  for(let i=0;i<7;i++) P({x:x+rnd(-14,14),y:2,vx:(dir||rnd(-1,1))*rnd(0.4,2.6)+rnd(-1.2,1.2),vy:rnd(3.5,7.5),g:0.42,life:22+rnd(12),size:2+rnd(2.2),color:i%3?'#cfe9ff':'#ffffff',type:'drop'});
+  P({x,y:0,type:'ring',r0:6,r1:70+rnd(30),life:22,size:2.5,color:'rgba(200,230,255,.8)',flat:0.18}); }
 function sauceSplash(x,y,dir,small){   /* Drip Splash contact: a compact burst of glossy sauce and a few diamond glints */
   const n=small?5:9;
   for(let i=0;i<n;i++){ const a=(dir>0?Math.PI:0)+rnd(-1.15,1.15), s=rnd(1.8,4.6);
@@ -2802,7 +2817,7 @@ class Fighter{
         else if(b==='p'||b==='k'){ this.startMove(b==='p'?(dn?this.cj():this.moves.jab):(dn?this.moves.sweep:this.moves.kick)); this.vx=v; return; }
       }
     }
-    if((m.ghost||(m.kind==='counter'&&game.slow))&&this.mt%3===0) this.ghosts.push({x:this.x,y:this.y,pose:Object.assign({},this.dp),life:12,ai:this.curAnim});
+    if((m.ghost||(m.kind==='counter'&&game.slow)||Math.abs(this.vx)>9)&&this.mt%3===0) this.ghosts.push({x:this.x,y:this.y,pose:Object.assign({},this.dp),life:12,ai:this.curAnim});
     if(this.dashBuf>0&&this.ch.anim&&this.ch.anim.dashD&&(m.kind==='punch'||m.kind==='cpunch'||m.kind==='kick')&&this.mt>m.su+(m.ac||0)){ this.dashBuf=0; return this.startMove(this.dashMove()); }
     if(this.dashBBuf>0&&this.ch.anim&&this.ch.anim.dashBD&&(m.kind==='punch'||m.kind==='cpunch'||m.kind==='kick')&&this.mt>m.su+(m.ac||0)){ this.dashBBuf=0; return this.startMove(this.dashMove(true)); }   /* quick step cuts a punch/kick short once its hit is out */
     if((this.moveHit||this.moveBlocked)&&m.cancel){
@@ -2963,6 +2978,9 @@ function applyHit(att,def,h,isProj,pt){
   game.shake=Math.max(game.shake,h.big?12:h.heavy?6:3);
   game.hype=Math.min(1,game.hype+(h.heavy?0.25:0.12));
   hitSpark(pt.x,pt.y,h.heavy||h.big,col);
+  if(game.mode!=='demo'){ game.kick=dir*(h.big?16:h.heavy?8:3);   /* the screen gets pushed the way the hit went */
+    if(h.heavy||h.big) game.hitLight={x:pt.x,y:pt.y,t:0,max:h.big?16:11,col,big:!!h.big};   /* the hit lights up the street */
+    if(h.big||(h.kd&&h.heavy)){ game.impact={t:0,n:h.big?3:2}; camZoom(1.08,def,10,0.4); } }   /* impact frame + a punch in on the hardest hits */
   const am=att.move, atr=am&&(am.trailDyn?am.trailDyn(att,att.t):am.trail);
   { const kk=!isProj&&!!am&&(h.snd?h.snd==='kick':(/kick/.test(am.kind||'')||atr==='kick')); sfx.hit(!!(h.heavy||h.big), !isProj&&!!am&&!kk, kk, !!h.big); }   /* every body blow that isn't a kick sounds like a punch (specials and counters too) */
   if(game.mode!=='demo'&&!NET.resim) padRumble(h.big?0.9:h.heavy?0.65:0.35,h.big?220:h.heavy?140:80);
@@ -3528,6 +3546,8 @@ function step(){
   if(game.ann){ game.ann.t++; if(game.ann.t>game.ann.max) game.ann=null; }
   if(game.koFlash&&--game.koFlash.t<=0) game.koFlash=null;
   if(game.shake>0) game.shake*=0.86; if(game.shake<0.3) game.shake=0;
+  if(game.kick){ game.kick*=-0.55; if(Math.abs(game.kick)<0.4) game.kick=0; }   /* directional kick, springs back */
+  if(game.hitLight&&++game.hitLight.t>game.hitLight.max) game.hitLight=null;
   game.hype*=0.995;
   if(!game.F) return;
   camZoomStep();
@@ -3648,7 +3668,7 @@ function render(){
   const c=ctx; const sc=cv.width/VIEW_W;
   c.setTransform(sc,0,0,sc,0,0); c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high';
   if(!game.F||!game.stage){ c.fillStyle='#0b0b10'; c.fillRect(0,0,VIEW_W,VIEW_H); return; }
-  const sh=game.shake, shx=sh?rnd(-sh,sh):0, shy=sh?rnd(-sh,sh)*0.6:0, is3=!!game.stage.three;
+  const sh=game.shake, shx=(sh?rnd(-sh,sh)*0.6:0)+(game.kick||0), shy=sh?rnd(-sh,sh)*0.5:0, is3=!!game.stage.three;
   if(is3!==R3.vis){ $('cv3d').style.visibility=is3?'visible':'hidden'; R3.vis=is3; }
   beatFrame();
   if(is3){ r3draw(cam.x,shx,shy,game.tick); c.clearRect(0,0,VIEW_W,VIEW_H); }
@@ -3677,11 +3697,13 @@ function render(){
   drawParts(c);
   if(KOFX.rings.length) drawKORings(c);
   if(GFX.length) drawGFX(c);
+  if(game.hitLight) drawHitLight(c);
   if(game.heliT0!=null) drawHeliBeam(c,game.tick);
   c.restore();
   if(GZ) glitchPost(c,GZ);
   if(game.koFlash){ c.fillStyle=hexA(game.koFlash.c,0.35*game.koFlash.t/30); c.fillRect(0,0,VIEW_W,VIEW_H); }
   if(KOFX.flash){ const k=KOFX.flash.t/KOFX.flash.max; c.fillStyle=`rgba(255,255,255,${0.9*k*k})`; c.fillRect(0,0,VIEW_W,VIEW_H); }   /* impact frame */
+  drawImpact(c);
   if(game.slow){ const S=game.slow, e=Math.min(1,(S.max-S.t)/6,S.t/6);   /* slow motion look: darkened edges, cool tint, fading in and out */
     const g=c.createRadialGradient(VIEW_W/2,VIEW_H*0.55,VIEW_H*0.18,VIEW_W/2,VIEW_H*0.55,VIEW_W*0.48); g.addColorStop(0,'rgba(10,20,40,0)'); g.addColorStop(1,`rgba(4,8,22,${0.8*e})`);
     c.fillStyle=g; c.fillRect(0,0,VIEW_W,VIEW_H); c.fillStyle=`rgba(120,190,255,${0.12*e})`; c.fillRect(0,0,VIEW_W,VIEW_H); }

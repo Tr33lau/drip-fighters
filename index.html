@@ -3156,7 +3156,7 @@ function finWorld(c,sc){ const tg=finLightTarget(); let L=game.finLight||0; L+=(
     for(let j=0;j<C.n;j++){ const al=(1-j/C.n)*R*0.75; c.fillStyle=j===0?`rgba(220,255,230,${al})`:hexA(col,al*0.8); c.fillText(String.fromCharCode(48+((C.o*7+j*13+(game.tick>>2))%42)),x,y0-j*16); } }
   c.restore(); }
 /* the frozen loser: green copies pulled apart, slices of him shifted sideways */
-function finGlitch(c){ const F=game.fin; if(!F||game.finCine) return; if(F.att.finGlitch>0) finGlitchOn(c,F.att,F.F.c1); if(F.def.finGlitch>0) finGlitchOn(c,F.def,F.F.c1); }
+function finGlitch(c){ const F=game.fin; if(!F||game.finCine) return; if(F.att.finGlitch>0&&((game.tick>>1)&1)) finGlitchOn(c,F.att,F.F.c1);   /* on him it flickers, so it reads as a glitch */ if(F.def.finGlitch>0) finGlitchOn(c,F.def,F.F.c1); }
 function finGlitchOn(c,d,col){ const t=game.tick;
   spriteOff(fDesc(d),d,d.dp,col); blitOff(c,d.x,d.y,0.2,'lighter',-7+((t>>1)%3),0); blitOff(c,d.x,d.y,0.13,'lighter',8,2);
   const [bx,by,bw,bh]=OFFB, s=OFFS, X0=d.x-cam.x-OFF_OX+bx/s, Y0=GROUND-d.y-OFF_OY+by/s;

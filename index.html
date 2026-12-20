@@ -2422,7 +2422,10 @@ function drawImpact(c){ const I=game.impact; if(!I) return; if(I.t++>=I.n){ game
 /* generated hit effects (on black, added as light) */
 const VFX_DEF={light:{id:'bff61a86-ba62-4b4e-9ffa-a2a9be030133',n:14,cols:8,S:256,size:150,rate:1.25},
   heavy:{id:'e4c3e186-114b-4ef5-9497-d310c592d660',n:20,cols:8,S:320,size:300,rate:0.8},
-  ko:{id:'8211423e-1286-4520-bb1b-0f32f6d0db3d',n:19,cols:8,S:320,size:620,rate:0.5}};
+  ko:{id:'8211423e-1286-4520-bb1b-0f32f6d0db3d',n:19,cols:8,S:320,size:620,rate:0.5},
+  punch:{id:'58a60e1f-d186-4193-91f9-be479d97b7dd',n:17,cols:8,S:256,size:230,rate:1.4},
+  kick:{id:'b5cf354f-8001-4cc7-8d09-d5ca647827d9',n:12,cols:8,S:256,size:240,rate:0.9},
+  block:{id:'bd99abfd-2a81-449d-8ddf-16491d88a0a5',n:13,cols:8,S:256,size:170,rate:0.75}};
 const FV_FX='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/';
 const VFX=[]; for(const k in VFX_DEF){ const im=new Image(); im.crossOrigin='anonymous'; im.src=FV_FX+VFX_DEF[k].id+'.webp'; VFX_DEF[k].im=im; }
 function vfxOK(k){ const D=VFX_DEF[k], im=D&&D.im; return !!(im&&im.complete&&im.naturalWidth); }
@@ -2441,6 +2444,7 @@ function hitSpark(x,y,heavy,col,dir){
     P({x,y,type:'star',size:heavy?30:18,life:6,color:'#fff',rot:0.4}); }
 }
 function blockSpark(x,y){
+  vfx('block',x,y,1,1);
   P({x,y,type:'ring',r0:8,r1:40,life:10,size:5,color:'#8fdcff'});
   for(let i=0;i<6;i++){ const a=rnd(6.283), s=3+rnd(4); P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:8+rnd(6),size:2,color:'#bfeaff',type:'spark',drag:0.85}); }
 }
@@ -2996,7 +3000,8 @@ function applyHit(att,def,h,isProj,pt){
     if(h.heavy||h.big) game.hitLight={x:pt.x,y:pt.y,t:0,max:h.big?16:11,col,big:!!h.big};   /* the hit lights up the street */
     if(h.big||(h.kd&&h.heavy)){ game.impact={t:0,n:h.big?3:2}; camZoom(1.08,def,10,0.4); } }   /* impact frame + a punch in on the hardest hits */
   const am=att.move, atr=am&&(am.trailDyn?am.trailDyn(att,att.t):am.trail);
-  { const kk=!isProj&&!!am&&(h.snd?h.snd==='kick':(/kick/.test(am.kind||'')||atr==='kick')); sfx.hit(!!(h.heavy||h.big), !isProj&&!!am&&!kk, kk, !!h.big); }   /* every body blow that isn't a kick sounds like a punch (specials and counters too) */
+  { const kk=!isProj&&!!am&&(h.snd?h.snd==='kick':(/kick/.test(am.kind||'')||atr==='kick')); sfx.hit(!!(h.heavy||h.big), !isProj&&!!am&&!kk, kk, !!h.big);
+    if(!isProj&&am) vfx(kk?'kick':'punch',pt.x-(kk?0:dir*60),pt.y,dir,h.heavy||h.big?1.2:1); }   /* the strike itself: a punch streak or a kick swoosh */   /* every body blow that isn't a kick sounds like a punch (specials and counters too) */
   if(game.mode!=='demo'&&!NET.resim) padRumble(h.big?0.9:h.heavy?0.65:0.35,h.big?220:h.heavy?140:80);
   if(isTouch&&navigator.vibrate&&game.mode!=='demo'&&!gp.active){ try{navigator.vibrate(h.heavy?28:14);}catch(e){} }
   if(!isProj&&att.move&&att.move.onHit) att.move.onHit(att,def,false);

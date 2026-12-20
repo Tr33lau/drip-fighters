@@ -2431,13 +2431,14 @@ const VFX_DEF={light:{id:'bff61a86-ba62-4b4e-9ffa-a2a9be030133',n:14,cols:8,S:25
   for(const k in SIG) VFX_DEF['sig_'+k]={id:'4fc4b901-c2b0-4a92-924b-1af42a203731',oy:SIG[k][0],n:SIG[k][1],cols:8,S:256,size:310,rate:0.7}; }
 const FV_FX='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/';
 /* the effect sheets are painted on black: once loaded, turn the black into real see-through so no dark box shows over the 3D stages (whose fight layer is transparent) */
-function vfxAlpha(im){ try{ const w=im.naturalWidth,h=im.naturalHeight, cv=document.createElement('canvas'); cv.width=w; cv.height=h; const x=cv.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0);
+function vfxAlpha(im,S){ try{ const w=im.naturalWidth,h=im.naturalHeight, cv=document.createElement('canvas'); cv.width=w; cv.height=h; const x=cv.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0);
+    const M=new Float32Array(S*S); for(let yy=0;yy<S;yy++) for(let xx=0;xx<S;xx++){ const dx=(xx+0.5)/S*2-1, dy=(yy+0.5)/S*2-1, r=Math.sqrt(dx*dx+dy*dy), t=Math.min(1,Math.max(0,(0.98-r)/0.38)); M[yy*S+xx]=t*t*(3-2*t); }   /* round soft edge in every cell, so no effect ends in a straight square edge */
     const step=512; for(let y0=0;y0<h;y0+=step){ const hh=Math.min(step,h-y0), d=x.getImageData(0,y0,w,hh), p=d.data;
-      for(let i=0;i<p.length;i+=4){ const r=p[i],g=p[i+1],b=p[i+2]; let a=r>g?(r>b?r:b):(g>b?g:b); a=a<8?0:Math.min(255,(a-8)*1.1); if(a){ const k=255/a; p[i]=Math.min(255,r*k); p[i+1]=Math.min(255,g*k); p[i+2]=Math.min(255,b*k); } p[i+3]=a; }
+      for(let i=0,j=0;i<p.length;i+=4,j++){ const r=p[i],g=p[i+1],b=p[i+2], px=j%w, py=y0+((j/w)|0); let a=r>g?(r>b?r:b):(g>b?g:b); a=a<22?0:Math.min(255,(a-22)*1.25*M[(py%S)*S+(px%S)]); if(a){ const k=255/a; p[i]=Math.min(255,r*k); p[i+1]=Math.min(255,g*k); p[i+2]=Math.min(255,b*k); } p[i+3]=a; }
       x.putImageData(d,0,y0); }
     return cv; }catch(e){ return null; } }
-const VFX=[]; { const L={}; for(const k in VFX_DEF){ const id=VFX_DEF[k].id; if(!L[id]){ const im=new Image(); im.crossOrigin='anonymous'; const o={im:null}; L[id]=o;
-      im.onload=()=>{ const go=()=>{ o.im=vfxAlpha(im); }; (window.requestIdleCallback||setTimeout)(go,{timeout:1500}); }; im.src=FV_FX+id+'.webp'; }
+const VFX=[]; { const L={}; for(const k in VFX_DEF){ const id=VFX_DEF[k].id; if(!L[id]){ const im=new Image(); im.crossOrigin='anonymous'; const o={im:null}, S=VFX_DEF[k].S; L[id]=o;
+      im.onload=()=>{ const go=()=>{ o.im=vfxAlpha(im,S); }; (window.requestIdleCallback||setTimeout)(go,{timeout:1500}); }; im.src=FV_FX+id+'.webp'; }
     VFX_DEF[k].src=L[id]; } }
 function vfxOK(k){ const D=VFX_DEF[k]; return !!(D&&D.src.im); }
 function vfx(k,x,y,dir,sc){ if(!vfxOK(k)||VFX.length>24) return false; VFX.push({k,x,y,dir:dir||1,sc:sc||1,t:0,rot:k==='light'?rnd(-0.5,0.5):0}); return true; }

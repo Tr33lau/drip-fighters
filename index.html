@@ -5551,7 +5551,7 @@ const startApp=data=>{ if(data&&typeof data==='object') Object.assign(settings,d
 if(hot&&hot.ready) hot.ready(startApp); else startApp((hot&&hot.data)||{});
 window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut,beatNow,settings,wantSong,s3dEnsure,get beatK(){return BEATK;},chorusNow,songPos,get surv(){return game.surv;},lockPick,chooseMode,CLIP,clipSave,redeemCode,stageList,EDITION,get EARNED(){return EARNED;},sel};
 </script>
-<!-- ===== 7PM CT finisher drop: countdown screen, finisher locked until then ===== -->
+<!-- ===== 7PM CT drop: countdown screen; finishers stay locked until then ===== -->
 <style>
 #drop{position:fixed;inset:0;z-index:9000;background:#020805;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:'Barlow Condensed',system-ui,sans-serif;color:#eafff0;transition:opacity .5s}
 #drop.hide{opacity:0;pointer-events:none}
@@ -5578,13 +5578,12 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   <canvas id="dropRain"></canvas>
   <div id="dropFlash"></div>
   <div id="dropBox">
-    <div id="dropKick">SYSTEM BREACH INCOMING</div>
-    <div id="dropTitle">TREELAU'S FINISHER</div>
+    <div id="dropKick">SYSTEM UPDATE INCOMING</div>
+    <div id="dropTitle">SOMETHING NEW</div>
     <video id="dropVid" muted playsinline loop autoplay preload="auto"></video>
     <div id="dropClock"><div><b id="dH">00</b><span>HRS</span></div><div><b id="dM">00</b><span>MIN</span></div><div><b id="dS">00</b><span>SEC</span></div></div>
     <div id="dropWhen">Drops tonight · 7:00 PM CT</div>
-    <div id="dropHow">Win a round as TreeLau, knock them out, then FINISH IT.</div>
-    <div id="dropBtns"><button id="dropShare">Share on X</button><button id="dropPlay" class="main">Play now</button></div>
+        <div id="dropBtns"><button id="dropShare">Share on X</button><button id="dropPlay" class="main">Play now</button></div>
   </div>
 </div>
 <div id="dropPill"></div>
@@ -5601,7 +5600,7 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   const ed=(typeof EDITION!=='undefined'&&EDITION.id)||'dripfighters';
   if(dropLive()||ed!=='dripfighters') return;
   const $d=id=>document.getElementById(id), box=$d('drop'), pill=$d('dropPill');
-  const v=$d('dropVid'); v.src='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/22f149fe-506a-4f1d-91eb-e1de3aca26a3.mp4';
+  const v=$d('dropVid'); v.src='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/a787080c-61c5-4a32-980a-7a18a262eedb.mp4';
   try{ v.play().catch(()=>{}); }catch(e){}
   try{ const loc=new Date(DROP_AT).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short'});
        if(!/C[SD]T|GMT-6|GMT-5/.test(loc)) $d('dropWhen').textContent='Drops tonight · 7:00 PM CT ('+loc+' your time)'; }catch(e){}
@@ -5619,7 +5618,7 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   raf=requestAnimationFrame(rain);
   const title=$d('dropTitle'); const gl=setInterval(()=>{ if(box.classList.contains('hide')) return; title.classList.remove('gl'); void title.offsetWidth; title.classList.add('gl'); },2600);
   const pad=n=>String(n).padStart(2,'0');
-  const share=()=>{ const t=dropLive()?"TreeLau's finisher is LIVE. Somebody just got hacked. 🟩💻 Play free: iconfighters.com @TreeLau815":"TreeLau's finisher drops tonight at 7PM CT. Somebody's getting hacked. 🟩💻 Play free: iconfighters.com @TreeLau815";
+  const share=()=>{ const t=dropLive()?"The IconFighters update is LIVE. 🟩 Play free: iconfighters.com @TreeLau815":"Something new drops on IconFighters tonight at 7PM CT. 🟩 iconfighters.com @TreeLau815";
     window.open('https://x.com/intent/post?text='+encodeURIComponent(t),'_blank','noopener'); };
   $d('dropShare').onclick=share;
   const close=()=>{ box.classList.add('hide'); try{ v.pause(); }catch(e){} cancelAnimationFrame(raf); raf=0; };
@@ -5628,17 +5627,17 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   let flipped=false;
   const flip=()=>{ flipped=true; clearInterval(gl);
     const f=$d('dropFlash'); f.style.transition='none'; f.style.opacity=1; requestAnimationFrame(()=>{ f.style.transition='opacity 1.2s'; f.style.opacity=0; });
-    $d('dropKick').textContent='CONNECTION ESTABLISHED'; title.textContent='SYSTEM HACKED'; title.classList.add('gl');
-    $d('dropClock').style.display='none'; $d('dropWhen').textContent="TreeLau's finisher is LIVE";
+    $d('dropKick').textContent='UPDATE COMPLETE'; title.textContent='IT\'S LIVE'; title.classList.add('gl');
+    $d('dropClock').style.display='none'; $d('dropWhen').textContent='The new update is here. Go play.';
     $d('dropPlay').textContent='Play now'; 
-    if(box.classList.contains('hide')){ pill.textContent='⚡ TREELAU FINISHER IS LIVE ⚡'; pill.style.display='block'; setTimeout(()=>{ pill.style.display='none'; },12000); }
+    if(box.classList.contains('hide')){ pill.textContent='⚡ THE UPDATE IS LIVE ⚡'; pill.style.display='block'; setTimeout(()=>{ pill.style.display='none'; },12000); }
     else pill.style.display='none'; };
   const tick=()=>{ const ms=DROP_AT-now();
     if(ms<=0){ if(!flipped) flip(); return; }
     const s=Math.ceil(ms/1000), h=s/3600|0, m=(s%3600)/60|0, sec=s%60;
     $d('dH').textContent=pad(h); $d('dM').textContent=pad(m); $d('dS').textContent=pad(sec);
     const inFight=typeof game!=='undefined'&&game&&!game.menu;
-    if(box.classList.contains('hide')){ pill.textContent='TREELAU FINISHER DROPS IN '+pad(h)+':'+pad(m)+':'+pad(sec); pill.style.display=inFight?'none':'block'; } else pill.style.display='none'; };
+    if(box.classList.contains('hide')){ pill.textContent='NEW DROP IN '+pad(h)+':'+pad(m)+':'+pad(sec); pill.style.display=inFight?'none':'block'; } else pill.style.display='none'; };
   tick(); setInterval(tick,250);
 })();
 </script>

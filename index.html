@@ -2430,13 +2430,21 @@ const VFX_DEF={light:{id:'bff61a86-ba62-4b4e-9ffa-a2a9be030133',n:14,cols:8,S:25
 { const SIG={fresh:[0,18],boss:[768,15],nola:[1280,12],angel:[1792,14],draco:[2304,19],drip:[3072,15],odraco:[3584,13]};
   for(const k in SIG) VFX_DEF['sig_'+k]={id:'4fc4b901-c2b0-4a92-924b-1af42a203731',oy:SIG[k][0],n:SIG[k][1],cols:8,S:256,size:310,rate:0.7}; }
 const FV_FX='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/';
-const VFX=[]; { const L={}; for(const k in VFX_DEF){ const id=VFX_DEF[k].id; if(!L[id]){ const im=new Image(); im.crossOrigin='anonymous'; im.src=FV_FX+id+'.webp'; L[id]=im; } VFX_DEF[k].im=L[id]; } }
-function vfxOK(k){ const D=VFX_DEF[k], im=D&&D.im; return !!(im&&im.complete&&im.naturalWidth); }
+/* the effect sheets are painted on black: once loaded, turn the black into real see-through so no dark box shows over the 3D stages (whose fight layer is transparent) */
+function vfxAlpha(im){ try{ const w=im.naturalWidth,h=im.naturalHeight, cv=document.createElement('canvas'); cv.width=w; cv.height=h; const x=cv.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0);
+    const step=512; for(let y0=0;y0<h;y0+=step){ const hh=Math.min(step,h-y0), d=x.getImageData(0,y0,w,hh), p=d.data;
+      for(let i=0;i<p.length;i+=4){ const r=p[i],g=p[i+1],b=p[i+2]; let a=r>g?(r>b?r:b):(g>b?g:b); a=a<8?0:Math.min(255,(a-8)*1.1); if(a){ const k=255/a; p[i]=Math.min(255,r*k); p[i+1]=Math.min(255,g*k); p[i+2]=Math.min(255,b*k); } p[i+3]=a; }
+      x.putImageData(d,0,y0); }
+    return cv; }catch(e){ return null; } }
+const VFX=[]; { const L={}; for(const k in VFX_DEF){ const id=VFX_DEF[k].id; if(!L[id]){ const im=new Image(); im.crossOrigin='anonymous'; const o={im:null}; L[id]=o;
+      im.onload=()=>{ const go=()=>{ o.im=vfxAlpha(im); }; (window.requestIdleCallback||setTimeout)(go,{timeout:1500}); }; im.src=FV_FX+id+'.webp'; }
+    VFX_DEF[k].src=L[id]; } }
+function vfxOK(k){ const D=VFX_DEF[k]; return !!(D&&D.src.im); }
 function vfx(k,x,y,dir,sc){ if(!vfxOK(k)||VFX.length>24) return false; VFX.push({k,x,y,dir:dir||1,sc:sc||1,t:0,rot:k==='light'?rnd(-0.5,0.5):0}); return true; }
 function drawVFX(c){ c.save(); c.globalCompositeOperation='lighter';
   for(let i=VFX.length-1;i>=0;i--){ const v=VFX[i], D=VFX_DEF[v.k], f=Math.floor(v.t*D.rate); if(f>=D.n){ VFX.splice(i,1); continue; } v.t++;
     const sz=D.size*v.sc, sx=v.x-cam.x, sy=GROUND-v.y; c.save(); c.translate(sx,sy); if(v.rot) c.rotate(v.rot); c.scale(v.dir<0?-1:1,1);
-    c.drawImage(D.im,(f%D.cols)*D.S,(D.oy||0)+Math.floor(f/D.cols)*D.S,D.S,D.S,-sz/2,-sz/2,sz,sz); c.restore(); }
+    c.drawImage(D.src.im,(f%D.cols)*D.S,(D.oy||0)+Math.floor(f/D.cols)*D.S,D.S,D.S,-sz/2,-sz/2,sz,sz); c.restore(); }
   c.restore(); }
 function hitSpark(x,y,heavy,col,dir,sig){
   const sk=sig&&vfxOK('sig_'+sig)?'sig_'+sig:null;

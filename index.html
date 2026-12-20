@@ -5556,12 +5556,12 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
 #drop{position:fixed;inset:0;z-index:9000;background:#020805;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:'Barlow Condensed',system-ui,sans-serif;color:#eafff0;transition:opacity .5s}
 #drop.hide{opacity:0;pointer-events:none}
 #dropRain{position:absolute;inset:0;width:100%;height:100%}
-#dropBox{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px;text-align:center;max-width:92vw}
+#dropBox{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;max-height:100vh;padding:18px;text-align:center;max-width:92vw}
 #dropKick{font-family:Bungee,system-ui;font-size:clamp(13px,2.6vw,18px);letter-spacing:.32em;color:#3dff7a;opacity:.85}
 #dropTitle{font-family:Bungee,system-ui;font-size:clamp(30px,7.4vw,74px);line-height:.95;color:#fff;text-shadow:0 0 18px rgba(61,255,122,.55);position:relative}
 #dropTitle.gl{animation:dgl .22s steps(2) 1}
 @keyframes dgl{0%{transform:translate(-4px,1px);text-shadow:-4px 0 #ff2d55,4px 0 #00e5ff}50%{transform:translate(4px,-2px);text-shadow:4px 0 #ff2d55,-4px 0 #00e5ff}100%{transform:none}}
-#dropVid{width:min(560px,86vw,calc(44vh*1.7778));aspect-ratio:16/9;object-fit:cover;border:2px solid rgba(61,255,122,.55);box-shadow:0 0 40px rgba(61,255,122,.25);background:#000}
+#dropVid{width:min(560px,86vw,calc(36vh*1.7778));aspect-ratio:16/9;object-fit:cover;border:2px solid rgba(61,255,122,.55);box-shadow:0 0 40px rgba(61,255,122,.25);background:#000}
 #dropClock{display:flex;gap:clamp(8px,2vw,18px);margin-top:4px}
 #dropClock div{min-width:clamp(58px,13vw,96px);padding:6px 4px;border:1px solid rgba(61,255,122,.45);background:rgba(0,20,8,.7)}
 #dropClock b{display:block;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,56px);color:#3dff7a;line-height:1.05;font-variant-numeric:tabular-nums}
@@ -5571,6 +5571,7 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
 #dropBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 #dropBtns button{font-family:Bungee,system-ui;font-size:clamp(14px,3.2vw,18px);padding:10px 20px;border:2px solid #3dff7a;background:rgba(0,30,10,.75);color:#eafff0;cursor:pointer}
 #dropBtns button.main{background:#3dff7a;color:#03140a}
+#dropCode{display:flex;gap:8px;margin-top:6px}#dropCode input{font-family:Bungee,system-ui;font-size:clamp(14px,3.4vw,18px);letter-spacing:.12em;text-transform:uppercase;width:min(260px,52vw);padding:10px 12px;background:rgba(0,20,8,.85);border:2px solid rgba(61,255,122,.6);color:#eafff0;outline:none}#dropCode input:focus{border-color:#3dff7a}#dropCode button{font-family:Bungee,system-ui;font-size:clamp(14px,3.2vw,18px);padding:10px 16px;border:2px solid #3dff7a;background:#3dff7a;color:#03140a;cursor:pointer}#dropCodeMsg{min-height:18px;font-size:14px;color:#ff6b81}
 #dropFlash{position:absolute;inset:0;background:#d9ffe6;opacity:0;pointer-events:none;z-index:2}
 #dropPill{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:8000;font-family:Bungee,system-ui;font-size:13px;letter-spacing:.08em;color:#3dff7a;background:rgba(0,16,6,.85);border:1px solid rgba(61,255,122,.6);padding:6px 12px;cursor:pointer;display:none;white-space:nowrap}
 </style>
@@ -5583,7 +5584,9 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
     <video id="dropVid" muted playsinline loop autoplay preload="auto"></video>
     <div id="dropClock"><div><b id="dH">00</b><span>HRS</span></div><div><b id="dM">00</b><span>MIN</span></div><div><b id="dS">00</b><span>SEC</span></div></div>
     <div id="dropWhen">Drops tonight · 7:00 PM CT</div>
-        <div id="dropBtns"><button id="dropShare">Share on X</button><button id="dropPlay" class="main">Play now</button></div>
+        <form id="dropCode" autocomplete="off"><input id="dropCodeIn" placeholder="Early access code" maxlength="24" spellcheck="false" autocapitalize="characters"><button type="submit">Enter</button></form>
+    <div id="dropCodeMsg"></div>
+    <div id="dropBtns"><button id="dropShare">Share on X</button><button id="dropPlay" class="main" style="display:none">Play now</button></div>
   </div>
 </div>
 <div id="dropPill"></div>
@@ -5593,18 +5596,21 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   let DROP_AT=Date.UTC(2026,11,21,1,0,0);            /* 7:00 PM Central, Dec 20 2026 */
   let skew=0;                                        /* trust the server's clock over the visitor's */
   try{ fetch(location.pathname+'?clock='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>{ const d=Date.parse(r.headers.get('date')); if(d&&Math.abs(d-Date.now())>3000) skew=d-Date.now(); }).catch(()=>{}); }catch(e){}
-  if(q==='soon') DROP_AT=Date.now()+25000;            /* preview test: drops in 25s */
-  if(q==='live') DROP_AT=0;
+  const prod=/^(www\.)?(iconfighters\.com|dripfighters\.com|dripfighters\.netlify\.app)$/.test(location.hostname);
+  if(!prod&&q==='soon') DROP_AT=Date.now()+25000;    /* preview-only test: drops in 25s */
+  if(!prod&&q==='live') DROP_AT=0;
   const now=()=>Date.now()+skew;
-  window.dropLive=()=>now()>=DROP_AT;
+  const PASS_H='4a4d6ff864d9448cfa11644f19b7aba332383fe7aae458d0be3421605c484c0d';                 /* sha256 of 'drop:'+code; the code itself is not in the repo */
+  let pass=false; try{ pass=localStorage.getItem('dfDropPass')===PASS_H; }catch(e){}
+  window.dropLive=()=>pass||now()>=DROP_AT;
   const ed=(typeof EDITION!=='undefined'&&EDITION.id)||'dripfighters';
-  if(dropLive()||ed!=='dripfighters') return;
+  if(now()>=DROP_AT||ed!=='dripfighters') return;
   const $d=id=>document.getElementById(id), box=$d('drop'), pill=$d('dropPill');
   const v=$d('dropVid'); v.src='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/a787080c-61c5-4a32-980a-7a18a262eedb.mp4';
   try{ v.play().catch(()=>{}); }catch(e){}
   try{ const loc=new Date(DROP_AT).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short'});
        if(!/C[SD]T|GMT-6|GMT-5/.test(loc)) $d('dropWhen').textContent='Drops tonight · 7:00 PM CT ('+loc+' your time)'; }catch(e){}
-  box.classList.remove('hide');
+  if(!pass) box.classList.remove('hide');
   /* code rain */
   const cv=$d('dropRain'), cx=cv.getContext('2d'); let cols=[], W=0, H=0, fs=16;
   const fit=()=>{ W=cv.width=innerWidth; H=cv.height=innerHeight; fs=Math.max(12,Math.round(W/70)); cols=Array.from({length:Math.ceil(W/fs)},()=>Math.random()*H/fs|0); };
@@ -5618,18 +5624,24 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   raf=requestAnimationFrame(rain);
   const title=$d('dropTitle'); const gl=setInterval(()=>{ if(box.classList.contains('hide')) return; title.classList.remove('gl'); void title.offsetWidth; title.classList.add('gl'); },2600);
   const pad=n=>String(n).padStart(2,'0');
-  const share=()=>{ const t=dropLive()?"The IconFighters update is LIVE. 🟩 Play free: iconfighters.com @TreeLau815":"Something new drops on IconFighters tonight at 7PM CT. 🟩 iconfighters.com @TreeLau815";
+  const share=()=>{ const t=now()>=DROP_AT?"The IconFighters update is LIVE. 🟩 Play free: iconfighters.com @TreeLau815":"Something new drops on IconFighters tonight at 7PM CT. 🟩 iconfighters.com @TreeLau815";
     window.open('https://x.com/intent/post?text='+encodeURIComponent(t),'_blank','noopener'); };
   $d('dropShare').onclick=share;
   const close=()=>{ box.classList.add('hide'); try{ v.pause(); }catch(e){} cancelAnimationFrame(raf); raf=0; };
-  $d('dropPlay').onclick=()=>{ close(); if(dropLive()) pill.style.display='none'; };
-  pill.onclick=()=>{ if(dropLive()) { pill.style.display='none'; return; } box.classList.remove('hide'); try{ v.play().catch(()=>{}); }catch(e){} if(!raf) raf=requestAnimationFrame(rain); };
+  $d('dropPlay').onclick=()=>{ close(); if(now()>=DROP_AT) pill.style.display='none'; };
+  const unlockUI=()=>{ $d('dropCode').style.display='none'; $d('dropCodeMsg').textContent=''; $d('dropPlay').style.display=''; };
+  if(pass) unlockUI();
+  $d('dropCode').onsubmit=async e=>{ e.preventDefault(); const raw=($d('dropCodeIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(!raw) return;
+    try{ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('drop:'+raw)); const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+      if(hex===PASS_H){ pass=true; try{ localStorage.setItem('dfDropPass',PASS_H); }catch(_){} unlockUI(); $d('dropKick').textContent='ACCESS GRANTED'; setTimeout(close,700); }
+      else { $d('dropCodeMsg').textContent='Access denied. Come back at 7 PM CT.'; title.classList.remove('gl'); void title.offsetWidth; title.classList.add('gl'); } }catch(_){ $d('dropCodeMsg').textContent='Codes need the https site.'; } };
+  pill.onclick=()=>{ if(now()>=DROP_AT) { pill.style.display='none'; return; } box.classList.remove('hide'); try{ v.play().catch(()=>{}); }catch(e){} if(!raf) raf=requestAnimationFrame(rain); };
   let flipped=false;
   const flip=()=>{ flipped=true; clearInterval(gl);
     const f=$d('dropFlash'); f.style.transition='none'; f.style.opacity=1; requestAnimationFrame(()=>{ f.style.transition='opacity 1.2s'; f.style.opacity=0; });
     $d('dropKick').textContent='UPDATE COMPLETE'; title.textContent='IT\'S LIVE'; title.classList.add('gl');
     $d('dropClock').style.display='none'; $d('dropWhen').textContent='The new update is here. Go play.';
-    $d('dropPlay').textContent='Play now'; 
+    $d('dropCode').style.display='none'; $d('dropCodeMsg').textContent=''; $d('dropPlay').style.display=''; 
     if(box.classList.contains('hide')){ pill.textContent='⚡ THE UPDATE IS LIVE ⚡'; pill.style.display='block'; setTimeout(()=>{ pill.style.display='none'; },12000); }
     else pill.style.display='none'; };
   const tick=()=>{ const ms=DROP_AT-now();

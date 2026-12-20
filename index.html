@@ -1431,12 +1431,19 @@ function wantSong(file){
 const SONG_DUCK=0.35;   /* song level under a cutscene's own sound */
 function songLevel(){ return AU.duck?(AU.duckLevel||SONG_DUCK):1; }
 function duckSong(on){ AU.duck=on; const c=AU.ctx; if(c&&AU.songGain&&AU.songSrc) AU.songGain.gain.setTargetAtTime(songLevel(),c.currentTime,on?0.15:0.6); }
+/* the finisher's music: the song gets hacked (muffled, resonant, stuttering) as the glasses go on, then cuts out for the cutscene */
+function songHack(level){ const c=AU.ctx; if(!c||!AU.musLP) return; const t=c.currentTime, f=AU.musLP.frequency, q=AU.musLP.Q;
+  f.cancelScheduledValues(t); q.cancelScheduledValues(t); f.setValueAtTime(f.value,t); q.setValueAtTime(q.value,t);
+  if(!level){ f.setTargetAtTime(22000,t,0.08); q.setTargetAtTime(0.7,t,0.08); return; }
+  f.exponentialRampToValueAtTime(level>1?320:900,t+(level>1?0.25:0.7)); q.linearRampToValueAtTime(level>1?9:6,t+0.4); }
+function songStutter(n,gap){ const c=AU.ctx; if(!c||!AU.musGate) return; const t=c.currentTime, g=AU.musGate.gain; g.cancelScheduledValues(t); g.setValueAtTime(1,t);
+  for(let i=0;i<n;i++){ g.setValueAtTime(0.05,t+i*gap*2); g.setValueAtTime(1,t+i*gap*2+gap); } }
 function songPause(){   /* stop the song where it is; songResume picks up from the same spot */
   const c=AU.ctx; AU.musicPaused=true; if(!c||!AU.songSrc||AU.songHeld) return;
   const s=AU.songSrc, b=s.buffer; AU.songHeld={key:AU.songKey,buf:b,off:((c.currentTime-(AU.songT0||0))%b.duration+b.duration)%b.duration};
   AU.songGain.gain.setTargetAtTime(0,c.currentTime,0.03); try{ s.stop(c.currentTime+0.12); }catch(e){} AU.songSrc=null; }
 function songResume(){
-  AU.musicPaused=false; const c=AU.ctx, h=AU.songHeld; AU.songHeld=null; if(!c||!h) return;
+  songHack(0); AU.musicPaused=false; const c=AU.ctx, h=AU.songHeld; AU.songHeld=null; if(!c||!h) return;
   if(AU.want!==h.key){ wantSong(AU.want); return; }
   const t=c.currentTime, s=c.createBufferSource(), g=c.createGain(); s.buffer=h.buf; s.loop=true; g.gain.setValueAtTime(0.0001,t); g.gain.setTargetAtTime(songLevel(),t+0.02,0.12);
   s.connect(g); g.connect(AU.mus); s.start(t+0.02,h.off); AU.songSrc=s; AU.songGain=g; AU.songKey=h.key; AU.songT0=t+0.02-h.off; }
@@ -1621,7 +1628,7 @@ function audioInit(){
   AU.sfxDuck=c.createGain(); AU.sfxDuck.connect(comp); AU.musDuck=c.createGain(); AU.musDuck.connect(AU.master);
   AU.ann=c.createGain(); AU.ann.gain.value=1.1; AU.ann.connect(comp);
   AU.sfx=c.createGain(); AU.sfx.gain.value=0.85; AU.sfx.connect(AU.sfxDuck);
-  AU.mus=c.createGain(); AU.mus.gain.value=settings.music?0.3:0; AU.mus.connect(AU.musDuck);
+  AU.mus=c.createGain(); AU.mus.gain.value=settings.music?0.3:0; AU.musLP=c.createBiquadFilter(); AU.musLP.type='lowpass'; AU.musLP.frequency.value=22000; AU.musLP.Q.value=0.7; AU.musGate=c.createGain(); AU.mus.connect(AU.musLP); AU.musLP.connect(AU.musGate); AU.musGate.connect(AU.musDuck);
   const len=c.sampleRate; const b=c.createBuffer(1,len,c.sampleRate); const d=b.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; AU.noise=b;
   AU.step=0; AU.next=c.currentTime+0.15; AU.timer=setInterval(musicTick,25);
   loadSong(); loadSfx();
@@ -2992,7 +2999,7 @@ function finStart(def,att){
   game.phase='finish'; game.pt=0; game.fin={att,def,t:0,st:'wait',c:0,hits:0,F:FINISHERS[att.ch.id]};
   game.shake=10; game.hype=1; game.koFlash={c:'#ffffff',t:10}; sfx.ko(); voice(def,'hit',true);
   camZoom(1.25,def,200,0.12);
-  announce('FINISH IT!',{c1:'#fff',c2:game.fin.F.c1,c3:game.fin.F.c2,max:120});
+  announce('FINISH IT!',{c1:'#fff',c2:game.fin.F.c1,c3:game.fin.F.c2,max:120,img:'finish'});
   ann('finish_it','Finish it!'); { const C=(FIN_CUTS[att.ch.id]||{})[def.ch.id]; if(C) finPreload(C.src); }
 }
 /* plays one finisher clip over the fight; the fight is frozen underneath until it ends */
@@ -3043,7 +3050,7 @@ function finStep(a,b,ia,ib){
       W.finGlitch=16; d.finGlitch=18; game.koFlash={c:F.F.c1,t:8}; sfx.superFlash();
       for(let i=0;i<18;i++) sparkle(W.x+rnd(-30,30),W.y+W.ch.h*rnd(0.78,0.95),i%2?F.F.c1:'#ffffff');
       for(let i=0;i<20;i++) sparkle(d.x+rnd(-40,40),d.y+rnd(0,d.ch.h),i%2?F.F.c1:'#ffffff'); KOFX.rings.push({x:d.x,y:d.y+d.ch.h*0.6,R:150,t:0,d:0,max:14,c:F.F.c1});
-      CAMZ.hold=0; CAMZ.to=1; CAMZ.rate=0.06; }   /* and the camera pulls back out */
+      CAMZ.hold=0; CAMZ.to=1; CAMZ.rate=0.06; songStutter(4,0.045); songHack(1); }   /* and the camera pulls back out; the song gets hacked */
     if(F.dz&&F.dzc<10){ F.dzc++; if(F.dzc&2){ const I=d.ch.anim&&d.ch.anim.idle; if(I) d.finAnim={g:'idle',i:(game.tick*0.25)%I.length}; } }   /* stance and daze flicker, then the daze takes over */
     if(F.c>=n-1){ F.st='dazed'; F.c=0; return; }
     W.finAnim={g:F.F.power,i:F.c}; return; }
@@ -3051,7 +3058,7 @@ function finStep(a,b,ia,ib){
     const n=finLen(W,F.F.power), k=Math.min(5,n-1), q=(F.c*0.25)%(2*k), j=q<=k?q:2*k-q; W.finAnim={g:F.F.power,i:n-1-j};   /* glasses stay on: he holds his stance from the end of the glasses move */
     if(F.c>=20){ F.st='tap'; F.c=0; W.x=F.tw; d.x=F.td; d.y=0; d.finHold=true; } return; }
   if(F.st==='tap'){ F.c+=FIN_R; const p=Math.floor(F.c);
-    if(!F.tapd&&p>=FIN_TAP_HIT){ F.tapd=true; d.finDaze=false; d.finAnim=null; finHit(F,true,d.x-W.face*d.ch.bw*0.3,chest); finReact(d,110,false); d.finGlitch=40; game.stop=0;
+    if(!F.tapd&&p>=FIN_TAP_HIT){ F.tapd=true; d.finDaze=false; d.finAnim=null; finHit(F,true,d.x-W.face*d.ch.bw*0.3,chest); finReact(d,110,false); d.finGlitch=40; game.stop=0; songStutter(6,0.035); songHack(2);
       KOFX.rings.push({x:d.x,y:chest,R:240,t:0,d:0,max:22,c:F.F.c1}); }
     const CUT=(FIN_CUTS[W.ch.id]||{})[d.ch.id];
     if(CUT&&F.tapd&&!F.up){ F.up=0; }
@@ -3116,7 +3123,7 @@ function finDropIn(){ const F=game.fin; if(!F) return; const d=F.def, W=F.att, b
   finPlace(W,d,bw+110); const tx=d.x, y0=VIEW_H*0.72, vy0=-2, T=(vy0+Math.sqrt(vy0*vy0+2*GRAV*y0))/GRAV;
   d.x=clamp(tx+W.face*300,40,STAGE_W-40); d.vx=(tx-d.x)/T; d.finFade=1; d.finGlitch=8; d.finHold=false; d.setState('air'); d.y=y0; d.vy=vy0; d.airVy0=14; F.y0=y0; game.finFlip=null;   /* (the upside-down spin was tried and dropped) */ F.crash=!!(d.ch.anim&&d.ch.anim.finCrash); if(F.crash) d.finAnim={g:'finCrash',i:0};
   game.koFlash={c:F.F.c1,t:18}; camZoom(1.1,d,200,0.08); }
-function finLand(kind){ const F=game.fin, d=F.def, W=F.att; W.finGlitch=0; game.fin=null; game.finDone=true; game.phase='fight'; game.slow=null; game.finCine=null; d.hp=0;
+function finLand(kind){ const F=game.fin, d=F.def, W=F.att; W.finGlitch=0; songHack(0); game.fin=null; game.finDone=true; game.phase='fight'; game.slow=null; game.finCine=null; d.hp=0;
   d.finHold=false; d.finGlitch=0; d.finDaze=false; d.finFade=0; F.hits++; W.comboShow=Math.max(2,F.hits); W.comboT=150; d.move=null; d.setState('idle');
   if(kind==='wall'){ koFighter(d,W,true); d.x=F.wx; d.y=0.5; d.vy=-1; d.vx=0; game.finWallHit={x:F.wallX,t:0,face:W.face};   /* the edge of the screen takes the hit */
     game.shake=34; for(let i=0;i<14;i++) dust(F.wallX-W.face*rnd(0,30),rnd(20,d.ch.h*0.8),-W.face); }
@@ -3129,7 +3136,7 @@ function finLand(kind){ const F=game.fin, d=F.def, W=F.att; W.finGlitch=0; game.
     koFighter(d,W,true); d.vx=W.face*16; d.vy=21; d.airVy0=21; game.finSlam={d,air:false,t:0}; }
   game.stop=Math.max(game.stop,40); game.shake=30; sfx.hit(true,true,false,true); sfx.ko(); game.finImpact={t:0};
   const rx=kind==='wall'?F.wallX:d.x; if(kind!=='wall') camZoom(1.95,d,26,0.5); KOFX.rings.push({x:rx,y:d.y+d.ch.h*0.55,R:420,t:0,d:0,max:30,c:F.F.c1},{x:d.x,y:d.y+d.ch.h*0.55,R:260,t:0,d:5,max:26,c:'#ffffff'});
-  announce(F.F.tag,{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:160,size:0.5});
+  announce(F.F.tag,{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:160,size:0.5,img:F.F.tag==='CONNECTION TERMINATED'?'conn':null});
   confetti(d.x,d.y+90,[F.F.c1,'#bfffd0','#ffffff',F.F.c2],120);
   if(F.F.code) game.finDrain={t:0,max:70,c:F.F.c1};
   if(F.F.win) game.finWinAnim=F.F.win; }
@@ -3208,7 +3215,7 @@ function finBars(c){ const on=!!(game.fin||game.finVid||game.finSlam); game.finB
   if(I.t<28){ const a=1-I.t/28, cx=VIEW_W/2, cy=VIEW_H*0.5; c.save(); c.strokeStyle=`rgba(255,255,255,${0.55*a})`; c.lineWidth=3;
     for(let i=0;i<48;i++){ const an=i*0.1309+((i*7)%5)*0.03, r0=VIEW_H*(0.32+((i*13)%7)*0.03); c.beginPath(); c.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0); c.lineTo(cx+Math.cos(an)*VIEW_W,cy+Math.sin(an)*VIEW_W); c.stroke(); }
     c.restore(); } else game.finImpact=null; }
-function finCancel(){ duckSong(false); const F=game.fin; if(F&&F.att) F.att.finGlitch=0; game.fin=null; game.finCine=null; game.finFlip=null; game.finDone=true; game.phase='fight'; const d=F.def; d.finHold=false; d.finGlitch=0; d.finDaze=false; d.finAnim=null; d.finFade=0; game.finVidMirror=false; d.hp=0; d.setState('idle'); koFighter(d,F.att,false); }
+function finCancel(){ duckSong(false); songHack(0); const F=game.fin; if(F&&F.att) F.att.finGlitch=0; game.fin=null; game.finCine=null; game.finFlip=null; game.finDone=true; game.phase='fight'; const d=F.def; d.finHold=false; d.finGlitch=0; d.finDaze=false; d.finAnim=null; d.finFade=0; game.finVidMirror=false; d.hp=0; d.setState('idle'); koFighter(d,F.att,false); }
 /* falling code over the stage: comes in as the finisher starts, drains away after */
 const FIN_COLS=[]; for(let i=0;i<64;i++) FIN_COLS.push({x:i/64,sp:0.6+Math.random()*1.4,o:Math.random()*40,n:8+Math.floor(Math.random()*16)});
 function finFx(c){
@@ -3469,6 +3476,27 @@ function drawTrail(c,f){
 const cam={x:(STAGE_W-960)/2};
 const game={mode:null,menu:true,F:null,phase:'intro',pt:0,round:1,timer:99,tc:0,stop:0,shake:0,flash:null,hype:0,ann:null,lastAtk:null,paused:false,stage:null,tick:0,koFlash:null,winner:null,koVictim:null,diff:1,arcade:null,picks:[]};
 function announce(text,o={}){ game.ann=Object.assign({text,t:0,max:70},o); }
+/* the big letterings (art): FINISH IT!, CONNECTION TERMINATED, PERFECT */
+const ANN_IMG={}; for(const k of ['finish','conn','perfect']){ const im=new Image(); im.src='sprites/ann_'+k+'.webp'; ANN_IMG[k]=im; }
+const ANN_W={finish:0.6,conn:0.78,perfect:0.58};
+let annBuf=null;
+function drawAnnImg(c,a,im){
+  const t=a.t, k=t/a.max, w=VIEW_W*(ANN_W[a.img]||0.6), h=w*im.naturalHeight/im.naturalWidth;
+  const inK=Math.min(1,t/9), pop=inK<1?2.1-1.16*easeOut(inK):(t<15?0.94+0.06*(t-9)/6:1);   /* slams in, overshoots, settles */
+  const alpha=k>0.82?(1-k)/0.18:1, sh=t<12?(12-t)*1.4:0;
+  c.save(); c.globalAlpha=clamp(alpha,0,1); c.translate(VIEW_W/2+(sh?rnd(-sh,sh):0),VIEW_H*(a.y||0.4)+(sh?rnd(-sh,sh)*0.6:0)); c.scale(pop,pop);
+  if(a.img==='finish'){ const rv=Math.min(1,t/7); c.beginPath(); c.rect(-w/2-20,-h/2-20,(w+40)*rv,h+40); c.clip();   /* brushed on left to right */
+    c.rotate(Math.sin(t*0.08)*0.012); c.drawImage(im,-w/2,-h/2,w,h); }
+  else if(a.img==='conn'){ const gl=t<16||(t%46)<5;   /* glitches in, and again now and then */
+    if(gl){ c.globalCompositeOperation='lighter'; c.globalAlpha*=0.45; c.drawImage(im,-w/2-7,-h/2,w,h); c.drawImage(im,-w/2+6,-h/2+2,w,h); c.globalCompositeOperation='source-over'; c.globalAlpha=clamp(alpha,0,1);
+      const n=6; for(let i=0;i<n;i++){ const y0=(i/n)*h, ox=((i*37+t*13)%23-11)*2.2; c.drawImage(im,0,(i/n)*im.naturalHeight,im.naturalWidth,im.naturalHeight/n,-w/2+ox,-h/2+y0,w,h/n+1); } }
+    else c.drawImage(im,-w/2,-h/2,w,h); }
+  else { if(!annBuf) annBuf=document.createElement('canvas'); const B=annBuf, bw=Math.ceil(w), bh=Math.ceil(h); if(B.width!==bw||B.height!==bh){ B.width=bw; B.height=bh; }
+    const b=B.getContext('2d'); b.clearRect(0,0,bw,bh); b.globalCompositeOperation='source-over'; b.drawImage(im,0,0,bw,bh);
+    const sx=((t*22)%(bw*2.2))-bw*0.6; const g=b.createLinearGradient(sx,0,sx+bw*0.25,bh); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,'rgba(255,255,255,.75)'); g.addColorStop(1,'rgba(255,255,255,0)');
+    b.globalCompositeOperation='source-atop'; b.fillStyle=g; b.fillRect(0,0,bw,bh);   /* a shine sweeps across the chrome */
+    c.drawImage(B,-w/2,-h/2,w,h); }
+  c.restore(); }
 function startMatch(c1,c2,ctrl1,ctrl2,stageId){
   if(game.mode!=='demo'&&!(GLITCH_NEXT&&stageId===DRIPCO_STAGE)) wantSong(songFor(stageId));   /* glitch fight: his song comes in when it lands */
   const alt=c1===c2;
@@ -3546,7 +3574,7 @@ function phaseLogic(){
       w.move=null; w.setState('win'); w.vx=0;
       if(game.finWinAnim&&!demo&&w.ch.anim&&w.ch.anim[game.finWinAnim]){ w.finAnim={g:game.finWinAnim,t0:game.tick,rate:0.3,hold:true}; game.finWinAnim=null; }   /* glasses off, in the fight */
       if(game.koVictim&&game.koVictim.state!=='ko') game.koVictim.setState('lose');
-      if(!demo&&w.hp===w.ch.hp){ announce('PERFECT',{max:90,c1:'#fff',c2:'#7df0ff',c3:'#2a7ad1'}); ann('perfect','Perfect'); }
+      if(!demo&&w.hp===w.ch.hp){ announce('PERFECT',{max:90,c1:'#fff',c2:'#7df0ff',c3:'#2a7ad1',img:'perfect'}); ann('perfect','Perfect'); }
       if(!demo&&!game.surv&&w.rounds<1){ const L=game.F.find(f=>f!==w); if(L) afterAnn(()=>{ if(game.F&&game.F.includes(L)) voice(L,'roundLost',true); },250); }
     }
     if(game.pt>=210&&winDone(w)) endRound();
@@ -3851,6 +3879,7 @@ function drawHUD(c){
 }
 function drawAnnounce(c){
   const a=game.ann; if(!a) return;
+  if(a.img){ const im=ANN_IMG[a.img]; if(im&&im.complete&&im.naturalWidth){ drawAnnImg(c,a,im); return; } }
   const k=a.t/a.max, inT=Math.min(1,a.t/8); const scale=1.6-0.6*easeOut(inT); const alpha=k>0.8?(1-k)/0.2:1;
   c.save(); c.globalAlpha=clamp(alpha,0,1); c.translate(VIEW_W/2,VIEW_H*(a.y||0.42)); c.scale(scale,scale); c.transform(1,0,-0.18,1,0,0);
   let size=Math.min(96,VIEW_W*0.14)*(a.size||1); c.font=`${size}px ${FONT_D}`;

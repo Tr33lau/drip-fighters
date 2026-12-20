@@ -5571,7 +5571,7 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
 #dropBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 #dropBtns button{font-family:Bungee,system-ui;font-size:clamp(14px,3.2vw,18px);padding:10px 20px;border:2px solid #3dff7a;background:rgba(0,30,10,.75);color:#eafff0;cursor:pointer}
 #dropBtns button.main{background:#3dff7a;color:#03140a}
-#dropCode{display:flex;gap:8px;margin-top:6px}#dropCode input{font-family:Bungee,system-ui;font-size:clamp(14px,3.4vw,18px);letter-spacing:.12em;text-transform:uppercase;width:min(260px,52vw);padding:10px 12px;background:rgba(0,20,8,.85);border:2px solid rgba(61,255,122,.6);color:#eafff0;outline:none}#dropCode input:focus{border-color:#3dff7a}#dropCode button{font-family:Bungee,system-ui;font-size:clamp(14px,3.2vw,18px);padding:10px 16px;border:2px solid #3dff7a;background:#3dff7a;color:#03140a;cursor:pointer}#dropCodeMsg{min-height:18px;font-size:14px;color:#ff6b81}#dropGate{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 16px;border:1px solid rgba(61,255,122,.5);background:rgba(0,14,6,.9)}#dropGateT{font-family:Bungee,system-ui;font-size:clamp(18px,4vw,26px);color:#ff4d6d;letter-spacing:.06em}#dropGateS{font-size:clamp(14px,3vw,17px)}#dropWait{background:none;border:none;color:#9fdcb2;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px}
+#dropCode{display:flex;gap:8px;margin-top:6px}#dropCode input{font-family:Bungee,system-ui;font-size:clamp(14px,3.4vw,18px);letter-spacing:.04em;width:min(300px,56vw);padding:10px 12px;background:rgba(0,20,8,.85);border:2px solid rgba(61,255,122,.6);color:#eafff0;outline:none}#dropCode input:focus{border-color:#3dff7a}#dropCode button{font-family:Bungee,system-ui;font-size:clamp(14px,3.2vw,18px);padding:10px 16px;border:2px solid #3dff7a;background:#3dff7a;color:#03140a;cursor:pointer}#dropCodeMsg{min-height:18px;font-size:14px;color:#ff6b81}#dropGate{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 16px;border:1px solid rgba(61,255,122,.5);background:rgba(0,14,6,.9)}#dropGateT{font-family:Bungee,system-ui;font-size:clamp(18px,4vw,26px);color:#ff4d6d;letter-spacing:.06em}#dropGateS{font-size:clamp(14px,3vw,17px)}#dropWait{background:none;border:none;color:#9fdcb2;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px}
 #dropFlash{position:absolute;inset:0;background:#d9ffe6;opacity:0;pointer-events:none;z-index:2}
 #dropPill{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:8000;font-family:Bungee,system-ui;font-size:13px;letter-spacing:.08em;color:#3dff7a;background:rgba(0,16,6,.85);border:1px solid rgba(61,255,122,.6);padding:6px 12px;cursor:pointer;display:none;white-space:nowrap}
 </style>
@@ -5585,7 +5585,7 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
     <div id="dropClock"><div><b id="dH">00</b><span>HRS</span></div><div><b id="dM">00</b><span>MIN</span></div><div><b id="dS">00</b><span>SEC</span></div></div>
     <div id="dropWhen">Drops tonight · 7:00 PM CT</div>
         <div id="dropGate" style="display:none"><div id="dropGateT">NOT LIVE YET</div><div id="dropGateS">The update drops at 7:00 PM CT. Got an early access code?</div>
-      <form id="dropCode" autocomplete="off"><input id="dropCodeIn" placeholder="Enter code" maxlength="24" spellcheck="false" autocapitalize="characters"><button type="submit">Enter</button></form>
+      <form id="dropCode" autocomplete="off"><input id="dropCodeIn" placeholder="Enter code" maxlength="80" spellcheck="false" autocapitalize="off" autocorrect="off"><button type="submit">Enter</button></form>
       <div id="dropCodeMsg"></div><button id="dropWait" type="button">No code — I'll wait</button></div>
     <div id="dropBtns"><button id="dropShare">Share on X</button><button id="dropPlay" class="main">Play now</button></div>
   </div>
@@ -5601,7 +5601,7 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   if(!prod&&q==='soon') DROP_AT=Date.now()+25000;    /* preview-only test: drops in 25s */
   if(!prod&&q==='live') DROP_AT=0;
   const now=()=>Date.now()+skew;
-  const PASS_H='4a4d6ff864d9448cfa11644f19b7aba332383fe7aae458d0be3421605c484c0d';                 /* sha256 of 'drop:'+code; the code itself is not in the repo */
+  const PASS_H='2ddbea36ab147bf14a2eac6780d9e82c0e265ee5699dca823e27109cbdd3c6fe';                 /* sha256 of 'drop:'+code; the code itself is not in the repo */
   let pass=false; try{ pass=localStorage.getItem('dfDropPass')===PASS_H; }catch(e){}
   window.dropLive=()=>pass||now()>=DROP_AT;
   const ed=(typeof EDITION!=='undefined'&&EDITION.id)||'dripfighters';
@@ -5634,7 +5634,7 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   $d('dropPlay').onclick=()=>{ if(!pass&&now()<DROP_AT){ showGate(true); return; } close(); if(now()>=DROP_AT) pill.style.display='none'; };
   $d('dropWait').onclick=()=>showGate(false);
   const unlockUI=()=>{ showGate(false); };
-  $d('dropCode').onsubmit=async e=>{ e.preventDefault(); const raw=($d('dropCodeIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(!raw) return;
+  $d('dropCode').onsubmit=async e=>{ e.preventDefault(); const raw=($d('dropCodeIn').value||'').trim();   /* exact match: capitals and dots count */ if(!raw) return;
     try{ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('drop:'+raw)); const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
       if(hex===PASS_H){ pass=true; try{ localStorage.setItem('dfDropPass',PASS_H); }catch(_){} $d('dropGateT').textContent='ACCESS GRANTED'; $d('dropGateT').style.color='#3dff7a'; setTimeout(()=>{ unlockUI(); close(); },700); }
       else { $d('dropCodeMsg').textContent='Access denied. That code isn\'t valid.'; title.classList.remove('gl'); void title.offsetWidth; title.classList.add('gl'); } }catch(_){ $d('dropCodeMsg').textContent='Codes need the https site.'; } };

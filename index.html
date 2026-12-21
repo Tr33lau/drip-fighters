@@ -2446,21 +2446,23 @@ function vfx(k,x,y,dir,sc){ if(!vfxOK(k)||VFX.length>24) return false; VFX.push(
 function drawVFX(c){ c.save(); c.globalCompositeOperation='lighter';
   for(let i=VFX.length-1;i>=0;i--){ const v=VFX[i], D=VFX_DEF[v.k], f=Math.floor(v.t*D.rate); if(f>=D.n){ VFX.splice(i,1); continue; } v.t++;
     const sz=D.size*v.sc, sx=v.x-cam.x, sy=GROUND-v.y; c.save(); c.translate(sx,sy); if(v.rot) c.rotate(v.rot); c.scale(v.dir<0?-1:1,1);
+    c.globalAlpha=0.85*Math.min(1,(D.n-f)/(D.n*0.35));   /* softer, and fades out instead of popping off */
     c.drawImage(D.src.im,(f%D.cols)*D.S,(D.oy||0)+Math.floor(f/D.cols)*D.S,D.S,D.S,-sz/2,-sz/2,sz,sz); c.restore(); }
   c.restore(); }
-function hitSpark(x,y,heavy,col,dir,sig){
-  const sk=sig&&vfxOK('sig_'+sig)?'sig_'+sig:null;
-  const fx=vfx(heavy?(sk||'heavy'):'light',x,y,dir,1); if(!heavy&&sk&&Math.random()<0.35) vfx(sk,x,y,dir,0.55);   /* heavy hits use the fighter's own effect; light hits sometimes get a small one */
-  const n=heavy?16:10;
-  for(let i=0;i<n;i++){ const a=rnd(6.283), s=(heavy?7:5)+rnd(6); P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:9+rnd(8),size:heavy?3.4:2.4,color:i%3?'#fff':col,type:'spark',drag:0.86}); }
-  P({x,y,type:'ring',r0:6,r1:heavy?74:46,life:12,size:heavy?6:4,color:'#fff'});
+/* SF6-style: most hits get a small, quick spark at the contact point; the fighter's own big effect only on specials, supers and projectiles */
+function hitSpark(x,y,heavy,col,dir,sig,big){
+  const sk=big&&sig&&vfxOK('sig_'+sig)?'sig_'+sig:null;
+  const fx=sk?vfx(sk,x,y,dir,0.8):vfx(heavy?'heavy':'light',x,y,dir,heavy?0.55:0.5);
+  const n=sk?10:heavy?6:3;
+  for(let i=0;i<n;i++){ const a=rnd(6.283), s=(heavy?6:4)+rnd(4); P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:6+rnd(6),size:heavy?2.6:1.8,color:i%2?'#fff':col,type:'spark',drag:0.84}); }
+  P({x,y,type:'ring',r0:4,r1:sk?60:heavy?40:24,life:sk?11:8,size:sk?5:3,color:'#fff'});
   if(!fx){ P({x,y,type:'star',size:heavy?52:32,life:8,color:col,rot:rnd(1)});
     P({x,y,type:'star',size:heavy?30:18,life:6,color:'#fff',rot:0.4}); }
 }
 function blockSpark(x,y){
-  vfx('block',x,y,1,1);
-  P({x,y,type:'ring',r0:8,r1:40,life:10,size:5,color:'#8fdcff'});
-  for(let i=0;i<6;i++){ const a=rnd(6.283), s=3+rnd(4); P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:8+rnd(6),size:2,color:'#bfeaff',type:'spark',drag:0.85}); }
+  vfx('block',x,y,1,0.6);
+  P({x,y,type:'ring',r0:6,r1:26,life:8,size:3,color:'#8fdcff'});
+  for(let i=0;i<3;i++){ const a=rnd(6.283), s=3+rnd(4); P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:8+rnd(6),size:2,color:'#bfeaff',type:'spark',drag:0.85}); }
 }
 function dust(x,y,dir){ for(let i=0;i<3;i++) P({x:x+rnd(-6,6),y:y+rnd(4),vx:dir*rnd(0.5,2),vy:rnd(0.3,1.2),life:18+rnd(10),size:6+rnd(6),color:'#d8cfe6',type:'dust',drag:0.94});
   if(game.stage&&game.stage.wet&&y<12) splash(x,dir); }
@@ -2972,6 +2974,7 @@ function doCounter(def,att){
 function dealDamage(def,dmg){ def.hp=Math.max(0,def.hp-dmg); def.lagDelay=28; }
 function applyHit(att,def,h,isProj,pt){
   if(def.state==='ko'||game.phase==='ko'||game.phase==='timeup'||game.phase==='over') return;
+  const ctrHit=def.state==='attack'&&!!def.move&&!['dash','counter'].includes(def.move.kind);   /* hit them in the middle of their own attack */
   const canBlock=['idle','walk','crouch','blockstun'].includes(def.state)&&def.y<=0;
   const crouching=def.holdDown;
   let blocked=false;
@@ -3009,13 +3012,15 @@ function applyHit(att,def,h,isProj,pt){
   game.stop=Math.max(game.stop,h.big?14:h.heavy?10:7);
   game.shake=Math.max(game.shake,h.big?12:h.heavy?6:3);
   game.hype=Math.min(1,game.hype+(h.heavy?0.25:0.12));
-  hitSpark(pt.x,pt.y,h.heavy||h.big,col,dir,att.ch.id);
-  if(game.mode!=='demo'){ game.kick=dir*(h.big?16:h.heavy?8:3);   /* the screen gets pushed the way the hit went */
-    if(h.heavy||h.big) game.hitLight={x:pt.x,y:pt.y,t:0,max:h.big?16:11,col,big:!!h.big};   /* the hit lights up the street */
-    if(h.big||(h.kd&&h.heavy)){ game.impact={t:0,n:h.big?3:2}; camZoom(1.08,def,10,0.4); } }   /* impact frame + a punch in on the hardest hits */
+  const amk=att.move&&att.move.kind, sigHit=isProj||amk==='special'||amk==='super'||!!h.big;   /* the fighter's own effect is saved for specials, supers and projectiles */
+  hitSpark(pt.x,pt.y,h.heavy||h.big,col,dir,att.ch.id,sigHit);
+  if(ctrHit&&game.mode!=='demo'&&game.phase==='fight'){ game.ctrTag={side:att===game.F[0]?0:1,t:0}; P({x:pt.x,y:pt.y,type:'ring',r0:8,r1:90,life:12,size:6,color:'#ffb43a'}); game.stop=Math.max(game.stop,h.heavy?13:10); }   /* COUNTER HIT: one orange flash and a label */
+  if(game.mode!=='demo'){ game.kick=dir*(h.big?14:h.heavy?5:2);   /* the screen gets pushed the way the hit went */
+    if(sigHit&&(h.heavy||h.big)) game.hitLight={x:pt.x,y:pt.y,t:0,max:h.big?14:9,col,big:!!h.big};   /* specials and supers light up the street */
+    if(h.big){ game.impact={t:0,n:2}; camZoom(1.08,def,10,0.4); } }   /* impact frame + a punch in only on supers */
   const am=att.move, atr=am&&(am.trailDyn?am.trailDyn(att,att.t):am.trail);
   { const kk=!isProj&&!!am&&(h.snd?h.snd==='kick':(/kick/.test(am.kind||'')||atr==='kick')); sfx.hit(!!(h.heavy||h.big), !isProj&&!!am&&!kk, kk, !!h.big);
-    if(!isProj&&am) vfx(kk?'kick':'punch',pt.x-(kk?0:dir*60),pt.y,dir,h.heavy||h.big?1.2:1); }   /* the strike itself: a punch streak or a kick swoosh */   /* every body blow that isn't a kick sounds like a punch (specials and counters too) */
+  }   /* one effect per hit: no extra punch streak or kick swoosh on top */   /* every body blow that isn't a kick sounds like a punch (specials and counters too) */
   if(game.mode!=='demo'&&!NET.resim) padRumble(h.big?0.9:h.heavy?0.65:0.35,h.big?220:h.heavy?140:80);
   if(isTouch&&navigator.vibrate&&game.mode!=='demo'&&!gp.active){ try{navigator.vibrate(h.heavy?28:14);}catch(e){} }
   if(!isProj&&att.move&&att.move.onHit) att.move.onHit(att,def,false);
@@ -3564,7 +3569,7 @@ function resetRound(){
   const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a;
   game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   game.slow=null;
-  projs=[]; parts.length=0; VFX.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finCine=null; game.finLight=0; game.finFlip=null; game.finWallHit=null; game.finNoZoom=false; for(const f of (game.F||[])){ f.finHold=false; f.finGlitch=0; f.finAnim=null; f.finDaze=false; f.finFade=0; } game.finVidMirror=false; game.finTilt=null; game.finImpact=null; game.finBarK=0; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
+  projs=[]; parts.length=0; VFX.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.ctrTag=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finCine=null; game.finLight=0; game.finFlip=null; game.finWallHit=null; game.finNoZoom=false; for(const f of (game.F||[])){ f.finHold=false; f.finGlitch=0; f.finAnim=null; f.finDaze=false; f.finFade=0; } game.finVidMirror=false; game.finTilt=null; game.finImpact=null; game.finBarK=0; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();
   cam.x=clamp(STAGE_W/2-VIEW_W/2,0,STAGE_W-VIEW_W);
 }
 function step(){
@@ -3850,7 +3855,14 @@ function hudOrb(c,x,y,r,fill,pulse){
   c.restore();
 }
 function hudText(c,txt,x,y,size,align,base,fill){ c.font=`${size}px ${FONT_D}`; c.textAlign=align; c.textBaseline=base; c.lineJoin='round'; c.lineWidth=Math.max(3,size*0.28); c.strokeStyle='#08070b'; c.strokeText(txt,x,y); c.fillStyle=fill||'#fff'; c.fillText(txt,x,y); }
-function drawHUD(c){
+function drawCtrTag(c){ const T=game.ctrTag; if(!T) return; if(++T.t>70){ game.ctrTag=null; return; }
+  const k=T.t<6?T.t/6:T.t>58?(70-T.t)/12:1, sz=Math.max(16,22*Math.max(VIEW_W/960,0.9)), x0=T.side?VIEW_W-14:14, y=VIEW_H*0.2;
+  c.save(); c.globalAlpha=k; c.font=`italic 900 ${sz}px ${FONT_D}`; c.textAlign=T.side?'right':'left'; c.textBaseline='middle';
+  const w=c.measureText('COUNTER HIT').width, sl=(1-Math.min(1,T.t/6))*40*(T.side?1:-1);
+  c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(T.side?x0-w-18+sl:x0-8+sl,y-sz*0.7,w+26,sz*1.4);
+  c.fillStyle='#ffb43a'; c.fillRect(T.side?x0+4+sl:x0-8+sl,y-sz*0.7,4,sz*1.4);
+  c.fillStyle='#fff'; c.shadowColor='#ff8a00'; c.shadowBlur=10; c.fillText('COUNTER HIT',x0+sl,y); c.restore(); }
+function drawHUD(c){ drawCtrTag(c);
   const [a,b]=game.F, W=VIEW_W, u=Math.max(W/960,0.9), m=10;   /* narrow (portrait) screens keep the HUD readable */
   const pr=Math.max(20,28*u), tw=Math.max(58,88*u), th=Math.max(42,58*u), bh=Math.max(15,22*u), pcy=m+pr+2;   /* sizes in game px */
   const by=pcy-bh*0.5-pr*0.22, nameSz=Math.max(13,16*u), metersTop=isTouch&&landscape;

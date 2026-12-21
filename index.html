@@ -3495,7 +3495,7 @@ function drawFighterIn(c,f,glowIt){
   if(ink) drawSprite(c,animDesc(f.ch,f.curAnim,'ink'),f,f.x,f.y,pose,0.92);
   if(altAnim){ spriteOff(dsc,f,pose,'ALT'); blitOff(c,f.x,f.y,1); } else drawSprite(c,dsc,f,f.x,f.y,pose,1); f.lastDesc=dsc; f.lastPose=Object.assign({},pose);
   if(ink&&INK.grade&&!altAnim) drawSprite(c,animDesc(f.ch,f.curAnim,'grade'),f,f.x,f.y,pose,0.34,'soft-light');
-  if(f.flash>0){ spriteOff(fDesc(f),f,pose,'#fff'); blitOff(c,f.x,f.y,0.75*f.flash/5); }
+  if(f.flash>0){ spriteOff(fDesc(f),f,pose,'#fff'); blitOff(c,f.x,f.y,0.32*f.flash/5); }   /* a light flash on the one who got hit, not a full white-out */
   else if(f.invuln>0&&f.state==='getup'&&f.t%4<2){ spriteOff(fDesc(f),f,pose,'#fff'); blitOff(c,f.x,f.y,0.2); }
   drawTrail(c,f);
 }

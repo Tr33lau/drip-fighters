@@ -2430,6 +2430,10 @@ const VFX_DEF={light:{id:'bff61a86-ba62-4b4e-9ffa-a2a9be030133',n:14,cols:8,S:25
 /* each fighter's own heavy-hit effect (one shared image): TreeLau code, CEO gold coins, Malo lightning, Angel feathers, Draco stars, Drip God diamonds + ice, Big Draco red-gold stars */
 { const SIG={fresh:[0,18],boss:[768,15],nola:[1280,12],angel:[1792,14],draco:[2304,19],drip:[3072,15],odraco:[3584,13]};
   for(const k in SIG) VFX_DEF['sig_'+k]={id:'4fc4b901-c2b0-4a92-924b-1af42a203731',oy:SIG[k][0],n:SIG[k][1],cols:8,S:256,size:310,rate:0.7}; }
+/* sharp small hit sparks (SF6 style), one shared image: plain hit, heavy hit, kick streak (points the way the hit goes), counter hit */
+{ const H='a95cd5dd-cd29-4abe-acc8-fa253cb21bcf';
+  VFX_DEF.hl={id:H,oy:0,n:14,cols:8,S:224,size:120,rate:1.5}; VFX_DEF.hh={id:H,oy:448,n:18,cols:8,S:224,size:165,rate:1.6};
+  VFX_DEF.hs={id:H,oy:1120,n:11,cols:8,S:224,size:190,rate:1.1}; VFX_DEF.hc={id:H,oy:1568,n:14,cols:8,S:224,size:230,rate:0.9}; }
 const FV_FX='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/';
 /* the effect sheets are painted on black: once loaded, turn the black into real see-through so no dark box shows over the 3D stages (whose fight layer is transparent) */
 function vfxAlpha(im,S){ try{ const w=im.naturalWidth,h=im.naturalHeight, cv=document.createElement('canvas'); cv.width=w; cv.height=h; const x=cv.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0);
@@ -2450,9 +2454,10 @@ function drawVFX(c){ c.save(); c.globalCompositeOperation='lighter';
     c.drawImage(D.src.im,(f%D.cols)*D.S,(D.oy||0)+Math.floor(f/D.cols)*D.S,D.S,D.S,-sz/2,-sz/2,sz,sz); c.restore(); }
   c.restore(); }
 /* SF6-style: most hits get a small, quick spark at the contact point; the fighter's own big effect only on specials, supers and projectiles */
-function hitSpark(x,y,heavy,col,dir,sig,big){
+function hitSpark(x,y,heavy,col,dir,sig,big,kick,ctr){
   const sk=big&&sig&&vfxOK('sig_'+sig)?'sig_'+sig:null;
-  const fx=sk?vfx(sk,x,y,dir,0.8):vfx(heavy?'heavy':'light',x,y,dir,heavy?0.55:0.5);
+  const nk=ctr&&vfxOK('hc')?'hc':kick&&vfxOK('hs')?'hs':heavy&&vfxOK('hh')?'hh':!heavy&&vfxOK('hl')?'hl':null;   /* the sharp sparks; the older ones only while these load */
+  const fx=sk?vfx(sk,x,y,dir,0.8):nk?vfx(nk,x,y,dir,nk==='hs'?(heavy?1:0.8):1):vfx(heavy?'heavy':'light',x,y,dir,heavy?0.55:0.5);
   const n=sk?10:heavy?6:3;
   for(let i=0;i<n;i++){ const a=rnd(6.283), s=(heavy?6:4)+rnd(4); P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:6+rnd(6),size:heavy?2.6:1.8,color:i%2?'#fff':col,type:'spark',drag:0.84}); }
   P({x,y,type:'ring',r0:4,r1:sk?60:heavy?40:24,life:sk?11:8,size:sk?5:3,color:'#fff'});
@@ -3013,8 +3018,9 @@ function applyHit(att,def,h,isProj,pt){
   game.shake=Math.max(game.shake,h.big?12:h.heavy?6:3);
   game.hype=Math.min(1,game.hype+(h.heavy?0.25:0.12));
   const amk=att.move&&att.move.kind, sigHit=isProj||amk==='special'||amk==='super'||!!h.big;   /* the fighter's own effect is saved for specials, supers and projectiles */
-  hitSpark(pt.x,pt.y,h.heavy||h.big,col,dir,att.ch.id,sigHit);
-  if(ctrHit&&game.mode!=='demo'&&game.phase==='fight'){ game.ctrTag={side:att===game.F[0]?0:1,t:0}; P({x:pt.x,y:pt.y,type:'ring',r0:8,r1:90,life:12,size:6,color:'#ffb43a'}); game.stop=Math.max(game.stop,h.heavy?13:10); }   /* COUNTER HIT: one orange flash and a label */
+  const kick0=!isProj&&!!att.move&&(h.snd?h.snd==='kick':/kick/.test(att.move.kind||''));
+  hitSpark(pt.x,pt.y,h.heavy||h.big,col,dir,att.ch.id,sigHit,kick0,ctrHit&&game.mode!=='demo');
+  if(ctrHit&&game.mode!=='demo'&&game.phase==='fight'){ game.ctrTag={side:att===game.F[0]?0:1,t:0}; game.stop=Math.max(game.stop,h.heavy?13:10); }   /* COUNTER HIT: one orange flash and a label */
   if(game.mode!=='demo'){ game.kick=dir*(h.big?14:h.heavy?5:2);   /* the screen gets pushed the way the hit went */
     if(sigHit&&(h.heavy||h.big)) game.hitLight={x:pt.x,y:pt.y,t:0,max:h.big?14:9,col,big:!!h.big};   /* specials and supers light up the street */
     if(h.big){ game.impact={t:0,n:2}; camZoom(1.08,def,10,0.4); } }   /* impact frame + a punch in only on supers */

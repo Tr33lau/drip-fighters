@@ -3200,6 +3200,7 @@ function finStep(a,b,ia,ib){
    uppercuts him straight up out of the top of the screen, then he comes crashing back down (the arcade scene goes here later) */
 function finAngel(F){ const d=F.def, W=F.att, A=W.ch.anim, bw=(W.ch.bw+d.ch.bw)/2;
   if(d.finGlitch>0) d.finGlitch--;
+  W.finGlitch=0; d.finGlitch=0;   /* TreeLau's glitch isn't hers */
   if(F.st==='flash'){ W.move=null; W.setState('idle'); W.vx=0; d.move=null;
     if(!finLen(W,'finPower')||!A.upper){ finLand(null); return; }   /* sheets didn't load: a plain finishing blow */
     W.finHold=true; F.st='apower'; F.c=0; F.hold=0; camZoom(1.2,W,400,0.05); return; }

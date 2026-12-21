@@ -2249,6 +2249,11 @@ function buildMoves(ch){
       mv.cjab=Object.assign(normal({kind:'cpunch',crouch:true,su:6,ac:4,re:12,dmg:40,x:fp[0]-34,w:72,y:H*0.24,h:H*0.24,level:'mid',hs:15,bs:10,push:6,cancel:['cjab','sweep','special','super'],trail:'punch'}),{anim:'cpunch',fistX:fp[0],fistY:H*fp[1]});
       if(ch.hit&&ch.hit.cpunch){ const hc=ch.hit.cpunch, h=mv.cjab.hits[0]; h.x=hc[0]; h.w=hc[1]; h.y=H*hc[2]; h.h=H*hc[3]; }
       if(ch.anim.cpunch2){ mv.cjab2=JSON.parse(JSON.stringify(mv.cjab)); mv.cjab2.anim='cpunch2'; } }   /* a second crouch punch with the other hand; crouch punches alternate */
+    /* the uppercut: down-forward + punch. Launches on hit (one more hit allowed while they fall), reaches high to beat jump-ins, slow to recover if it misses.
+       Uses the fighter's own uppercut clip when it has one (anim.upper); until then the crouch punch stands in. */
+    if(ch.id!=='odraco'&&mv.cjab){ const CA=ch.anim||{}, fp=(ch.fist&&ch.fist.cpunch)||[B+40,0.6], ua=CA.upper?'upper':mv.cjab.anim;
+      mv.upper=Object.assign(normal({kind:'cpunch',su:5,ac:6,re:24,dmg:72,x:B+18,w:92,y:H*0.35,h:H*0.95,level:'mid',hs:22,bs:16,push:3,heavy:true,cancel:['super'],trail:'punch'}),{anim:ua,upper:true,fistX:fp[0],fistY:H*0.95});
+      const h=mv.upper.hits[0]; h.launch={vx:2.4,vy:13.5}; h.upper=true; if(CA.upper&&CA.upperPeak){ const pk=CA.upperPeak; mv.upper.su=pk[0]; h.from=pk[0]+1; h.to=pk[1]; mv.upper.total=pk[1]+mv.upper.re; } }
     if(ch.id==='odraco'&&mv.cjab&&mv.cjab.anim){ const u=mv.cjab, h=u.hits[0]; u.su=9; u.ac=5; u.re=16; u.total=30; h.from=10; h.to=14; h.dmg=70; h.kd=true; h.heavy=true; h.hs=19; h.bs=13; h.push=7; u.cancel=['super']; }   /* down+punch is his rising uppercut: slower than a crouch jab, launches */
     if(ch.anim.akick&&ch.hit&&ch.hit.akick){ const ha=ch.hit.akick;
       mv.akick=Object.assign(normal({kind:'akick',air:true,su:5,ac:12,re:4,dmg:74,x:ha[0],w:ha[1],y:H*ha[2],h:H*ha[3],level:'high',hs:19,bs:12,push:6,heavy:true,trail:'akick'}),{anim:'akick'}); }
@@ -2712,7 +2717,7 @@ class AI{
     const spOK=f.spReady()&&game.tick>=(this.spNext||0), projFree=hasProj&&spOK;
     if(f.meter>=100&&(gap<80||(id==='fresh'&&gap<220))&&r<0.55){ this.q=[{w:0,b:'x'}]; return; }
     const approaching=o.y>30&&Math.sign(o.vx)===Math.sign(f.x-o.x);
-    if(approaching&&gap<180&&Math.random()<P.aa){ this.q=(id==='angel'&&f.meter>=100)?[{w:0,b:'x'}]:[{w:2,b:'k'}]; return; }
+    if(approaching&&gap<180&&Math.random()<P.aa){ if(f.moves.upper&&!(id==='angel'&&f.meter>=100)&&Math.random()<0.75&&gap<150&&['idle','walk','crouch'].includes(f.state)){ f.startMove(f.moves.upper); return; } this.q=(id==='angel'&&f.meter>=100)?[{w:0,b:'x'}]:[{w:2,b:'k'}]; return; }   /* jump-ins get the uppercut */
     if(gap>250){
       if(projFree&&r<P.proj){ this.q=[{w:0,b:'s'}]; return; }
       if(r<P.proj+P.jump){ this.q=[{w:0,b:'u',dir:1}]; return; }
@@ -2834,7 +2839,7 @@ class Fighter{
     if(this.dashBuf>0&&this.ch.anim&&this.ch.anim.dashD){ this.dashBuf=0; return this.startMove(this.dashMove()); }
     if(this.dashBBuf>0&&this.ch.anim&&this.ch.anim.dashBD){ this.dashBBuf=0; return this.startMove(this.dashMove(true)); }   /* step-in dash (fighters that have one) */
     if(inp.u){ this.jumpDir=fwd?1:back?-1:0; const A=this.ch.anim; this.jumpSet=!A?null:(this.jumpDir<0&&A.flipAir)?'flip':(this.jumpDir>0&&A.fflipAir)?'fflip':'jump'; if(A&&A[this.jumpSet+'Pre']){ this.setState('prejump'); this.stun=4; this.vx=0; return; } this.launchJump(); return; }
-    if(this.buf.p){ this.buf.p=0; return this.startMove(inp.d?this.cj():this.moves.jab); }
+    if(this.buf.p){ this.buf.p=0; return this.startMove(inp.d?(fwd&&this.moves.upper?this.moves.upper:this.cj()):this.moves.jab); }   /* down-forward + punch: uppercut */
     if(this.buf.k){ this.buf.k=0; return this.startMove(inp.d?this.moves.sweep:this.moves.kick); }
     if(inp.d){ this.setState('crouch'); this.vx=0; return; }
     if(fwd){ if(this.state!=='walk'||this.walkDir!==1){ this.walkDist=0; this.walkT=0; } this.setState('walk'); this.vx=this.face*this.ch.walk*this.stepW(1); this.walkDir=1; }
@@ -2979,6 +2984,7 @@ function doCounter(def,att){
 function dealDamage(def,dmg){ def.hp=Math.max(0,def.hp-dmg); def.lagDelay=28; }
 function applyHit(att,def,h,isProj,pt){
   if(def.state==='ko'||game.phase==='ko'||game.phase==='timeup'||game.phase==='over') return;
+  if(!isProj&&att.move&&att.move.air&&def.state==='attack'&&def.move&&def.move.upper&&def.mt<=def.move.su+3) return;   /* an uppercut on its way up beats a jump-in */
   const ctrHit=def.state==='attack'&&!!def.move&&!['dash','counter'].includes(def.move.kind);   /* hit them in the middle of their own attack */
   const canBlock=['idle','walk','crouch','blockstun'].includes(def.state)&&def.y<=0;
   const crouching=def.holdDown;
@@ -3008,6 +3014,7 @@ function applyHit(att,def,h,isProj,pt){
   if(def.hp>0&&(def.combo===1||((h.kd||h.launch)&&!(att.move&&att.move===att.moves.super)))&&game.tick-(def.vHurtT??-999)>=60){ def.vHurtT=game.tick; voice(def,'hit',true); }   /* one pain sound per combo or super; at most one a second */   /* one pain sound per combo, plus one on a knockdown */
   if(def.hp<=0){ koFighter(def,att,!!h.sup); }
   else if(h.kd||h.launch||def.y>0||def.state==='air'){
+    if(h.upper) def.juggle=Math.max(def.juggle,9);   /* after an uppercut: one more hit while they fall, then they can't be hit until they land */
     def.setState('air'); def.t=0; def.juggle++;
     def.vy=h.launch?h.launch.vy:(def.y>0?6:7.5); def.vx=dir*(h.launch?h.launch.vx:3.6); def.y=Math.max(def.y,1); def.airVy0=def.vy;
   } else {

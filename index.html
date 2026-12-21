@@ -24,6 +24,7 @@ if(/^(www\.)?(dripcofighters\.com|dripcofighters\.netlify\.app|fightsoulja\.com)
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+*{touch-action:manipulation}   /* iPhone: no double-tap zoom anywhere; controls that set their own touch-action keep it */
 html,body{height:100%;margin:0;background:var(--asphalt);color:var(--ink);font-family:var(--body);overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#1d1729 0%,var(--asphalt) 65%)}
 #cv,#cv3d{position:absolute;display:block}
@@ -5099,10 +5100,16 @@ function bindUI(){
      Block both, and if the page still ends up zoomed in, snap it back to normal size. */
   for(const ev of ['gesturestart','gesturechange','gestureend']) document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
   document.addEventListener('touchmove',e=>{ if(e.touches.length>1||(e.scale&&e.scale!==1)) e.preventDefault(); },{passive:false});
-  document.addEventListener('dblclick',e=>e.preventDefault());
-  if(window.visualViewport){ const vm=document.querySelector('meta[name=viewport]'), VC=vm&&vm.content; let vT=0;
-    visualViewport.addEventListener('resize',()=>{ if(!vm||visualViewport.scale<1.01) return; clearTimeout(vT);
-      vT=setTimeout(()=>{ vm.content=VC+', minimum-scale=1'; requestAnimationFrame(()=>{ vm.content=VC; layout(); }); },120); }); }
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+  /* a fast second tap: cancel the zoom it would start, but still press what was tapped */
+  { let lastT=0; document.addEventListener('touchend',e=>{ const n=Date.now(), el=e.target;
+      if(n-lastT<350&&e.changedTouches.length===1&&!(el&&el.closest&&el.closest('input,textarea,select'))){ e.preventDefault(); if(el&&el.click&&el.closest&&el.closest('button,a,[onclick],.btn,.menuItem,[role=button]')) el.click(); }
+      lastT=n; },{passive:false}); }
+  if(window.visualViewport){ const vm=document.querySelector('meta[name=viewport]'), VC=vm&&vm.content; let vT=0, k=0;
+    const fix=()=>{ if(!vm||visualViewport.scale<1.01) return; clearTimeout(vT);   /* still zoomed in: snap back to normal size */
+      vT=setTimeout(()=>{ k^=1; vm.content='width=device-width, initial-scale='+(k?'1.0001':'1')+', minimum-scale=1, maximum-scale=1, user-scalable=no';
+        setTimeout(()=>{ vm.content=VC; window.scrollTo(0,0); layout(); },60); },80); };
+    visualViewport.addEventListener('resize',fix); visualViewport.addEventListener('scroll',fix); document.addEventListener('touchend',()=>setTimeout(fix,400)); setInterval(fix,1500); }
 }
 
 /* Fighter size: one factor per fighter scales the drawing, hurtbox, reach and walking stride together */

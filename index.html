@@ -2268,7 +2268,7 @@ function buildMoves(ch){
        Uses the fighter's own uppercut clip when it has one (anim.upper); until then the crouch punch stands in. */
     if(ch.id!=='odraco'&&mv.cjab){ const CA=ch.anim||{}, fp=(ch.fist&&ch.fist.cpunch)||[B+40,0.6], ua=CA.upper?'upper':mv.cjab.anim;
       mv.upper=Object.assign(normal({kind:'cpunch',su:7,ac:6,re:24,dmg:72,x:B+18,w:92,y:H*0.35,h:H*0.95,level:'mid',hs:22,bs:16,push:3,heavy:true,cancel:['super'],trail:'punch'}),{anim:ua,upper:true,fistX:fp[0],fistY:H*0.95});
-      const h=mv.upper.hits[0]; h.launch={vx:2.4,vy:13.5}; h.upper=true; }
+      const h=mv.upper.hits[0]; h.launch={vx:0.6,vy:14}; h.upper=true; }
     if(ch.id==='odraco'&&mv.cjab&&mv.cjab.anim){ const u=mv.cjab, h=u.hits[0]; u.su=9; u.ac=5; u.re=16; u.total=30; h.from=10; h.to=14; h.dmg=70; h.kd=true; h.heavy=true; h.hs=19; h.bs=13; h.push=7; u.cancel=['super']; }   /* down+punch is his rising uppercut: slower than a crouch jab, launches */
     if(ch.anim.akick&&ch.hit&&ch.hit.akick){ const ha=ch.hit.akick;
       mv.akick=Object.assign(normal({kind:'akick',air:true,su:5,ac:12,re:4,dmg:74,x:ha[0],w:ha[1],y:H*ha[2],h:H*ha[3],level:'high',hs:19,bs:12,push:6,heavy:true,trail:'akick'}),{anim:'akick'}); }

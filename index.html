@@ -5638,7 +5638,7 @@ const startApp=data=>{ if(data&&typeof data==='object') Object.assign(settings,d
 if(hot&&hot.ready) hot.ready(startApp); else startApp((hot&&hot.data)||{});
 window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,perfWatch,AU,game,ROSTER,startMatch,AI,Human,show,goVS,sel,STAGES,step,render,get cam(){return cam;},get projs(){return projs;},get current(){return current;},cut,beatNow,settings,wantSong,s3dEnsure,get beatK(){return BEATK;},chorusNow,songPos,get surv(){return game.surv;},lockPick,chooseMode,CLIP,clipSave,redeemCode,stageList,EDITION,get EARNED(){return EARNED;},sel};
 </script>
-<!-- ===== 7PM CT drop: countdown screen; finishers stay locked until then ===== -->
+<!-- ===== 5PM CT Mon Dec 21 drop: countdown screen; finishers stay locked until then ===== -->
 <style>
 #drop{position:fixed;inset:0;z-index:9000;background:#020805;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:'Barlow Condensed',system-ui,sans-serif;color:#eafff0;transition:opacity .5s}
 #drop.hide{opacity:0;pointer-events:none}
@@ -5670,8 +5670,8 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
     <div id="dropTitle">SOMETHING NEW</div>
     <video id="dropVid" muted playsinline loop autoplay preload="auto"></video>
     <div id="dropClock"><div><b id="dH">00</b><span>HRS</span></div><div><b id="dM">00</b><span>MIN</span></div><div><b id="dS">00</b><span>SEC</span></div></div>
-    <div id="dropWhen">Drops tonight · 7:00 PM CT</div>
-        <div id="dropGate" style="display:none"><div id="dropGateT">NOT LIVE YET</div><div id="dropGateS">The update drops at 7:00 PM CT. Got an early access code?</div>
+    <div id="dropWhen">Drops Monday · 5:00 PM CT</div>
+        <div id="dropGate" style="display:none"><div id="dropGateT">NOT LIVE YET</div><div id="dropGateS">The update drops Monday at 5:00 PM CT. Got an early access code?</div>
       <form id="dropCode" autocomplete="off"><input id="dropCodeIn" placeholder="Enter code" maxlength="80" spellcheck="false" autocapitalize="off" autocorrect="off"><button type="submit">Enter</button></form>
       <div id="dropCodeMsg"></div><button id="dropWait" type="button">No code — I'll wait</button></div>
     <div id="dropBtns"><button id="dropShare">Share on X</button><button id="dropPlay" class="main">Play now</button></div>
@@ -5681,7 +5681,8 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
 <script>
 (()=>{
   const q=new URLSearchParams(location.search).get('drop');
-  let DROP_AT=Date.UTC(2026,11,21,1,0,0);            /* 7:00 PM Central, Dec 20 2026 */
+  let DROP_AT=Date.UTC(2026,11,21,23,0,0);           /* 5:00 PM Central, Mon Dec 21 2026 */
+  const dayWord=()=>{ try{ const f=d=>new Date(d).toLocaleDateString('en-US',{timeZone:'America/Chicago'}); const n=now(); return f(n)===f(DROP_AT)?'today':f(n+864e5)===f(DROP_AT)?'tomorrow':'Monday'; }catch(e){ return 'Monday'; } };
   let skew=0;                                        /* trust the server's clock over the visitor's */
   try{ fetch(location.pathname+'?clock='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>{ const d=Date.parse(r.headers.get('date')); if(d&&Math.abs(d-Date.now())>3000) skew=d-Date.now(); }).catch(()=>{}); }catch(e){}
   const prod=/^(www\.)?(iconfighters\.com|dripfighters\.com|dripfighters\.netlify\.app)$/.test(location.hostname);
@@ -5697,7 +5698,7 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   const v=$d('dropVid'); v.src='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/a787080c-61c5-4a32-980a-7a18a262eedb.mp4';
   try{ v.play().catch(()=>{}); }catch(e){}
   try{ const loc=new Date(DROP_AT).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short'});
-       if(!/C[SD]T|GMT-6|GMT-5/.test(loc)) $d('dropWhen').textContent='Drops tonight · 7:00 PM CT ('+loc+' your time)'; }catch(e){}
+       if(!/C[SD]T|GMT-6|GMT-5/.test(loc)) $d('dropWhen').textContent='Drops '+dayWord()+' · 5:00 PM CT ('+loc+' your time)'; else $d('dropWhen').textContent='Drops '+dayWord()+' · 5:00 PM CT'; $d('dropGateS').textContent='The update drops '+(dayWord()==='Monday'?'Monday':dayWord())+' at 5:00 PM CT. Got an early access code?'; }catch(e){}
   if(!pass) box.classList.remove('hide');
   /* code rain */
   const cv=$d('dropRain'), cx=cv.getContext('2d'); let cols=[], W=0, H=0, fs=16;
@@ -5712,7 +5713,7 @@ window.__df={NET,netHash,netSnap,netRestore,ensureFighter,PHONE,setQuality,qual,
   raf=requestAnimationFrame(rain);
   const title=$d('dropTitle'); const gl=setInterval(()=>{ if(box.classList.contains('hide')) return; title.classList.remove('gl'); void title.offsetWidth; title.classList.add('gl'); },2600);
   const pad=n=>String(n).padStart(2,'0');
-  const share=()=>{ const t=now()>=DROP_AT?"The IconFighters update is LIVE. 🟩 Play free: iconfighters.com @TreeLau815":"Something new drops on IconFighters tonight at 7PM CT. 🟩 iconfighters.com @TreeLau815";
+  const share=()=>{ const t=now()>=DROP_AT?"The IconFighters update is LIVE. 🟩 Play free: iconfighters.com @TreeLau815":"Something new drops on IconFighters "+dayWord()+" at 5PM CT. 🟩 iconfighters.com @TreeLau815";
     window.open('https://x.com/intent/post?text='+encodeURIComponent(t),'_blank','noopener'); };
   $d('dropShare').onclick=share;
   const close=()=>{ box.classList.add('hide'); try{ v.pause(); }catch(e){} cancelAnimationFrame(raf); raf=0; };

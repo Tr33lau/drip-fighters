@@ -3203,11 +3203,11 @@ function finAngel(F){ const d=F.def, W=F.att, A=W.ch.anim, bw=(W.ch.bw+d.ch.bw)/
   W.finGlitch=0; d.finGlitch=0;   /* TreeLau's glitch isn't hers */
   if(F.st==='flash'){ W.move=null; W.setState('idle'); W.vx=0; d.move=null;
     if(!finLen(W,'finPower')||!A.upper){ finLand(null); return; }   /* sheets didn't load: a plain finishing blow */
-    W.finHold=true; F.st='apower'; F.c=0; F.hold=0; camZoom(1.2,W,400,0.05); return; }
+    auraIm(); W.finHold=true; F.st='apower'; F.c=0; F.hold=0; camZoom(1.2,W,400,0.05); return; }
   if(d.state==='idle'||d.state==='walk'){ if(F.st!=='aup'&&F.st!=='aoff'){ d.vx=0; d.face=-W.face; } }
   if(F.st==='apower'){ const n=finLen(W,'finPower');
     if(F.c<n-1) F.c=Math.min(n-1,F.c+0.25);
-    if(!F.lit&&F.c>=A.finPowerLand){ F.lit=true; W.finAura=1; game.koFlash={c:F.F.c2,t:8}; sfx.superFlash(); game.shake=Math.max(game.shake,8); padRumble(0.7,160);
+    if(!F.lit&&F.c>=A.finPowerLand){ F.lit=true; W.finAura=1; W.finAuraT=game.tick; auraIm(); game.koFlash={c:F.F.c2,t:8}; sfx.superFlash(); game.shake=Math.max(game.shake,8); padRumble(0.7,160);
       KOFX.rings.push({x:W.x,y:W.y+10,R:220,t:0,d:0,max:18,c:F.F.c1});
       for(let i=0;i<26;i++) sparkle(W.x+rnd(-70,70),W.y+rnd(0,W.ch.h*0.55),i%2?F.F.c1:F.F.c2); }
     if(F.c>=n-1){ F.hold++; const k=6, q=(F.hold*0.2)%(2*k), j=q<=k?q:2*k-q; W.finAnim={g:'finPower',i:n-1-j};   /* holds her stance, wings out, flames flickering */
@@ -3553,8 +3553,17 @@ function drawSuperFX(c,f){
   if(m.fx==='charge'&&t<14){ const k=t/13; const hx=sx+f.face*(f.ch.bw*0.4+10), hy=sy-H*0.6; c.save(); c.globalCompositeOperation='lighter'; const g=c.createRadialGradient(hx,hy,0,hx,hy,30*k+6); g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(1,hexA(f.ch.color,0)); c.fillStyle=g; c.beginPath(); c.arc(hx,hy,30*k+6,0,6.283); c.fill(); c.restore(); }
 }
 /* Angel powered up: a cyan-pink glow round her, and (once the power-up clip is over) her wings on her back */
+/* her flame aura (Flash, generated on black, a 35-frame loop at 24 fps): drawn additively round her, so black adds nothing */
+const AURA={full:'51aa174b-5209-4f55-afa5-d107f2ba6dcd',phone:'88bdc06e-f387-4ecc-943f-8159b58c93ac',n:35,per:9,cw:209,chh:360,sx:211,sy:362};
+function auraIm(){ if(!AURA.im){ AURA.im=new Image(); AURA.im.crossOrigin='anonymous'; AURA.im.src=FV+(smallSheets()?AURA.phone:AURA.full)+'.webp'; } return AURA.im.complete&&AURA.im.naturalWidth?AURA.im:null; }
+function drawAura(c,f){ const im=auraIm(); if(!im) return; const r=im.naturalWidth/2040, t=game.tick, i=Math.floor(t*0.4)%AURA.n;
+  const age=t-(f.finAuraT||t), burst=age<18?1-age/18:0, H=(f.ch.drawH||f.ch.h)*(1.28+0.35*burst), W=H*AURA.cw/AURA.chh;
+  const x=f.x-cam.x-W/2, y=GROUND-f.y-H+H*0.06;
+  c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=Math.min(1,0.7+0.5*burst);
+  c.drawImage(im,(i%AURA.per)*AURA.sx*r,Math.floor(i/AURA.per)*AURA.sy*r,AURA.cw*r,AURA.chh*r,x,y,W,H); c.restore(); }
 function angelWing(){ if(!AWING.im){ AWING.im=new Image(); AWING.im.crossOrigin='anonymous'; AWING.im.src=AWING.src; } return AWING.im.complete&&AWING.im.naturalWidth?AWING.im:null; }
 function drawAngelAura(c,f,pose){ const A=f.ch.anim; if(!A) return; const t=game.tick, a=0.07+0.04*Math.sin(t*0.3);
+  drawAura(c,f);
   spriteOff(fDesc(f),f,pose,(t>>3)&1?'#5ef0ff':'#ff5ad8'); for(const [ox,oy] of [[-4,0],[4,0],[0,-4],[0,3]]) blitOff(c,f.x,f.y,a,'lighter',ox,oy);
   if(f.finAnim&&f.finAnim.g==='finPower') return;   /* the clip has her wings in it */
   const im=angelWing(); if(!im) return; const Hd=f.ch.drawH||f.ch.h, k=Hd/A.H0, ax=f.ch.ax??0.5;

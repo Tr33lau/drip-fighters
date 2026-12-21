@@ -3288,13 +3288,15 @@ function finSlamStep(){ const S=game.finSlam; if(!S) return; const d=S.d; S.t++;
     KOFX.rings.push({x:d.x,y:4,R:520,t:0,d:0,max:34,c:'#d8cfe6'}); game.finImpact={t:6,slam:true}; } }
 /* the stage turns into the code world behind the fighters while he works */
 function finLightTarget(){ const F=game.fin; if(!F) return 0;
-  if(F.st==='wait') return 0; if(F.st==='flash'||F.st==='power'||F.st==='dazed'||F.st==='tap'||F.st==='cut') return 1; if(F.st==='wall'||F.st==='drop') return 0; return 0.6; }
+  if(F.st==='wait') return 0; if(F.F.angel) return F.st==='apower'?(F.lit?0.8:0.3):F.st==='adash'?0.45:(F.st==='aup'||F.st==='aoff')?0.3:0;   /* Angel: the stage goes dark as she powers up */
+  if(F.st==='flash'||F.st==='power'||F.st==='dazed'||F.st==='tap'||F.st==='cut') return 1; if(F.st==='wall'||F.st==='drop') return 0; return 0.6; }
 function finWorld(c,sc){ const tg=finLightTarget(); let L=game.finLight||0; L+=(tg-L)*(tg>L?0.045:0.07); if(L<0.004&&tg===0) L=0; game.finLight=L;
   const D=game.finDrain, R=Math.max(L,D&&D.c?Math.max(0,0.22*(1-D.t/D.max)):0); if(R<=0) return; const col=(game.fin&&game.fin.F.c1)||'#3dff7a';
   c.save(); c.setTransform(sc,0,0,sc,0,0);
-  c.fillStyle=`rgba(0,9,3,${0.74*L})`; c.fillRect(0,0,VIEW_W,VIEW_H);   /* the stage's lights go down */
+  const cd=!game.fin||game.fin.F.code; c.fillStyle=cd?`rgba(0,9,3,${0.74*L})`:`rgba(6,2,14,${0.6*L})`; c.fillRect(0,0,VIEW_W,VIEW_H);   /* the stage's lights go down */
   const W=game.fin&&game.fin.att; if(W&&L>0.05){ const x=(W.x-cam.x-VIEW_W/2)*CAMZ.z+VIEW_W/2, y=VIEW_H*0.55;
     const g=c.createRadialGradient(x,y,10,x,y,VIEW_H*0.6); g.addColorStop(0,hexA(col,0.28*L)); g.addColorStop(1,hexA(col,0)); c.fillStyle=g; c.fillRect(0,0,VIEW_W,VIEW_H); }
+  if(!cd){ c.restore(); return; }   /* the falling code is TreeLau's */
   c.font='bold 14px monospace'; c.textAlign='center';
   for(const C of FIN_COLS){ const x=C.x*VIEW_W+6, y0=((game.tick*C.sp*3+C.o*24)%(VIEW_H+300))-150;
     for(let j=0;j<C.n;j++){ const al=(1-j/C.n)*R*0.75; c.fillStyle=j===0?`rgba(220,255,230,${al})`:hexA(col,al*0.8); c.fillText(String.fromCharCode(48+((C.o*7+j*13+(game.tick>>2))%42)),x,y0-j*16); } }
@@ -3551,7 +3553,7 @@ function drawSuperFX(c,f){
 }
 /* Angel powered up: a cyan-pink glow round her, and (once the power-up clip is over) her wings on her back */
 function angelWing(){ if(!AWING.im){ AWING.im=new Image(); AWING.im.crossOrigin='anonymous'; AWING.im.src=AWING.src; } return AWING.im.complete&&AWING.im.naturalWidth?AWING.im:null; }
-function drawAngelAura(c,f,pose){ const A=f.ch.anim; if(!A) return; const t=game.tick, a=0.2+0.08*Math.sin(t*0.3);
+function drawAngelAura(c,f,pose){ const A=f.ch.anim; if(!A) return; const t=game.tick, a=0.07+0.04*Math.sin(t*0.3);
   spriteOff(fDesc(f),f,pose,(t>>3)&1?'#5ef0ff':'#ff5ad8'); for(const [ox,oy] of [[-4,0],[4,0],[0,-4],[0,3]]) blitOff(c,f.x,f.y,a,'lighter',ox,oy);
   if(f.finAnim&&f.finAnim.g==='finPower') return;   /* the clip has her wings in it */
   const im=angelWing(); if(!im) return; const Hd=f.ch.drawH||f.ch.h, k=Hd/A.H0, ax=f.ch.ax??0.5;

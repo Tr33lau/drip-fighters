@@ -5101,6 +5101,8 @@ function bindUI(){
   for(const ev of ['gesturestart','gesturechange','gestureend']) document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
   document.addEventListener('touchmove',e=>{ if(e.touches.length>1||(e.scale&&e.scale!==1)) e.preventDefault(); },{passive:false});
   document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+  /* in a fight, touches on the stick, the buttons and the arena are only ever game input: Safari gets no tap, double tap or pinch from them at all (the buttons still work: they listen to pointer events, which come first) */
+  for(const id of ['pad','cv','cv3d']){ const el=document.getElementById(id); if(el) for(const ev of ['touchstart','touchmove','touchend']) el.addEventListener(ev,e=>{ if(e.cancelable) e.preventDefault(); },{passive:false}); }
   /* a fast second tap: cancel the zoom it would start, but still press what was tapped */
   { let lastT=0; document.addEventListener('touchend',e=>{ const n=Date.now(), el=e.target;
       if(n-lastT<350&&e.changedTouches.length===1&&!(el&&el.closest&&el.closest('input,textarea,select'))){ e.preventDefault(); if(el&&el.click&&el.closest&&el.closest('button,a,[onclick],.btn,.menuItem,[role=button]')) el.click(); }

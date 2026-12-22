@@ -3081,14 +3081,20 @@ const FIN_CINE={
 const FIN_CUTS={fresh:{angel:{src:FV+'bc3d1d73-9502-461e-acb8-799447adcd35.mp4',snd:true,len:12.1,end:10.45,hits:[2.65,3.2,3.5,4.2,4.9,6.2],big:9.05,out:'wall'},
   boss:{src:FV+'d5f4069f-29d5-4320-8f68-84bc360db57e.mp4',snd:true,len:10.6,end:9.1,hits:[3.5,3.75,4.05,4.45,4.85,6.2],big:7.72,out:'wall'}}};   /* CEO: pixel reform + his own Seedance 2.6 combo from his dazed still + palm blast */
 const FINISHERS={fresh:{power:'finPower',tap:'finTap',combo:'finCombo',kick:'finKick',win:'finWin',tag:'CONNECTION TERMINATED',name:'HACKED',c1:'#3dff7a',c2:'#0a6a2c',code:true},
-  angel:{power:'finPower',tag:'GAME OVER',name:'ASCENSION',c1:'#5ef0ff',c2:'#ff5ad8',angel:true,
-    cut:{src:FV+'c3d9c61d-dd65-4722-8f0f-fa0b358f5a95.mp4',snd:true,len:6.17,hits:[],big:4.87}}};   /* Angel: stomp, dash, uppercut straight up out of the screen; then her cutscene, seen through the foe's eyes (so it fits anyone): out the top of an arcade cabinet, she smashes out of its screen and punches him back in; he crashes down on the real stage */
+  angel:{power:'finPower',tag:'GAME OVER',name:'ASCENSION',c1:'#5ef0ff',c2:'#ff5ad8',film:'angel',
+    cut:{src:FV+'c3d9c61d-dd65-4722-8f0f-fa0b358f5a95.mp4',snd:true,len:6.17,hits:[],big:4.87}},
+  draco:{tag:'GAME OVER',name:'CRANK',c1:'#ff4a36',c2:'#ffc24a',film:'draco'}};   /* Angel: stomp, dash, uppercut straight up out of the screen; then her cutscene, seen through the foe's eyes (so it fits anyone): out the top of an arcade cabinet, she smashes out of its screen and punches him back in; he crashes down on the real stage */
 /* Angel's finisher is one film laid over the LIVE fight. Every frame of the mp4 holds two pictures: the bottom half says how much of the
    real game shows through (white = all of it), the top half is what gets added on top (her, the smoke, the arcade cabinet). So the stage,
    the opponent, the health bars and the picture on the cabinet's screen are always whatever fight is really going on.
    Numbers are film frames at 30 a second. path = her shadow on the stage [x in 0-960, height]. */
-const AFILM={snd:FV+'068815ae-d8fa-49d4-9e35-45067746f17a.mp3',sndEnd:13.83,sndPress:15,src:FV+'a0790cf5-c93e-44b6-98a5-5f4cf41a6968.mp4',fps:30,land:21,close:42,back:82,hit:104,wings:127,cab:147,roof:189,bang:237,punch:245,cab2:258,down:277,slam:311,crash:311,end:367,
-  path:[[290,0],[290,0],[290,0],[290,0],[290,0],[284,0],[300,0],[319,0],[341,0],[363,0],[386,0],[410,0],[434,0],[459,0],[484,0],[510,0],[536,0],[536,0],[541,0],[554,0],[574,0],[586,10],[592,39],[597,63],[599,78],[600,88],[600,94],[601,98],[602,100],[602,101],[602,102],[602,103],[602,104],[602,105],[612,106],[612,107],[612,108],[612,109],[612,110],[612,111],[612,112],[612,113],[612,114],[612,115],[612,116],[612,117],[612,118],[612,119],[612,120],[612,121],[612,122],[612,123],[612,124],[612,125],[612,126],[612,127],[612,128],[612,129],[612,130],[612,131],[612,132],[612,133],[612,134],[612,135],[612,136]]};
+const FILMS={angel:{snd:FV+'068815ae-d8fa-49d4-9e35-45067746f17a.mp3',sndEnd:13.83,sndPress:15,src:FV+'a0790cf5-c93e-44b6-98a5-5f4cf41a6968.mp4',fps:30,land:21,close:42,back:82,hit:104,wings:127,cab:147,roof:189,bang:237,punch:245,cab2:258,down:277,slam:311,crash:311,end:367,
+  path:[[290,0],[290,0],[290,0],[290,0],[290,0],[284,0],[300,0],[319,0],[341,0],[363,0],[386,0],[410,0],[434,0],[459,0],[484,0],[510,0],[536,0],[536,0],[541,0],[554,0],[574,0],[586,10],[592,39],[597,63],[599,78],[600,88],[600,94],[601,98],[602,100],[602,101],[602,102],[602,103],[602,104],[602,105],[612,106],[612,107],[612,108],[612,109],[612,110],[612,111],[612,112],[612,113],[612,114],[612,115],[612,116],[612,117],[612,118],[612,119],[612,120],[612,121],[612,122],[612,123],[612,124],[612,125],[612,126],[612,127],[612,128],[612,129],[612,130],[612,131],[612,132],[612,133],[612,134],[612,135],[612,136]]}};
+/* Draco, "CRANK": the same kind of film, 24 frames a second. His stance melts into the dance; the toe tap sets off the smoke (land); he fixes his shades
+   (close); then every toe tap (hits) sends a shock along the floor into the opponent, and the last one (launch) sends him out through the top of the game.
+   path = where he is on the stage, 0-960. Still to come: the flight, the lasers. For now the opponent just drops back down (crash). */
+FILMS.draco={id:'draco',src:FV+'548f09f2-32a7-4832-87b9-f75fdbcbca12.mp4',fps:24,cab:1e9,roof:1e9,bang:1e9,punch:1e9,cab2:1e9,down:1e9,slam:1e9,land:31,close:38,back:63,hits:[71,81,91,101,111,120],launch:131,brk:138,fade:147,crash:165,end:187,path:[283,284,285,286,288,225,225,226,226,227,228,231,233,234,235,235,235,235,235,236,239,243,247,256,257,258,259,259,257,256,256,256,256,255,254,251,250,249,247,247,248,249,250,250,250,250,250,249,248,247,247,249,254,261,265,268,271,274,278,281,291,296,305,307,310,314,320,325,330,330,328,327,327,327,327,327,328,327,327,329,331,333,334,334,335,336]};
+let AFILM=FILMS.angel; const filmUse=id=>{ if(FILMS[id]) AFILM=FILMS[id]; };
 const FIN_WIN=180, FIN_IDLE={l:0,r:0,u:0,d:0,p:0,k:0,s:0,x:0,pp:0,pk:0,ps:0,px:0};
 const FIN_R=0.3, FIN_CR=0.4;   /* side moves: 12 fps clip frames a little faster than real time · cinematics: 24 fps, real time */
 const FIN_TAP=[0,1,2,3,4,5,6,7,8,9,10,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48], FIN_TAP_HIT=7;
@@ -3103,7 +3109,7 @@ function finStart(def,att){
   game.shake=10; game.hype=1; game.koFlash={c:'#ffffff',t:10}; sfx.ko(); voice(def,'hit',true);
   camZoom(1.25,def,200,0.12);
   announce('FINISH IT!',{c1:'#fff',c2:game.fin.F.c1,c3:game.fin.F.c2,max:120,img:'finish'});
-  ann('finish_it','Finish it!'); { const C=(FIN_CUTS[att.ch.id]||{})[def.ch.id]||game.fin.F.cut; if(att.ch.id==='fresh') codeSndLoad(); if(att.ch.id==='angel') filmPreload(); else if(C) finPreload(C.src); }
+  ann('finish_it','Finish it!'); { const C=(FIN_CUTS[att.ch.id]||{})[def.ch.id]||game.fin.F.cut; if(att.ch.id==='fresh') codeSndLoad(); if(game.fin.F.film){ filmUse(game.fin.F.film); filmPreload(); } else if(C) finPreload(C.src); }
 }
 /* plays one finisher clip over the fight; the fight is frozen underneath until it ends */
 /* the clip's sound goes through the game's mixer (master volume, mute, saved clips) */
@@ -3130,11 +3136,11 @@ function finStep(a,b,ia,ib){
   if(F.st==='wait'){
     const wi=W===a?ia:ib, human=W.ctrl instanceof Human;
     const press=human?(wi.px||wi.ps||(wi.pp&&wi.pk)):F.t===80;
-    if(press&&F.t>10){ F.st='flash'; if(!(F.F.angel?filmSndPress():F.F.code&&codePress())) sfx.superFlash(); padRumble(0.8,200); game.hype=1; duckSong(true); W.finGlitch=18; d.finGlitch=18;   /* both glitch together */
+    if(press&&F.t>10){ F.st='flash'; if(!(F.F.film?filmSndPress():F.F.code&&codePress())) sfx.superFlash(); padRumble(0.8,200); game.hype=1; duckSong(true); W.finGlitch=18; d.finGlitch=18;   /* both glitch together */
       for(let i=0;i<26;i++) sparkle(W.x+rnd(-70,70),W.y+rnd(10,W.ch.h),i%2?F.F.c1:'#ffffff'); }
     else { if(d.state==='idle') d.vx=0; if(F.t>=FIN_WIN) finCancel(); return; }
   }
-  if(F.F.angel&&/^(flash|fhop|film|apower|adash|aup|aoff)$/.test(F.st)) return finAngel(F);
+  if(F.F.film&&/^(flash|fhop|film|apower|adash|aup|aoff)$/.test(F.st)) return finAngel(F);
   const bw=(W.ch.bw+d.ch.bw)/2, chest=d.y+d.ch.h*0.62;
   if(d.finGlitch>0) d.finGlitch--; if(W.finGlitch>0) W.finGlitch--;
   if(F.st==='power'&&!F.dz){ d.finAnim=null; d.finDaze=false; if(d.state==='idle') d.vx=0; }   /* still getting up / in his stance */
@@ -3205,33 +3211,33 @@ function finStep(a,b,ia,ib){
 }
 /* Angel's finisher: she stomps and powers up where she stands (the foe gets back up into his stance, not dazed), wings out she dashes in,
    uppercuts him straight up out of the top of the screen, then he comes crashing back down (the arcade scene goes here later) */
-let FILMURL=null, FILMGET=false, FILMSND=null, FILMSGET=false;
+/* each film keeps its own loaded picture (url) and sound (buf) */
 /* her finisher's own soundtrack: one mixed track made for the film. The stage song stops for it, and it is kept in step with the picture */
-function filmSndLoad(){ const c=AU.ctx; if(!c||FILMSND||FILMSGET) return; FILMSGET=true;
-  fetch(AFILM.snd,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(ab=>new Promise((res,rej)=>{ const p=c.decodeAudioData(ab,res,rej); if(p&&p.catch) p.catch(rej); })).then(b=>{ FILMSND=b; }).catch(()=>{ FILMSGET=false; }); }
+function filmSndLoad(){ const c=AU.ctx, M=AFILM; if(!c||!M.snd||M.buf||M.sget) return; M.sget=true;
+  fetch(M.snd,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(ab=>new Promise((res,rej)=>{ const p=c.decodeAudioData(ab,res,rej); if(p&&p.catch) p.catch(rej); })).then(b=>{ M.buf=b; }).catch(()=>{ M.sget=false; }); }
 function filmSndStop(F){ const n=F&&F.sn; if(!n) return; F.sn=null; try{ const t=AU.ctx.currentTime; n.g.gain.setTargetAtTime(0,t,0.015); n.s.stop(t+0.1); }catch(e){} }
 function filmSndSync(F,v){ const c=AU.ctx; if(!F.snd||!c||v.paused||v.currentTime<=0) return; const at=v.currentTime;
   if(F.sn){ if(Math.abs((c.currentTime-F.sn.t0)-at)<0.13) return; filmSndStop(F); }   /* the picture fell behind or skipped: go to where it is */
-  if(at>=AFILM.sndEnd-0.1) return; const s=c.createBufferSource(), g=c.createGain(), t=c.currentTime; s.buffer=FILMSND; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.8,t+0.012); s.connect(g); g.connect(AU.comp); s.start(t,at,AFILM.sndEnd-at); F.sn={s,g,t0:t-at}; }
+  if(at>=AFILM.sndEnd-0.1) return; const s=c.createBufferSource(), g=c.createGain(), t=c.currentTime; s.buffer=AFILM.buf; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.8,t+0.012); s.connect(g); g.connect(AU.comp); s.start(t,at,AFILM.sndEnd-at); F.sn={s,g,t0:t-at}; }
 /* TreeLau's press: a bass hit and a glitch surge as he starts hacking the stage */
 const CODE_PRESS='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261222_155055_56489ba7-c58e-4691-851a-4009f6c85a57.mp3'; let CODESND=null, CODEGET=false;
 function codeSndLoad(){ const c=AU.ctx; if(!c||CODESND||CODEGET) return; CODEGET=true; fetch(CODE_PRESS,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(ab=>new Promise((res,rej)=>{ const p=c.decodeAudioData(ab,res,rej); if(p&&p.catch) p.catch(rej); })).then(b=>{ CODESND=b; }).catch(()=>{ CODEGET=false; }); }
 function codePress(){ const c=AU.ctx; if(!c||!CODESND||!settings.sound) return false; const s=c.createBufferSource(), g=c.createGain(), t=c.currentTime; s.buffer=CODESND; g.gain.setValueAtTime(0.75,t); g.gain.setValueAtTime(0.75,t+1.1); g.gain.linearRampToValueAtTime(0,t+1.35); s.connect(g); g.connect(AU.comp); s.start(t,0,1.4); return true; }
 /* pressing Super: a deep hit from the same soundtrack (kept after its end) instead of the plain chime */
-function filmSndPress(){ const c=AU.ctx; if(!c||!FILMSND||!settings.sound) return false; const s=c.createBufferSource(), g=c.createGain(); s.buffer=FILMSND; g.gain.value=0.8; s.connect(g); g.connect(AU.comp); s.start(c.currentTime,AFILM.sndPress,1.1); return true; }
+function filmSndPress(){ const c=AU.ctx; if(!c||!AFILM.buf||!settings.sound) return false; const s=c.createBufferSource(), g=c.createGain(); s.buffer=AFILM.buf; g.gain.value=0.8; s.connect(g); g.connect(AU.comp); s.start(c.currentTime,AFILM.sndPress,1.1); return true; }
 const FILMQUIET=new Proxy({},{get:()=>()=>{}});
-const filmSrcOK=v=>{ const u=v.getAttribute('src'); return !!u&&(u===FILMURL||u===AFILM.src); };
-function filmPreload(){ filmSndLoad(); const v=$('finVid'), put=u=>{ if(v.getAttribute('src')!==u){ v.src=u; v.load(); } }; if(FILMURL) return put(FILMURL); put(AFILM.src); if(FILMGET) return; FILMGET=true;
-  fetch(AFILM.src,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(b=>{ FILMURL=URL.createObjectURL(new Blob([b],{type:'video/mp4'})); if(!game.finFilm&&v.getAttribute('src')===AFILM.src) put(FILMURL); }).catch(()=>{ FILMGET=false; }); }
+const filmSrcOK=v=>{ const u=v.getAttribute('src'); return !!u&&(u===AFILM.url||u===AFILM.src); };
+function filmPreload(){ filmSndLoad(); const M=AFILM, v=$('finVid'), put=u=>{ if(v.getAttribute('src')!==u){ v.src=u; v.load(); } }; if(M.url) return put(M.url); put(M.src); if(M.get) return; M.get=true;
+  fetch(M.src,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(b=>{ M.url=URL.createObjectURL(new Blob([b],{type:'video/mp4'})); if(!game.finFilm&&v.getAttribute('src')===M.src) put(M.url); }).catch(()=>{ M.get=false; }); }
 const filmFr=()=>{ const v=$('finVid'); return v.currentTime*AFILM.fps; };
 const filmPart=fr=>{ const M=AFILM; return fr<M.close?'stage':fr<M.back?'close':fr<M.cab?'stage':fr<M.roof?'cab':fr<M.cab2?'roof':fr<M.down?'cab':fr<M.slam?'fall':'stage'; };
 /* Her rush in the film always covers the same ground (380), so that gap has to be there for real: close up, her stomp blows him back to it;
    with a wall behind him she hops back first; from far away she dashes in first. Nobody jumps to a new spot. */
 function filmPlace(F){ const W=F.att, d=F.def, f=Math.sign(d.x-W.x)||W.face, lo=165, hi=STAGE_W-165; W.face=f; let dx=Math.abs(d.x-W.x)>=380?d.x:W.x+f*380; dx=clamp(dx,lo,hi); F.dx=dx; F.wx=dx-f*380; F.m=dx-f*190;
   const D=Math.abs(F.wx-W.x); W.finHold=true; W.vx=0; F.hx=W.x; if(D<12){ filmStart(F); return; }
-  F.st='fhop'; F.ht=0; F.hn=Math.round(clamp(D/20,8,20)); F.hg=(F.wx-W.x)*f>0?'dashF':'dashB'; CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; game.ann=null; if(!FILMSND) sfx.swish(); }
+  F.st='fhop'; F.ht=0; F.hn=Math.round(clamp(D/20,8,20)); F.hg=(F.wx-W.x)*f>0?'dashF':'dashB'; CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; game.ann=null; if(!AFILM.buf) sfx.swish(); }
 function filmStart(F){ const W=F.att, d=F.def, v=$('finVid'); F.st='film'; F.t0=performance.now(); F.cue=0; F.set=false; F.hit=false; W.finHold=true; W.finHide=true; W.vx=0; W.ghosts.length=0;
-  game.ann=null; game.finFilm=F; F.snd=!!(FILMSND&&AU.ctx); if(F.snd){ songPause(); game.songFilm=F; } CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; v.muted=true; try{ v.currentTime=0; }catch(e){} const p=v.play(); if(p&&p.catch) p.catch(()=>{ F.dead=true; }); }
+  game.ann=null; game.finFilm=F; F.snd=!!(AFILM.buf&&AU.ctx); if(F.snd){ songPause(); game.songFilm=F; } CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; v.muted=true; try{ v.currentTime=0; }catch(e){} const p=v.play(); if(p&&p.catch) p.catch(()=>{ F.dead=true; }); }
 function filmEnd(F){ const W=F.att, d=F.def; W.finHide=d.finHide=false; W.finSh=null; W.finHold=false; game.finFilm=null; game.camLock=null; try{ $('finVid').pause(); }catch(e){} }
 const FILM_CUES=sfx=>{ const M=AFILM, boom=(sh,r)=>{ game.shake=Math.max(game.shake,sh); padRumble(r,150); }; return [
   [M.land,()=>{ sfx.superFlash(); sfx.thud(true); boom(12,0.8); }],[M.close,()=>sfx.whoosh(true)],[M.close+14,()=>sfx.shoot('halo')],
@@ -3246,16 +3252,17 @@ const FILM_CUES=sfx=>{ const M=AFILM, boom=(sh,r)=>{ game.shake=Math.max(game.sh
     [M.crash,F=>{ F.hits++; F.att.comboShow=F.hits; F.att.comboT=150; sfx.superFlash(); sfx.hit(true,true,false,true); sfx.ko(); boom(26,1); for(let i=0;i<6;i++) dust(F.wx+rnd(-60,60),0,i%2?1:-1); KOFX.rings.push({x:F.wx,y:4,R:520,t:0,d:0,max:32,c:F.F.c1},{x:F.wx,y:4,R:340,t:0,d:4,max:28,c:F.F.c2});
     announce(F.F.tag,{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:130,size:0.5}); ann('ko','K.O.'); }],[M.crash+30,()=>sfx.shoot('halo')]]; };
 /* the film ends with her in her stance and him on the floor: the knockout is already over, straight on to her win */
-function filmKO(F){ const W=F.att, d=F.def; duckSong(false); songHack(0); game.fin=null; game.finCine=null; game.finDone=true; game.slow=null; d.hp=0; d.move=null; W.finAnim=null; W.x=F.wx; W.blend=null; W.animKey=undefined;
+function filmKO(F){ const W=F.att, d=F.def; duckSong(false); songHack(0); game.fin=null; game.finCine=null; game.finDone=true; game.slow=null; d.hp=0; d.move=null; W.finAnim=null; W.x=AFILM.id==='draco'?filmExit(F):F.wx; W.blend=null; W.animKey=undefined;
   d.setState('ko'); d.finHold=false; d.finGlitch=0; d.finFade=0; d.x=F.dx; d.y=0; d.vx=d.vy=0; d.koLanded=true; d.koLandT=-999; d.finAnim=d.ch.anim&&d.ch.anim.finCrash?{g:'finCrash',t0:game.tick-999,rate:0.2,from:4,hold:true}:null;
   game.koFinal=true; game.phase='ko'; game.pt=88; game.koVictim=d; game.winner=W; game.stop=0; game.hype=1; }
 /* runs every tick while the film plays: keeps the real fighters where the film needs them */
-function filmStep(F){ const W=F.att, d=F.def, M=AFILM, v=$('finVid'), fr=filmFr(); F.cues=F.cues||FILM_CUES(F.snd?FILMQUIET:sfx); filmSndSync(F,v);
+function filmStep(F){ const W=F.att, d=F.def, M=AFILM, v=$('finVid'), fr=filmFr(); F.cues=F.cues||(M.id==='draco'?DRACO_CUES:FILM_CUES)(F.snd?FILMQUIET:sfx); filmSndSync(F,v);
   if(F.dead&&!F.hit&&fr<2){ filmSndStop(F); filmEnd(F); F.noFilm=true; F.st='flash'; if(F.F.cut) finPreload(F.F.cut.src); return; }
   if(v.ended||fr>=M.end-0.5||performance.now()-F.t0>(M.end/M.fps+8)*1000){ filmEnd(F); filmKO(F); return; }
   if(v.paused&&!game.paused){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }
   W.move=null; if(W.state!=='idle') W.setState('idle'); W.vx=0; W.y=0;
-  W.x=F.wx; const camT=clamp(F.m-VIEW_W/2,0,STAGE_W-VIEW_W);
+  if(M.id==='draco') W.finHide=fr>=4&&fr<M.fade+1;   /* his stance and the dance melt into each other at both ends */
+  W.x=M.id==='draco'&&fr>=M.fade?filmExit(F):F.wx; const camT=clamp(F.m-VIEW_W/2,0,STAGE_W-VIEW_W);
   if(!F.set&&fr>=M.close){ F.set=true; d.move=null; d.setState('idle'); d.finAnim=null; d.y=0; d.vx=d.vy=0; d.finHold=true; d.blend=null; d.animKey=undefined; d.face=-W.face; KOFX.rings.length=0; }   /* back on his feet, behind the close-up */
   if(F.set){ game.camLock=camT; cam.x=camT; if(!F.hit){ d.x=F.dx; if(d.state!=='idle') d.setState('idle'); } }
   else { game.camLock=cam.x+(camT-cam.x)*0.12;
@@ -3263,6 +3270,7 @@ function filmStep(F){ const W=F.att, d=F.def, M=AFILM, v=$('finVid'), fr=filmFr(
       const q=clamp((fr-M.land)/15,0,1), e=1-(1-q)*(1-q)*(1-q); d.vx=0; if((F.dx-F.px)*W.face>0) d.x=F.px+(F.dx-F.px)*e; if(q<0.8&&Math.abs(F.dx-F.px)>30&&d.y<=1&&game.tick%5===0) dust(d.x,4,W.face); }
     else if(d.state==='idle'||d.state==='walk') d.vx=0;
     if(d.state==='idle'||d.state==='walk') d.face=-W.face; }
+  if(M.id==='draco') return dracoStep(F,fr);
   d.finHide=(fr>=M.close&&fr<M.back)||(fr>=M.down&&fr<M.slam);
   if(fr>=M.down){ const A=d.ch.anim||{}, cr=!!A.finCrash, b=clamp((fr-M.slam)/10,0,1);   /* the fall itself is drawn by filmFall; both hit the ground on the same frame, and he bounces once */
     F.hit=true; d.finHold=true; d.vx=d.vy=0; d.x=F.dx; d.face=-W.face; if(d.state!=='idle') d.setState('idle'); d.blend=null; d.animKey=undefined; W.finSh=fr<M.slam?null:[F.wx,0];
@@ -3272,6 +3280,27 @@ function filmStep(F){ const W=F.att, d=F.def, M=AFILM, v=$('finVid'), fr=filmFr(
   while(F.cue<F.cues.length&&fr>=F.cues[F.cue][0]) F.cues[F.cue++][1](F);
   if(F.hit){ d.x=F.dx; d.vx=0; if(d.y>VIEW_H+250||fr>=M.cab){ d.finHold=true; d.y=VIEW_H+400; d.vy=0; } else { d.vy=Math.max(d.vy,20); if(game.tick%2) sparkle(d.x+rnd(-20,20),d.y+rnd(0,d.ch.h*0.4),game.tick%4?F.F.c1:F.F.c2); } }
 }
+/* Draco: the toe taps. Each tap runs along the floor and hits two film frames later; the last one throws the opponent out through the top of the game */
+const filmExit=F=>clamp(F.wx+F.att.face*(AFILM.path[AFILM.fade-AFILM.back]-290),40,STAGE_W-40);
+const DRACO_CUES=sfx=>{ const M=AFILM, boom=(sh,r)=>{ game.shake=Math.max(game.shake,sh); padRumble(r,150); };
+  const tap=(h,i)=>[[h,()=>{ sfx.thud(false); boom(4,0.3); }],[h+2,F=>{ const d=F.def, x=d.x; d.finHold=false; finHit(F,i%2===1,d.x-d.face*-6,d.y+d.ch.h*(i%2?0.72:0.4),i%2===0); d.finGlitch=0; d.x=x; d.stun=d.stunMax=30; }]];
+  return [[6,()=>sfx.swish(0.7)],[22,()=>sfx.swish(0.5)],[M.land,()=>{ sfx.superFlash(); sfx.thud(true); sfx.shoot('boom'); boom(14,0.9); }],[M.close,()=>sfx.whoosh(true)],[M.close+10,()=>sfx.shoot('halo')],[M.back,()=>sfx.whoosh(true)],
+    ...M.hits.flatMap(tap),[M.launch,()=>{ sfx.thud(true); sfx.shoot('boom'); boom(16,0.9); }],
+    [M.launch+1,F=>{ const d=F.def, W=F.att; F.hit=true; F.hits++; W.comboShow=F.hits; W.comboT=110; d.flash=5; voice(d,'hit',true); sfx.hit(true,true,false,true); boom(22,1);
+      hitSpark(d.x,d.y+d.ch.h*0.3,true,F.F.c1); KOFX.rings.push({x:d.x,y:d.ch.h*0.4,R:300,t:0,d:0,max:22,c:F.F.c1},{x:d.x,y:d.ch.h*0.4,R:180,t:0,d:4,max:18,c:F.F.c2});
+      d.finHold=false; d.finAnim=null; d.y=Math.max(d.y,6); d.setState('air'); d.vy=26; d.airVy0=26; d.vx=0; d.launchFx=true; d.juggle=9; }],
+    [M.brk,F=>{ sfx.shoot('boom'); sfx.hit(true,false,false,true); boom(24,1); voice(F.def,'hit',true); }],[M.brk+8,()=>sfx.thud(false)],[M.crash-9,()=>sfx.whoosh(true)],
+    [M.crash,F=>{ const d=F.def; F.hits++; F.att.comboShow=F.hits; F.att.comboT=150; sfx.superFlash(); sfx.hit(true,true,false,true); sfx.thud(true); sfx.ko(); boom(26,1); for(let i=0;i<6;i++) dust(d.x+rnd(-60,60),0,i%2?1:-1);
+      KOFX.rings.push({x:d.x,y:4,R:520,t:0,d:0,max:32,c:F.F.c1},{x:d.x,y:4,R:340,t:0,d:4,max:28,c:F.F.c2}); d.vKoDur=voice(d,'ko',true)||0; announce(F.F.tag,{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:130,size:0.5}); ann('ko','K.O.'); }]]; };
+function dracoStep(F,fr){ const W=F.att, d=F.def, M=AFILM, A=d.ch.anim||{};
+  d.finHide=fr>=M.close&&fr<M.back; const p=M.path[clamp(Math.floor(fr-M.back),0,M.path.length-1)]; W.finSh=[fr<M.back?F.wx:F.wx+W.face*(p-290),0];
+  while(F.cue<F.cues.length&&fr>=F.cues[F.cue][0]) F.cues[F.cue++][1](F);
+  if(F.set&&!F.hit){ d.x=F.dx; d.vx=0; d.face=-W.face; }
+  if(!F.hit) return;
+  d.x=F.dx; const j=fr-M.crash;
+  if(j<-9){ if(d.y>VIEW_H+250||F.up){ F.up=true; d.finHold=true; d.y=VIEW_H+400; d.vy=0; } else { d.vx=0; d.vy=Math.max(d.vy,20); if(game.tick%2) sparkle(d.x+rnd(-20,20),d.y+rnd(0,d.ch.h*0.4),game.tick%4?F.F.c1:F.F.c2); } return; }
+  const q=clamp((j+9)/9,0,1), b=clamp(j/9,0,1); d.finHold=true; d.vx=d.vy=0; d.face=-W.face; if(d.state!=='idle') d.setState('idle'); d.blend=null; d.animKey=undefined;   /* back down through the hole, one bounce */
+  d.y=q<1?(VIEW_H+120)*(1-q*q):b>0&&b<1?30*Math.sin(Math.PI*b):0; d.finAnim=A.finCrash?{g:'finCrash',i:q<1?Math.min(3,q*4):4+Math.max(0,j)*0.5}:{g:'kdDown',i:Math.max(0,j)*2.5}; }
 let FSCR=null, FBLR=null, FVC=null, FPX=null;
 /* iPhones hand back solid black when a piece of a video is drawn straight onto the fight (it blacked out the whole stage), so each frame is
    first copied whole onto a plain canvas and both halves are taken from that copy. If the lower half still reads black at the start, where it
@@ -3310,9 +3339,9 @@ function filmFall(c,F,fr,snap){ const M=AFILM, d=F.def, j=fr-M.down, L=M.slam-M.
   c.save(); c.globalCompositeOperation='lighter'; for(let i=0;i<9;i++){ const x=d.x-cam.x+((i*53)%170-85), t=((j*0.13+i*0.37)%1), y0=y+30-t*260, g=c.createLinearGradient(0,y0-90,0,y0); g.addColorStop(0,'rgba(160,225,255,0)'); g.addColorStop(1,`rgba(200,240,255,${0.5*(1-t)*(1-e)})`); c.fillStyle=g; c.fillRect(x,y0-90,2,90); } c.restore(); }
 /* draws one frame of the film over the fight that has just been drawn */
 function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readyState<2||!v.videoWidth) return; if(game.paused&&!v.paused){ v.pause(); filmSndStop(F); }
-  const fr=filmFr(), part=filmPart(fr), W=F.att, src=filmFrame(F,v,fr), vw=src.width, vh=src.height/2, k=part==='stage'||part==='fall'?1:Math.max(1,VIEW_W/960), mir=W.face<0&&(part==='stage'||part==='close'||part==='fall'), kw=960*k, kh=540*k, oy=part==='roof'?0:(VIEW_H-kh)/2; let ox=(VIEW_W-kw)/2;
+  const fr=filmFr(), part=filmPart(fr), W=F.att, src=filmFrame(F,v,fr), vw=src.width, vh=src.height/2, k=part==='stage'||part==='fall'?1:Math.max(1,VIEW_W/960), mir=W.face<0&&(part==='stage'||(part==='close'&&M.id!=='draco')||part==='fall'), kw=960*k, kh=540*k, oy=part==='roof'?0:(VIEW_H-kh)/2; let ox=(VIEW_W-kw)/2;
   const px=cv.width/VIEW_W, snapx=q=>Math.round(q*px)/px, live=part==='stage'||part==='fall';
-  if(live){ const sx=W.x-cam.x; ox=snapx((mir?VIEW_W-sx:sx)-290); }
+  if(live){ const sx=F.wx-cam.x; ox=snapx((mir?VIEW_W-sx:sx)-290); }
   if(part==='roof'&&VIEW_W<800) ox-=(800-VIEW_W)*0.3;   /* upright phones: the picture is cropped, so it is centered on the hole */
   if(part==='close'){ if(!F.blr){ F.blr=true; if(!FBLR){ FBLR=document.createElement('canvas'); FBLR.width=40; FBLR.height=24; } const b=FBLR.getContext('2d'); b.imageSmoothingQuality='high'; b.drawImage(cv,cv.width*0.1,cv.height*0.2,cv.width*0.55,cv.height*0.5,0,0,40,24); } c.drawImage(FBLR,1,1,38,22,0,0,VIEW_W,VIEW_H); }
   if(part==='fall') filmFall(c,F,fr,snap);
@@ -3438,7 +3467,7 @@ function finSlamStep(){ const S=game.finSlam; if(!S) return; const d=S.d; S.t++;
     KOFX.rings.push({x:d.x,y:4,R:520,t:0,d:0,max:34,c:'#d8cfe6'}); game.finImpact={t:6,slam:true}; } }
 /* the stage turns into the code world behind the fighters while he works */
 function finLightTarget(){ const F=game.fin; if(!F) return 0;
-  if(F.st==='wait') return 0; if(F.F.angel) return F.st==='apower'?(F.lit?0.8:0.3):F.st==='adash'?0.45:(F.st==='aup'||F.st==='aoff')?0.3:0;   /* Angel: the stage goes dark as she powers up */
+  if(F.st==='wait') return 0; if(F.F.film) return F.st==='apower'?(F.lit?0.8:0.3):F.st==='adash'?0.45:(F.st==='aup'||F.st==='aoff')?0.3:0;   /* Angel: the stage goes dark as she powers up */
   if(F.st==='flash'||F.st==='power'||F.st==='dazed'||F.st==='tap'||F.st==='cut') return 1; if(F.st==='wall'||F.st==='drop') return 0; return 0.6; }
 function finWorld(c,sc){ const tg=finLightTarget(); let L=game.finLight||0; L+=(tg-L)*(tg>L?0.045:0.07); if(L<0.004&&tg===0) L=0; game.finLight=L;
   const D=game.finDrain, R=Math.max(L,D&&D.c?Math.max(0,0.22*(1-D.t/D.max)):0); if(R<=0) return; const col=(game.fin&&game.fin.F.c1)||'#3dff7a';
@@ -3812,7 +3841,7 @@ function startMatch(c1,c2,ctrl1,ctrl2,stageId){
 }
 function resetRound(){
   game.rlPend=null; game.vPend=null;
-  const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a; game.finFilm=null; game.camLock=null; for(const f of [a,b]){ f.finHide=false; f.finSh=null; if(f.ch.id==='angel'&&f.rounds>=1&&game.mode!=='demo'&&!NET.on) filmPreload(); if(f.ch.id==='fresh'&&f.rounds>=1&&game.mode!=='demo') codeSndLoad(); }   /* her finisher film loads while she fights the deciding round */
+  const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a; game.finFilm=null; game.camLock=null; for(const f of [a,b]){ f.finHide=false; f.finSh=null; if(FILMS[f.ch.id]&&f.rounds>=1&&game.mode!=='demo'&&!NET.on){ filmUse(f.ch.id); filmPreload(); } if(f.ch.id==='fresh'&&f.rounds>=1&&game.mode!=='demo') codeSndLoad(); }   /* her finisher film loads while she fights the deciding round */
   game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   game.slow=null;
   projs=[]; parts.length=0; VFX.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.ctrTag=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finCine=null; game.finLight=0; game.finFlip=null; game.finWallHit=null; game.finNoZoom=false; for(const f of (game.F||[])){ f.finHold=false; f.finGlitch=0; f.finAnim=null; f.finDaze=false; f.finFade=0; } game.finVidMirror=false; game.finTilt=null; game.finImpact=null; game.finBarK=0; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();

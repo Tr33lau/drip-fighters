@@ -3239,15 +3239,15 @@ let FSCR=null, FBLR=null;
 function filmFoe(c,F,fr){ const M=AFILM, j=fr-M.bang, h=M.punch-M.bang; if(j<0||j>h+4) return; const d=F.def, A=d.ch.anim, L=A&&(A.launch||A.kdAir); if(!L) return;
   const K=[[0,540],[1,370],[2,235],[3,150],[4,104],[5,84],[7,80],[9,112],[11,176],[13,258],[h,322],[h+1,350],[h+2,440],[h+4,660]]; const Y=q=>{ let i=0; while(i<K.length-2&&q>K[i+1][0]) i++; const a=K[i], b=K[i+1]; return a[1]+(b[1]-a[1])*clamp((q-a[0])/(b[0]-a[0]),0,1); };
   const pose={lean:0,leg:1,sx:1,sy:1,rot:0,dx:0,dy:0,piv:0}, i=Math.min(L.length-1,Math.floor(L.length*(j<5?0.015*j:j<h?0.08+0.5*(j-5)/(h-5):0.6))), D=animDesc(d.ch,L[i],null), f={ch:d.ch,face:-1}, H=d.ch.drawH||d.ch.h, s=0.88;
-  const v=Math.abs(Y(j+0.5)-Y(j-0.5)), n=v>70?8:v>14?5:0, up=j<4?1.16-0.04*j:1;   /* stretched and smeared on the way up */
+  const v=Math.abs(Y(j+0.5)-Y(j-0.5)), n=v>14?Math.min(14,Math.ceil(v/8)):0, up=j<4?1.16-0.04*j:1;   /* stretched and smeared on the way up */
   c.save(); c.beginPath(); c.rect(400,-200,560,629); c.clip();
-  for(let q=n;q>=0;q--){ c.save(); c.translate(663,Y(j-q*0.28)); c.rotate(j<5?0:j<h?0.03*(j-5):0.25); c.scale(s*(2-up),s*up); c.translate(0,H*0.5-GROUND); drawSprite(c,D,f,cam.x,0,pose,q?0.30-0.045*q:1); c.restore(); }
+  for(let q=n;q>=0;q--){ const jq=j-q*0.9/(n||1); if(q&&jq<0.9) continue; c.save(); c.translate(663,Y(jq)); c.rotate(!A.launch&&j<h?-0.95*(1-clamp((j-5)/(h-6),0,1)):j<5?0:j<h?0.03*(j-5):0.25); c.scale(s*(2-up),s*up); c.translate(0,H*0.5-GROUND); drawSprite(c,D,f,cam.x,0,pose,q?0.16*(1-q/(n+1)):1); c.restore(); }
   c.restore(); }
 /* draws one frame of the film over the fight that has just been drawn */
 function drawFilm(c,F){ const v=$('finVid'), M=AFILM; if(!v||v.readyState<2||!v.videoWidth) return; if(game.paused&&!v.paused) v.pause();
   const fr=filmFr(), part=filmPart(fr), W=F.att, vw=v.videoWidth, vh=v.videoHeight/2, k=part==='stage'?1:Math.max(1,VIEW_W/960), mir=W.face<0&&(part==='stage'||part==='close'), kw=960*k, kh=540*k, oy=(VIEW_H-kh)/2; let ox=(VIEW_W-kw)/2;
   if(part==='stage'&&fr<M.close){ const sx=W.x-cam.x; ox=(mir?VIEW_W-sx:sx)-290; }
-  if(part==='roof'&&VIEW_W<800){ const e=clamp((fr-(M.bang-14))/14,0,1), q=e*e*(3-2*e); ox+=(800-VIEW_W)*(0.42-0.72*q); }   /* upright phones: the picture is cropped, so it pans from her to the hole */
+  if(part==='roof'&&VIEW_W<800){ const e=clamp((fr-(M.bang+4))/9,0,1), q=e*e*(3-2*e); ox+=(800-VIEW_W)*(0.42-0.72*q); }   /* upright phones: the picture is cropped, so it pans from her to the hole */
   if(part==='close'){ if(!FBLR){ FBLR=document.createElement('canvas'); FBLR.width=40; FBLR.height=24; } const b=FBLR.getContext('2d'); b.imageSmoothingQuality='high'; b.drawImage(cv,cv.width*0.1,cv.height*0.2,cv.width*0.55,cv.height*0.5,0,0,40,24); c.drawImage(FBLR,1,1,38,22,0,0,VIEW_W,VIEW_H); }
   if(part==='cab'){ drawHUD(c);   /* the real fight, health bars and all, becomes the picture on the cabinet's screen */
     if(!FSCR){ FSCR=document.createElement('canvas'); } const sw=Math.min(1100,Math.round(cv.width*0.6)), sh=Math.round(sw*cv.height/cv.width); if(FSCR.width!==sw||FSCR.height!==sh){ FSCR.width=sw; FSCR.height=sh; }

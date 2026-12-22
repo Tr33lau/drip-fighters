@@ -3213,7 +3213,7 @@ const filmFr=()=>{ const v=$('finVid'); return v.currentTime*AFILM.fps; };
 const filmPart=fr=>{ const M=AFILM; return fr<M.close?'stage':fr<M.back?'close':fr<M.cab?'stage':fr<M.roof?'cab':fr<M.cab2?'roof':fr<M.down?'cab':'stage'; };
 /* Her rush in the film always covers the same ground (380), so that gap has to be there for real: close up, her stomp blows him back to it;
    with a wall behind him she hops back first; from far away she dashes in first. Nobody jumps to a new spot. */
-function filmPlace(F){ const W=F.att, d=F.def, f=Math.sign(d.x-W.x)||W.face, lo=50, hi=STAGE_W-50; W.face=f; let dx=Math.abs(d.x-W.x)>=380?d.x:W.x+f*380; dx=clamp(dx,lo,hi); F.dx=dx; F.wx=dx-f*380; F.m=dx-f*190;
+function filmPlace(F){ const W=F.att, d=F.def, f=Math.sign(d.x-W.x)||W.face, lo=110, hi=STAGE_W-110; W.face=f; let dx=Math.abs(d.x-W.x)>=380?d.x:W.x+f*380; dx=clamp(dx,lo,hi); F.dx=dx; F.wx=dx-f*380; F.m=dx-f*190;
   const D=Math.abs(F.wx-W.x); W.finHold=true; W.vx=0; F.hx=W.x; if(D<12){ filmStart(F); return; }
   F.st='fhop'; F.ht=0; F.hn=Math.round(clamp(D/20,8,20)); F.hg=(F.wx-W.x)*f>0?'dashF':'dashB'; CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; game.ann=null; sfx.swish(); }
 function filmStart(F){ const W=F.att, d=F.def, v=$('finVid'); F.st='film'; F.t0=performance.now(); F.cue=0; F.set=false; F.hit=false; W.finHold=true; W.finHide=true; W.vx=0; W.ghosts.length=0;
@@ -3247,7 +3247,7 @@ function filmStep(F){ const W=F.att, d=F.def, M=AFILM, v=$('finVid'), fr=filmFr(
   if(F.set){ game.camLock=camT; cam.x=camT; if(!F.hit){ d.x=F.dx; if(d.state!=='idle') d.setState('idle'); } }
   else { game.camLock=cam.x+(camT-cam.x)*0.12;
     if(fr>=M.land){ if(F.px==null){ F.px=d.x; if(Math.abs(F.dx-d.x)>30&&(d.state==='idle'||d.state==='walk')){ d.move=null; d.setState('hitstun'); d.stun=d.stunMax=34; d.hitLow=false; d.crouchStun=false; } }
-      const q=clamp((fr-M.land)/15,0,1), e=1-(1-q)*(1-q)*(1-q); d.vx=0; d.x=F.px+(F.dx-F.px)*e; if(q<0.8&&Math.abs(F.dx-F.px)>30&&d.y<=1&&game.tick%5===0) dust(d.x,4,W.face); }
+      const q=clamp((fr-M.land)/15,0,1), e=1-(1-q)*(1-q)*(1-q); d.vx=0; if((F.dx-F.px)*W.face>0) d.x=F.px+(F.dx-F.px)*e; if(q<0.8&&Math.abs(F.dx-F.px)>30&&d.y<=1&&game.tick%5===0) dust(d.x,4,W.face); }
     else if(d.state==='idle'||d.state==='walk') d.vx=0;
     if(d.state==='idle'||d.state==='walk') d.face=-W.face; }
   d.finHide=fr>=M.close&&fr<M.back;
@@ -3279,7 +3279,8 @@ function filmFoe(c,F,fr){ const M=AFILM, j=fr-M.bang, h=M.punch-M.bang; if(j<0||
 /* draws one frame of the film over the fight that has just been drawn */
 function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readyState<2||!v.videoWidth) return; if(game.paused&&!v.paused) v.pause();
   const fr=filmFr(), part=filmPart(fr), W=F.att, src=filmFrame(F,v,fr), vw=src.width, vh=src.height/2, k=part==='stage'?1:Math.max(1,VIEW_W/960), mir=W.face<0&&(part==='stage'||part==='close'), kw=960*k, kh=540*k, oy=part==='roof'?0:(VIEW_H-kh)/2; let ox=(VIEW_W-kw)/2;
-  if(part==='stage'){ const sx=W.x-cam.x; ox=(mir?VIEW_W-sx:sx)-290; }
+  const px=cv.width/VIEW_W, snapx=q=>Math.round(q*px)/px;
+  if(part==='stage'){ const sx=W.x-cam.x; ox=snapx((mir?VIEW_W-sx:sx)-290); }
   if(part==='roof'&&VIEW_W<800) ox-=(800-VIEW_W)*0.3;   /* upright phones: the picture is cropped, so it is centered on the hole */
   if(part==='close'){ if(!F.blr){ F.blr=true; if(!FBLR){ FBLR=document.createElement('canvas'); FBLR.width=40; FBLR.height=24; } const b=FBLR.getContext('2d'); b.imageSmoothingQuality='high'; b.drawImage(cv,cv.width*0.1,cv.height*0.2,cv.width*0.55,cv.height*0.5,0,0,40,24); } c.drawImage(FBLR,1,1,38,22,0,0,VIEW_W,VIEW_H); }
   if(part==='cab'&&snap) drawHUD(c);
@@ -3289,11 +3290,11 @@ function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readySt
     const z=k*(fr<M.roof?1+0.02*(fr-M.cab)/(M.roof-M.cab):1.02), w=394*z, h=207*z, x=VIEW_W/2+(481-480)*z-w/2, y=VIEW_H/2+(387-270)*z-h/2, hh=w*sh/sw;
     c.save(); c.beginPath(); c.rect(x,y,w,h); c.clip(); c.drawImage(FSCR,x,y,w,Math.max(h,hh)); c.restore(); }
   c.save(); if(mir){ c.translate(VIEW_W,0); c.scale(-1,1); }
-  const lay=sy=>{ c.drawImage(src,0,sy+1,vw,vh-2,ox,oy,kw,kh);
-    if(part==='stage'){ const q=vw/kw, MX=90;   /* wider than the film: its edge carries on mirrored for a little way (she is never that close to it), then as a plain smear */
-      const side=(gap,flip)=>{ if(gap<=0) return; const g=Math.min(gap,MX); c.save(); c.translate(flip?ox+0.5:ox+kw-0.5,0); c.scale(flip?-1:1,1);   /* x runs outward from the film's edge */
+  const lay=sy=>{ c.drawImage(src,0,sy+1,vw,vh-2,ox,oy,kw,kh); c.imageSmoothingEnabled=true;
+    if(part==='stage'){ const q=vw/kw, MX=snapx(90);   /* wider than the film: its edge carries on mirrored for a little way (she is never that close to it), then as a plain smear */
+      const side=(gap,flip)=>{ if(gap<=0) return; const g=Math.min(gap,MX); c.save(); c.translate(flip?ox:ox+kw,0); c.scale(flip?-1:1,1);   /* x runs outward from the film's edge */
         if(flip) c.drawImage(src,1,sy+1,g*q,vh-2,0,oy,g,kh); else { c.save(); c.scale(-1,1); c.drawImage(src,vw-1-g*q,sy+1,g*q,vh-2,-g,oy,g,kh); c.restore(); }
-        if(gap>MX) c.drawImage(src,flip?MX*q-2:vw-MX*q,sy+1,2,vh-2,MX-0.5,oy,gap-MX+2,kh); c.restore(); };
+        if(gap>MX){ const R=gap-MX, N=sy?1:Math.max(1,Math.ceil(R/snapx(20))), st=snapx(R/N)||R; for(let i=0;i<N;i++){ c.globalAlpha=sy?1:Math.max(0,1-(i+1)*st/170); c.drawImage(src,flip?MX*q-2:vw-MX*q,sy+1,2,vh-2,MX+i*st,oy,i===N-1?R-i*st+2:st,kh); } } c.restore(); };   /* the glow fades out along the smear */
       side(ox,true); side(VIEW_W-ox-kw,false); } };
   if(part==='roof'){ lay(0); c.restore(); c.save(); c.translate(ox,oy); c.scale(k,k); filmFoe(c,F,fr); c.restore(); return part; }   /* nothing of the stage shows here */
   c.globalCompositeOperation='multiply';

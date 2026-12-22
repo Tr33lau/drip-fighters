@@ -3087,7 +3087,7 @@ const FINISHERS={fresh:{power:'finPower',tap:'finTap',combo:'finCombo',kick:'fin
    real game shows through (white = all of it), the top half is what gets added on top (her, the smoke, the arcade cabinet). So the stage,
    the opponent, the health bars and the picture on the cabinet's screen are always whatever fight is really going on.
    Numbers are film frames at 30 a second. path = her shadow on the stage [x in 0-960, height]. */
-const AFILM={src:FV+'6150ae1d-63f9-48a4-8a8b-e5490698aabd.mp4',fps:30,land:21,close:42,back:82,hit:115,wings:138,cab:158,roof:200,bang:248,punch:256,cab2:269,down:288,slam:322,crash:322,end:378,
+const AFILM={snd:FV+'c40abf74-f52d-4e3e-85ae-f4098aff06cf.mp3',src:FV+'6150ae1d-63f9-48a4-8a8b-e5490698aabd.mp4',fps:30,land:21,close:42,back:82,hit:115,wings:138,cab:158,roof:200,bang:248,punch:256,cab2:269,down:288,slam:322,crash:322,end:378,
   path:[[290,0],[290,0],[290,0],[290,0],[290,0],[284,0],[290,0],[298,0],[307,0],[317,0],[327,0],[337,0],[348,0],[359,0],[370,0],[382,0],[394,0],[406,0],[418,0],[431,0],[443,0],[456,0],[469,0],[482,0],[495,0],[509,0],[522,0],[536,0],[536,0],[541,0],[554,0],[574,0],[586,10],[592,39],[597,63],[599,78],[600,88],[600,94],[601,98],[602,100],[602,101],[602,102],[602,103],[602,104],[602,105],[612,106],[612,107],[612,108],[612,109],[612,110],[612,111],[612,112],[612,113],[612,114],[612,115],[612,116],[612,117],[612,118],[612,119],[612,120],[612,121],[612,122],[612,123],[612,124],[612,125],[612,126],[612,127],[612,128],[612,129],[612,130],[612,131],[612,132],[612,133],[612,134],[612,135],[612,136]]};
 const FIN_WIN=180, FIN_IDLE={l:0,r:0,u:0,d:0,p:0,k:0,s:0,x:0,pp:0,pk:0,ps:0,px:0};
 const FIN_R=0.3, FIN_CR=0.4;   /* side moves: 12 fps clip frames a little faster than real time · cinematics: 24 fps, real time */
@@ -3205,9 +3205,17 @@ function finStep(a,b,ia,ib){
 }
 /* Angel's finisher: she stomps and powers up where she stands (the foe gets back up into his stance, not dazed), wings out she dashes in,
    uppercuts him straight up out of the top of the screen, then he comes crashing back down (the arcade scene goes here later) */
-let FILMURL=null, FILMGET=false;
+let FILMURL=null, FILMGET=false, FILMSND=null, FILMSGET=false;
+/* her finisher's own soundtrack: one mixed track made for the film. The stage song stops for it, and it is kept in step with the picture */
+function filmSndLoad(){ const c=AU.ctx; if(!c||FILMSND||FILMSGET) return; FILMSGET=true;
+  fetch(AFILM.snd,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(ab=>new Promise((res,rej)=>{ const p=c.decodeAudioData(ab,res,rej); if(p&&p.catch) p.catch(rej); })).then(b=>{ FILMSND=b; }).catch(()=>{ FILMSGET=false; }); }
+function filmSndStop(F){ const n=F&&F.sn; if(!n) return; F.sn=null; try{ const t=AU.ctx.currentTime; n.g.gain.setTargetAtTime(0,t,0.015); n.s.stop(t+0.1); }catch(e){} }
+function filmSndSync(F,v){ const c=AU.ctx; if(!F.snd||!c||v.paused||v.currentTime<=0) return; const at=v.currentTime;
+  if(F.sn){ if(Math.abs((c.currentTime-F.sn.t0)-at)<0.13) return; filmSndStop(F); }   /* the picture fell behind or skipped: go to where it is */
+  if(at>=FILMSND.duration-0.1) return; const s=c.createBufferSource(), g=c.createGain(), t=c.currentTime; s.buffer=FILMSND; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.8,t+0.012); s.connect(g); g.connect(AU.comp); s.start(t,at); F.sn={s,g,t0:t-at}; }
+const FILMQUIET=new Proxy({},{get:()=>()=>{}});
 const filmSrcOK=v=>{ const u=v.getAttribute('src'); return !!u&&(u===FILMURL||u===AFILM.src); };
-function filmPreload(){ const v=$('finVid'), put=u=>{ if(v.getAttribute('src')!==u){ v.src=u; v.load(); } }; if(FILMURL) return put(FILMURL); put(AFILM.src); if(FILMGET) return; FILMGET=true;
+function filmPreload(){ filmSndLoad(); const v=$('finVid'), put=u=>{ if(v.getAttribute('src')!==u){ v.src=u; v.load(); } }; if(FILMURL) return put(FILMURL); put(AFILM.src); if(FILMGET) return; FILMGET=true;
   fetch(AFILM.src,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(b=>{ FILMURL=URL.createObjectURL(new Blob([b],{type:'video/mp4'})); if(!game.finFilm&&v.getAttribute('src')===AFILM.src) put(FILMURL); }).catch(()=>{ FILMGET=false; }); }
 const filmFr=()=>{ const v=$('finVid'); return v.currentTime*AFILM.fps; };
 const filmPart=fr=>{ const M=AFILM; return fr<M.close?'stage':fr<M.back?'close':fr<M.cab?'stage':fr<M.roof?'cab':fr<M.cab2?'roof':fr<M.down?'cab':fr<M.slam?'fall':'stage'; };
@@ -3217,9 +3225,9 @@ function filmPlace(F){ const W=F.att, d=F.def, f=Math.sign(d.x-W.x)||W.face, lo=
   const D=Math.abs(F.wx-W.x); W.finHold=true; W.vx=0; F.hx=W.x; if(D<12){ filmStart(F); return; }
   F.st='fhop'; F.ht=0; F.hn=Math.round(clamp(D/20,8,20)); F.hg=(F.wx-W.x)*f>0?'dashF':'dashB'; CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; game.ann=null; sfx.swish(); }
 function filmStart(F){ const W=F.att, d=F.def, v=$('finVid'); F.st='film'; F.t0=performance.now(); F.cue=0; F.set=false; F.hit=false; W.finHold=true; W.finHide=true; W.vx=0; W.ghosts.length=0;
-  game.ann=null; game.finFilm=F; CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; v.muted=true; try{ v.currentTime=0; }catch(e){} const p=v.play(); if(p&&p.catch) p.catch(()=>{ F.dead=true; }); }
+  game.ann=null; game.finFilm=F; F.snd=!!(FILMSND&&AU.ctx); if(F.snd){ songPause(); game.songFilm=F; } CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; v.muted=true; try{ v.currentTime=0; }catch(e){} const p=v.play(); if(p&&p.catch) p.catch(()=>{ F.dead=true; }); }
 function filmEnd(F){ const W=F.att, d=F.def; W.finHide=d.finHide=false; W.finSh=null; W.finHold=false; game.finFilm=null; game.camLock=null; try{ $('finVid').pause(); }catch(e){} }
-const FILM_CUES=()=>{ const M=AFILM, boom=(sh,r)=>{ game.shake=Math.max(game.shake,sh); padRumble(r,150); }; return [
+const FILM_CUES=sfx=>{ const M=AFILM, boom=(sh,r)=>{ game.shake=Math.max(game.shake,sh); padRumble(r,150); }; return [
   [M.land,()=>{ sfx.superFlash(); sfx.thud(true); boom(12,0.8); }],[M.close,()=>sfx.whoosh(true)],[M.close+14,()=>sfx.shoot('halo')],
   [M.back+6,()=>sfx.whoosh(true)],[M.back+15,()=>sfx.swish()],[M.back+22,()=>sfx.swish()],[M.hit-2,()=>sfx.whoosh(true)],
   [M.hit,F=>{ const d=F.def, W=F.att; F.hit=true; F.hits++; W.comboShow=F.hits; W.comboT=110; d.flash=5; voice(d,'hit',true); sfx.hit(true,true,false,true); boom(20,0.9);
@@ -3236,8 +3244,8 @@ function filmKO(F){ const W=F.att, d=F.def; duckSong(false); songHack(0); game.f
   d.setState('ko'); d.finHold=false; d.finGlitch=0; d.finFade=0; d.x=F.dx; d.y=0; d.vx=d.vy=0; d.koLanded=true; d.koLandT=-999; d.finAnim=d.ch.anim&&d.ch.anim.finCrash?{g:'finCrash',t0:game.tick-999,rate:0.2,from:4,hold:true}:null;
   game.koFinal=true; game.phase='ko'; game.pt=88; game.koVictim=d; game.winner=W; game.stop=0; game.hype=1; }
 /* runs every tick while the film plays: keeps the real fighters where the film needs them */
-function filmStep(F){ const W=F.att, d=F.def, M=AFILM, v=$('finVid'), fr=filmFr(); F.cues=F.cues||FILM_CUES();
-  if(F.dead&&!F.hit&&fr<2){ filmEnd(F); F.noFilm=true; F.st='flash'; if(F.F.cut) finPreload(F.F.cut.src); return; }
+function filmStep(F){ const W=F.att, d=F.def, M=AFILM, v=$('finVid'), fr=filmFr(); F.cues=F.cues||FILM_CUES(F.snd?FILMQUIET:sfx); filmSndSync(F,v);
+  if(F.dead&&!F.hit&&fr<2){ filmSndStop(F); filmEnd(F); F.noFilm=true; F.st='flash'; if(F.F.cut) finPreload(F.F.cut.src); return; }
   if(v.ended||fr>=M.end-0.5||performance.now()-F.t0>(M.end/M.fps+8)*1000){ filmEnd(F); filmKO(F); return; }
   if(v.paused&&!game.paused){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }
   W.move=null; if(W.state!=='idle') W.setState('idle'); W.vx=0; W.y=0;
@@ -3295,7 +3303,7 @@ function filmFall(c,F,fr,snap){ const M=AFILM, d=F.def, j=fr-M.down, L=M.slam-M.
   draw(0,1,1);
   c.save(); c.globalCompositeOperation='lighter'; for(let i=0;i<9;i++){ const x=d.x-cam.x+((i*53)%170-85), t=((j*0.13+i*0.37)%1), y0=y+30-t*260, g=c.createLinearGradient(0,y0-90,0,y0); g.addColorStop(0,'rgba(160,225,255,0)'); g.addColorStop(1,`rgba(200,240,255,${0.5*(1-t)*(1-e)})`); c.fillStyle=g; c.fillRect(x,y0-90,2,90); } c.restore(); }
 /* draws one frame of the film over the fight that has just been drawn */
-function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readyState<2||!v.videoWidth) return; if(game.paused&&!v.paused) v.pause();
+function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readyState<2||!v.videoWidth) return; if(game.paused&&!v.paused){ v.pause(); filmSndStop(F); }
   const fr=filmFr(), part=filmPart(fr), W=F.att, src=filmFrame(F,v,fr), vw=src.width, vh=src.height/2, k=part==='stage'||part==='fall'?1:Math.max(1,VIEW_W/960), mir=W.face<0&&(part==='stage'||part==='close'||part==='fall'), kw=960*k, kh=540*k, oy=part==='roof'?0:(VIEW_H-kh)/2; let ox=(VIEW_W-kw)/2;
   const px=cv.width/VIEW_W, snapx=q=>Math.round(q*px)/px, live=part==='stage'||part==='fall';
   if(live){ const sx=W.x-cam.x; ox=snapx((mir?VIEW_W-sx:sx)-290); }
@@ -3323,6 +3331,7 @@ function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readySt
 /* while the film covers the whole picture there is no need to draw the stage under it, nor the same film frame twice */
 function filmOnly(c,F){ const v=$('finVid'); if(!v||v.readyState<2||!v.videoWidth) return false; const now=performance.now(); if(F.lastT){ F.ema=(F.ema||16)*0.92+Math.min(120,now-F.lastT)*0.08; if(F.ema>30&&!F.lite) F.lite=true; } F.lastT=now;
   const fr=filmFr(), part=filmPart(fr); if(part==='stage'){ F.dk=null; return false; }
+  if(game.paused&&!v.paused){ v.pause(); filmSndStop(F); }
   const fi=Math.floor(fr+0.01), key=part+fi; if(F.dk===key&&!game.paused) return true;
   if(part==='fall'){ F.dk=key; if(!F.fsn){ F.fsn=true; return false; } drawFilm(c,F,false); drawHUD(c); return true; }
   if(part==='cab'){ const w=fr<AFILM.roof?1:2; if(F.sw!==w||fi-F.sf>=12){ F.sw=w; F.sf=fi; F.dk=key; return false; } }
@@ -4198,6 +4207,7 @@ function frame(now){
   if(NET.running) netTick(dt);
   else if(!game.paused&&game.F&&!MENU_SCREENS[current]){ acc+=dt; let n=0; while(acc>=1000/60&&n<5){ acc-=1000/60; step(); n++; } if(n>=5) acc=0; }
   if(CAMZ.z>1.002&&!game.paused&&now-CAMZ.lastStep>400){ CAMZ.to=1; CAMZ.hold=0; CAMZ.z=1+(CAMZ.z-1)*0.88; if(CAMZ.z<1.002) zoomReset(); }   /* the fight has stopped stepping: don't leave the camera zoomed in */
+  if(game.songFilm&&game.finFilm!==game.songFilm){ if(game.phase!=='ko') filmSndStop(game.songFilm); game.songFilm=null; songResume(); }   /* the film is over (or was left early): the stage song picks up where it was */
   render(); if(current==='select') drawSelIdle(now);
   const sb=document.querySelector('.pb[data-b="x"]'); if(sb&&game.F&&game.mode!=='demo'){ const me=game.F[game.mode==='online'?NET.me:0]; sb.classList.toggle('ready',me.meter>=100);
     const spb=document.querySelector('.pb[data-b="s"]'); if(spb){ const ready=me.spReady(), out=!(me.spLeft>0); spb.classList.toggle('cool',!ready&&!out); spb.classList.toggle('out',out);

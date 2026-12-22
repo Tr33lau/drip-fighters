@@ -3237,8 +3237,8 @@ function filmPlace(F){ const W=F.att, d=F.def, f=Math.sign(d.x-W.x)||W.face, lo=
   const D=Math.abs(F.wx-W.x); W.finHold=true; W.vx=0; F.hx=W.x; if(D<12){ filmStart(F); return; }
   F.st='fhop'; F.ht=0; F.hn=Math.round(clamp(D/20,8,20)); F.hg=(F.wx-W.x)*f>0?'dashF':'dashB'; CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; game.ann=null; if(!AFILM.buf) sfx.swish(); }
 function filmStart(F){ const W=F.att, d=F.def, v=$('finVid'); if(AFILM.pre&&!F.pre&&finLen(W,AFILM.pre)){ F.pre=true; F.pt=0; F.st='fpre'; CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; game.ann=null; return; }   /* he gets out of his fighting stance with his own game animation first */
-  W.finAnim=null; F.st='film'; F.t0=performance.now(); F.cue=0; F.set=false; F.hit=false; W.finHold=true; W.finHide=true; W.vx=0; W.ghosts.length=0;
-  game.ann=null; game.finFilm=F; F.snd=!!(AFILM.buf&&AU.ctx); if(F.snd){ songPause(); game.songFilm=F; } CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; v.muted=true; try{ v.currentTime=0; }catch(e){} const p=v.play(); if(p&&p.catch) p.catch(()=>{ F.dead=true; }); }
+  F.st='film'; F.t0=performance.now(); F.cue=0; F.set=false; F.hit=false; W.finHold=true; W.vx=0; W.ghosts.length=0;
+  game.ann=null; game.finFilm=F; F.snd=!!(AFILM.buf&&AU.ctx); if(F.snd){ songPause(); game.songFilm=F; } CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; v.muted=true; try{ if(v.currentTime>0.01) v.currentTime=0; }catch(e){} W.finHide=v.readyState>=2; if(W.finHide) W.finAnim=null; const p=v.play(); if(p&&p.catch) p.catch(()=>{ F.dead=true; }); }
 function filmEnd(F){ const W=F.att, d=F.def; W.finHide=d.finHide=false; W.finSh=null; W.finHold=false; game.finFilm=null; game.camLock=null; try{ $('finVid').pause(); }catch(e){} }
 const FILM_CUES=sfx=>{ const M=AFILM, boom=(sh,r)=>{ game.shake=Math.max(game.shake,sh); padRumble(r,150); }; return [
   [M.land,()=>{ sfx.superFlash(); sfx.thud(true); boom(12,0.8); }],[M.close,()=>sfx.whoosh(true)],[M.close+14,()=>sfx.shoot('halo')],
@@ -3262,7 +3262,9 @@ function filmStep(F){ const W=F.att, d=F.def, M=AFILM, v=$('finVid'), fr=filmFr(
   if(v.ended||fr>=M.end-0.5||performance.now()-F.t0>(M.end/M.fps+8)*1000){ filmEnd(F); filmKO(F); return; }
   if(v.paused&&!game.paused){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }
   W.move=null; if(W.state!=='idle') W.setState('idle'); W.vx=0; W.y=0;
-  if(M.id==='draco'){ const out=fr>=M.fade; W.finHide=!out; W.finAnim=out&&W.ch.anim.super?{g:'super',i:Math.min(W.ch.anim.super.length-1,70+(fr-M.fade)*0.7)}:null; }   /* his kicking leg comes down and he steps back into his stance with his own game animation */
+  if(M.id==='draco'){ const out=fr>=M.fade; W.finHide=!out&&(W.finHide||v.readyState>=2); W.finAnim=out&&W.ch.anim.super?{g:'super',i:Math.min(W.ch.anim.super.length-1,70+(fr-M.fade)*0.7)}:W.finHide?null:W.finAnim; }
+  else if(!W.finHide&&v.readyState>=2){ W.finHide=true; W.finAnim=null; }   /* the sprite only goes once the film's first picture is really there, so nobody blinks out */
+    /* his kicking leg comes down and he steps back into his stance with his own game animation */
   W.x=M.id==='draco'&&fr>=M.fade?filmExit(F):F.wx; const camT=clamp(F.m-VIEW_W/2,0,STAGE_W-VIEW_W);
   if(!F.set&&fr>=M.close){ F.set=true; d.move=null; d.setState('idle'); d.finAnim=null; d.y=0; d.vx=d.vy=0; d.finHold=true; d.blend=null; d.animKey=undefined; d.face=-W.face; KOFX.rings.length=0; }   /* back on his feet, behind the close-up */
   if(F.set){ game.camLock=camT; cam.x=camT; if(!F.hit){ d.x=F.dx; if(d.state!=='idle'&&M.id!=='draco') d.setState('idle'); } }

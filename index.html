@@ -3093,7 +3093,7 @@ const FILMS={angel:{snd:FV+'068815ae-d8fa-49d4-9e35-45067746f17a.mp3',sndEnd:13.
 /* Draco, "CRANK": the same kind of film, 24 frames a second. His stance melts into the dance; the toe tap sets off the smoke (land); he fixes his shades
    (close); then every toe tap (hits) sends a shock along the floor into the opponent, and the last one (launch) sends him out through the top of the game.
    path = where he is on the stage, 0-960. Still to come: the flight, the lasers. For now the opponent just drops back down (crash). */
-FILMS.draco={id:'draco',src:FV+'548f09f2-32a7-4832-87b9-f75fdbcbca12.mp4',fps:24,cab:1e9,roof:1e9,bang:1e9,punch:1e9,cab2:1e9,down:1e9,slam:1e9,land:31,close:38,back:63,hits:[71,81,91,101,111,120],launch:131,brk:138,fade:147,crash:165,end:187,path:[283,284,285,286,288,225,225,226,226,227,228,231,233,234,235,235,235,235,235,236,239,243,247,256,257,258,259,259,257,256,256,256,256,255,254,251,250,249,247,247,248,249,250,250,250,250,250,249,248,247,247,249,254,261,265,268,271,274,278,281,291,296,305,307,310,314,320,325,330,330,328,327,327,327,327,327,328,327,327,329,331,333,334,334,335,336]};
+FILMS.draco={id:'draco',src:FV+'28d3f76b-5dbf-400b-a32b-96ab444f9d63.mp4',fps:24,cab:1e9,roof:1e9,bang:1e9,punch:1e9,cab2:1e9,down:1e9,slam:1e9,land:31,close:38,back:63,hits:[71,81,91,101,111,120],launch:131,brk:138,fade:147,crash:165,end:187,path:[283,284,285,286,288,225,225,226,226,227,228,231,233,234,235,235,235,235,235,236,239,243,247,256,257,258,259,259,257,256,256,256,256,255,254,251,250,249,247,247,248,249,250,250,250,250,250,249,248,247,247,249,254,261,265,268,271,274,278,281,291,296,305,307,310,314,320,325,330,330,328,327,327,327,327,327,328,327,327,329,331,333,334,334,335,336]};
 let AFILM=FILMS.angel; const filmUse=id=>{ if(FILMS[id]) AFILM=FILMS[id]; };
 const FIN_WIN=180, FIN_IDLE={l:0,r:0,u:0,d:0,p:0,k:0,s:0,x:0,pp:0,pk:0,ps:0,px:0};
 const FIN_R=0.3, FIN_CR=0.4;   /* side moves: 12 fps clip frames a little faster than real time · cinematics: 24 fps, real time */
@@ -3264,7 +3264,7 @@ function filmStep(F){ const W=F.att, d=F.def, M=AFILM, v=$('finVid'), fr=filmFr(
   if(M.id==='draco') W.finHide=fr>=4&&fr<M.fade+1;   /* his stance and the dance melt into each other at both ends */
   W.x=M.id==='draco'&&fr>=M.fade?filmExit(F):F.wx; const camT=clamp(F.m-VIEW_W/2,0,STAGE_W-VIEW_W);
   if(!F.set&&fr>=M.close){ F.set=true; d.move=null; d.setState('idle'); d.finAnim=null; d.y=0; d.vx=d.vy=0; d.finHold=true; d.blend=null; d.animKey=undefined; d.face=-W.face; KOFX.rings.length=0; }   /* back on his feet, behind the close-up */
-  if(F.set){ game.camLock=camT; cam.x=camT; if(!F.hit){ d.x=F.dx; if(d.state!=='idle') d.setState('idle'); } }
+  if(F.set){ game.camLock=camT; cam.x=camT; if(!F.hit){ d.x=F.dx; if(d.state!=='idle'&&M.id!=='draco') d.setState('idle'); } }
   else { game.camLock=cam.x+(camT-cam.x)*0.12;
     if(fr>=M.land){ if(F.px==null){ F.px=d.x; if(Math.abs(F.dx-d.x)>30&&(d.state==='idle'||d.state==='walk')){ d.move=null; d.setState('hitstun'); d.stun=d.stunMax=34; d.hitLow=false; d.crouchStun=false; } }
       const q=clamp((fr-M.land)/15,0,1), e=1-(1-q)*(1-q)*(1-q); d.vx=0; if((F.dx-F.px)*W.face>0) d.x=F.px+(F.dx-F.px)*e; if(q<0.8&&Math.abs(F.dx-F.px)>30&&d.y<=1&&game.tick%5===0) dust(d.x,4,W.face); }
@@ -3351,7 +3351,8 @@ function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readySt
     if(snap){ const b=FSCR.getContext('2d'); b.imageSmoothingQuality='high'; b.drawImage(cv,0,0,sw,sh); } c.fillStyle='#000'; c.fillRect(0,0,VIEW_W,VIEW_H);
     const z=k*(fr<M.roof?1+0.02*(fr-M.cab)/(M.roof-M.cab):1.02), w=394*z, h=207*z, x=VIEW_W/2+(481-480)*z-w/2, y=VIEW_H/2+(387-270)*z-h/2, hh=w*sh/sw;
     c.save(); c.beginPath(); c.rect(x,y,w,h); c.clip(); c.drawImage(FSCR,x,y,w,Math.max(h,hh)); c.restore(); }
-  c.save(); if(mir){ c.translate(VIEW_W,0); c.scale(-1,1); }
+  c.save(); if(M.id==='draco'&&part==='stage'&&fr<12&&CAMZ.z>1.001) zoomXform(c);   /* the camera may still be easing out: he has to sit exactly on his own sprite */
+  if(mir){ c.translate(VIEW_W,0); c.scale(-1,1); }
   const lay=sy=>{ c.drawImage(src,0,sy+1,vw,vh-2,ox,oy,kw,kh); c.imageSmoothingEnabled=true;
     if(live){ const q=vw/kw, MX=snapx(90);   /* wider than the film: its edge carries on mirrored for a little way (she is never that close to it), then as a plain smear */
       const side=(gap,flip)=>{ if(gap<=0) return; const g=Math.min(gap,MX); c.save(); c.translate(flip?ox:ox+kw,0); c.scale(flip?-1:1,1);   /* x runs outward from the film's edge */

@@ -3257,8 +3257,8 @@ function filmFrame(F,v,fr){ const w=smallSheets()?Math.min(960,v.videoWidth):v.v
   return FVC; }
 /* the opponent on top of the cabinet, always his own game sprite: out through the hole like a bullet, hangs, gets punched back down it */
 function filmFoe(c,F,fr){ const M=AFILM, j=fr-M.bang, h=M.punch-M.bang; if(j<0||j>h+4) return; const d=F.def, A=d.ch.anim, L=A&&(A.launch||A.kdAir); if(!L) return;
-  const K=[[0,540],[0.8,430],[2,335],[3.2,292],[5,282],[h-1,287],[h,300],[h+1,350],[h+2,460],[h+4,700]]; const Y=q=>{ let i=0; while(i<K.length-2&&q>K[i+1][0]) i++; const a=K[i], b=K[i+1]; return a[1]+(b[1]-a[1])*clamp((q-a[0])/(b[0]-a[0]),0,1); };
-  const pose={lean:0,leg:1,sx:1,sy:1,rot:0,dx:0,dy:0,piv:0}, i=Math.min(L.length-1,Math.floor(L.length*(j<5?0.015*j:0.08+0.2*clamp((j-5)/(h-5),0,1)))), D=animDesc(d.ch,L[i],null), f={ch:d.ch,face:-1}, H=d.ch.drawH||d.ch.h, s=0.88;
+  const K=[[0,540],[0.8,405],[1.8,300],[3,262],[5,254],[h-1,266],[h,288],[h+1,350],[h+2,460],[h+4,700]]; const Y=q=>{ let i=0; while(i<K.length-2&&q>K[i+1][0]) i++; const a=K[i], b=K[i+1]; return a[1]+(b[1]-a[1])*clamp((q-a[0])/(b[0]-a[0]),0,1); };
+  const pose={lean:0,leg:1,sx:1,sy:1,rot:0,dx:0,dy:0,piv:0}, i=Math.min(L.length-1,Math.floor(L.length*(j<5?0.015*j:0.08+0.2*clamp((j-5)/(h-5),0,1)))), D=animDesc(d.ch,L[i],null), f={ch:d.ch,face:-1}, H=d.ch.drawH||d.ch.h, s=0.82;
   const v=Math.abs(Y(j+0.5)-Y(j-0.5)), n=v>14?Math.min(14,Math.ceil(v/8)):0, up=j<4?1.16-0.04*j:1;   /* stretched and smeared on the way up */
   c.save(); c.beginPath(); c.rect(400,-200,560,629); c.clip();
   for(let q=n;q>=0;q--){ const jq=j-q*0.9/(n||1); if(q&&jq<0.9) continue; c.save(); c.translate(663,Y(jq)); c.rotate(A.launch?0:-0.95); c.scale(s*(2-up),s*up); c.translate(0,H*0.5-GROUND); drawSprite(c,D,f,cam.x,0,pose,q?0.16*(1-q/(n+1)):1); c.restore(); }

@@ -3247,6 +3247,7 @@ function filmFoe(c,F,fr){ const M=AFILM, j=fr-M.bang, h=M.punch-M.bang; if(j<0||
 function drawFilm(c,F){ const v=$('finVid'), M=AFILM; if(!v||v.readyState<2||!v.videoWidth) return; if(game.paused&&!v.paused) v.pause();
   const fr=filmFr(), part=filmPart(fr), W=F.att, vw=v.videoWidth, vh=v.videoHeight/2, k=part==='stage'?1:Math.max(1,VIEW_W/960), mir=W.face<0&&(part==='stage'||part==='close'), kw=960*k, kh=540*k, oy=(VIEW_H-kh)/2; let ox=(VIEW_W-kw)/2;
   if(part==='stage'&&fr<M.close){ const sx=W.x-cam.x; ox=(mir?VIEW_W-sx:sx)-290; }
+  if(part==='roof'&&VIEW_W<800){ const e=clamp((fr-(M.bang-14))/14,0,1), q=e*e*(3-2*e); ox+=(800-VIEW_W)*(0.42-0.72*q); }   /* upright phones: the picture is cropped, so it pans from her to the hole */
   if(part==='close'){ if(!FBLR){ FBLR=document.createElement('canvas'); FBLR.width=40; FBLR.height=24; } const b=FBLR.getContext('2d'); b.imageSmoothingQuality='high'; b.drawImage(cv,cv.width*0.1,cv.height*0.2,cv.width*0.55,cv.height*0.5,0,0,40,24); c.drawImage(FBLR,1,1,38,22,0,0,VIEW_W,VIEW_H); }
   if(part==='cab'){ drawHUD(c);   /* the real fight, health bars and all, becomes the picture on the cabinet's screen */
     if(!FSCR){ FSCR=document.createElement('canvas'); } const sw=Math.min(1100,Math.round(cv.width*0.6)), sh=Math.round(sw*cv.height/cv.width); if(FSCR.width!==sw||FSCR.height!==sh){ FSCR.width=sw; FSCR.height=sh; }

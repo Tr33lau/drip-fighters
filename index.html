@@ -3087,8 +3087,8 @@ const FINISHERS={fresh:{power:'finPower',tap:'finTap',combo:'finCombo',kick:'fin
    real game shows through (white = all of it), the top half is what gets added on top (her, the smoke, the arcade cabinet). So the stage,
    the opponent, the health bars and the picture on the cabinet's screen are always whatever fight is really going on.
    Numbers are film frames at 30 a second. path = her shadow on the stage [x in 0-960, height]. */
-const AFILM={snd:FV+'fd74771c-6ed4-41f0-89b4-7d66bb6642c0.mp3',sndEnd:14.2,sndPress:15,src:FV+'6150ae1d-63f9-48a4-8a8b-e5490698aabd.mp4',fps:30,land:21,close:42,back:82,hit:115,wings:138,cab:158,roof:200,bang:248,punch:256,cab2:269,down:288,slam:322,crash:322,end:378,
-  path:[[290,0],[290,0],[290,0],[290,0],[290,0],[284,0],[290,0],[298,0],[307,0],[317,0],[327,0],[337,0],[348,0],[359,0],[370,0],[382,0],[394,0],[406,0],[418,0],[431,0],[443,0],[456,0],[469,0],[482,0],[495,0],[509,0],[522,0],[536,0],[536,0],[541,0],[554,0],[574,0],[586,10],[592,39],[597,63],[599,78],[600,88],[600,94],[601,98],[602,100],[602,101],[602,102],[602,103],[602,104],[602,105],[612,106],[612,107],[612,108],[612,109],[612,110],[612,111],[612,112],[612,113],[612,114],[612,115],[612,116],[612,117],[612,118],[612,119],[612,120],[612,121],[612,122],[612,123],[612,124],[612,125],[612,126],[612,127],[612,128],[612,129],[612,130],[612,131],[612,132],[612,133],[612,134],[612,135],[612,136]]};
+const AFILM={snd:FV+'068815ae-d8fa-49d4-9e35-45067746f17a.mp3',sndEnd:13.83,sndPress:15,src:FV+'a0790cf5-c93e-44b6-98a5-5f4cf41a6968.mp4',fps:30,land:21,close:42,back:82,hit:104,wings:127,cab:147,roof:189,bang:237,punch:245,cab2:258,down:277,slam:311,crash:311,end:367,
+  path:[[290,0],[290,0],[290,0],[290,0],[290,0],[284,0],[300,0],[319,0],[341,0],[363,0],[386,0],[410,0],[434,0],[459,0],[484,0],[510,0],[536,0],[536,0],[541,0],[554,0],[574,0],[586,10],[592,39],[597,63],[599,78],[600,88],[600,94],[601,98],[602,100],[602,101],[602,102],[602,103],[602,104],[602,105],[612,106],[612,107],[612,108],[612,109],[612,110],[612,111],[612,112],[612,113],[612,114],[612,115],[612,116],[612,117],[612,118],[612,119],[612,120],[612,121],[612,122],[612,123],[612,124],[612,125],[612,126],[612,127],[612,128],[612,129],[612,130],[612,131],[612,132],[612,133],[612,134],[612,135],[612,136]]};
 const FIN_WIN=180, FIN_IDLE={l:0,r:0,u:0,d:0,p:0,k:0,s:0,x:0,pp:0,pk:0,ps:0,px:0};
 const FIN_R=0.3, FIN_CR=0.4;   /* side moves: 12 fps clip frames a little faster than real time · cinematics: 24 fps, real time */
 const FIN_TAP=[0,1,2,3,4,5,6,7,8,9,10,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48], FIN_TAP_HIT=7;
@@ -3103,7 +3103,7 @@ function finStart(def,att){
   game.shake=10; game.hype=1; game.koFlash={c:'#ffffff',t:10}; sfx.ko(); voice(def,'hit',true);
   camZoom(1.25,def,200,0.12);
   announce('FINISH IT!',{c1:'#fff',c2:game.fin.F.c1,c3:game.fin.F.c2,max:120,img:'finish'});
-  ann('finish_it','Finish it!'); { const C=(FIN_CUTS[att.ch.id]||{})[def.ch.id]||game.fin.F.cut; if(att.ch.id==='angel') filmPreload(); else if(C) finPreload(C.src); }
+  ann('finish_it','Finish it!'); { const C=(FIN_CUTS[att.ch.id]||{})[def.ch.id]||game.fin.F.cut; if(att.ch.id==='fresh') codeSndLoad(); if(att.ch.id==='angel') filmPreload(); else if(C) finPreload(C.src); }
 }
 /* plays one finisher clip over the fight; the fight is frozen underneath until it ends */
 /* the clip's sound goes through the game's mixer (master volume, mute, saved clips) */
@@ -3130,7 +3130,7 @@ function finStep(a,b,ia,ib){
   if(F.st==='wait'){
     const wi=W===a?ia:ib, human=W.ctrl instanceof Human;
     const press=human?(wi.px||wi.ps||(wi.pp&&wi.pk)):F.t===80;
-    if(press&&F.t>10){ F.st='flash'; if(!(F.F.angel&&filmSndPress())) sfx.superFlash(); padRumble(0.8,200); game.hype=1; duckSong(true); W.finGlitch=18; d.finGlitch=18;   /* both glitch together */
+    if(press&&F.t>10){ F.st='flash'; if(!(F.F.angel?filmSndPress():F.F.code&&codePress())) sfx.superFlash(); padRumble(0.8,200); game.hype=1; duckSong(true); W.finGlitch=18; d.finGlitch=18;   /* both glitch together */
       for(let i=0;i<26;i++) sparkle(W.x+rnd(-70,70),W.y+rnd(10,W.ch.h),i%2?F.F.c1:'#ffffff'); }
     else { if(d.state==='idle') d.vx=0; if(F.t>=FIN_WIN) finCancel(); return; }
   }
@@ -3213,6 +3213,10 @@ function filmSndStop(F){ const n=F&&F.sn; if(!n) return; F.sn=null; try{ const t
 function filmSndSync(F,v){ const c=AU.ctx; if(!F.snd||!c||v.paused||v.currentTime<=0) return; const at=v.currentTime;
   if(F.sn){ if(Math.abs((c.currentTime-F.sn.t0)-at)<0.13) return; filmSndStop(F); }   /* the picture fell behind or skipped: go to where it is */
   if(at>=AFILM.sndEnd-0.1) return; const s=c.createBufferSource(), g=c.createGain(), t=c.currentTime; s.buffer=FILMSND; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.8,t+0.012); s.connect(g); g.connect(AU.comp); s.start(t,at,AFILM.sndEnd-at); F.sn={s,g,t0:t-at}; }
+/* TreeLau's press: a bass hit and a glitch surge as he starts hacking the stage */
+const CODE_PRESS='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261222_155055_56489ba7-c58e-4691-851a-4009f6c85a57.mp3'; let CODESND=null, CODEGET=false;
+function codeSndLoad(){ const c=AU.ctx; if(!c||CODESND||CODEGET) return; CODEGET=true; fetch(CODE_PRESS,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(ab=>new Promise((res,rej)=>{ const p=c.decodeAudioData(ab,res,rej); if(p&&p.catch) p.catch(rej); })).then(b=>{ CODESND=b; }).catch(()=>{ CODEGET=false; }); }
+function codePress(){ const c=AU.ctx; if(!c||!CODESND||!settings.sound) return false; const s=c.createBufferSource(), g=c.createGain(), t=c.currentTime; s.buffer=CODESND; g.gain.setValueAtTime(0.75,t); g.gain.setValueAtTime(0.75,t+1.1); g.gain.linearRampToValueAtTime(0,t+1.35); s.connect(g); g.connect(AU.comp); s.start(t,0,1.4); return true; }
 /* pressing Super: a deep hit from the same soundtrack (kept after its end) instead of the plain chime */
 function filmSndPress(){ const c=AU.ctx; if(!c||!FILMSND||!settings.sound) return false; const s=c.createBufferSource(), g=c.createGain(); s.buffer=FILMSND; g.gain.value=0.8; s.connect(g); g.connect(AU.comp); s.start(c.currentTime,AFILM.sndPress,1.1); return true; }
 const FILMQUIET=new Proxy({},{get:()=>()=>{}});
@@ -3231,7 +3235,7 @@ function filmStart(F){ const W=F.att, d=F.def, v=$('finVid'); F.st='film'; F.t0=
 function filmEnd(F){ const W=F.att, d=F.def; W.finHide=d.finHide=false; W.finSh=null; W.finHold=false; game.finFilm=null; game.camLock=null; try{ $('finVid').pause(); }catch(e){} }
 const FILM_CUES=sfx=>{ const M=AFILM, boom=(sh,r)=>{ game.shake=Math.max(game.shake,sh); padRumble(r,150); }; return [
   [M.land,()=>{ sfx.superFlash(); sfx.thud(true); boom(12,0.8); }],[M.close,()=>sfx.whoosh(true)],[M.close+14,()=>sfx.shoot('halo')],
-  [M.back+6,()=>sfx.whoosh(true)],[M.back+15,()=>sfx.swish()],[M.back+22,()=>sfx.swish()],[M.hit-2,()=>sfx.whoosh(true)],
+  [M.back+6,()=>sfx.whoosh(true)],[M.hit-2,()=>sfx.whoosh(true)],
   [M.hit,F=>{ const d=F.def, W=F.att; F.hit=true; F.hits++; W.comboShow=F.hits; W.comboT=110; d.flash=5; voice(d,'hit',true); sfx.hit(true,true,false,true); boom(20,0.9);
     hitSpark(d.x-W.face*d.ch.bw*0.2,d.y+d.ch.h*0.75,true,F.F.c1); KOFX.rings.push({x:d.x,y:d.ch.h*0.7,R:300,t:0,d:0,max:22,c:F.F.c1},{x:d.x,y:d.ch.h*0.7,R:180,t:0,d:4,max:18,c:F.F.c2});
     d.finHold=false; d.finAnim=null; d.y=Math.max(d.y,6); d.setState('air'); d.vy=26; d.airVy0=26; d.vx=0; d.launchFx=true; d.juggle=9; }],
@@ -3808,7 +3812,7 @@ function startMatch(c1,c2,ctrl1,ctrl2,stageId){
 }
 function resetRound(){
   game.rlPend=null; game.vPend=null;
-  const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a; game.finFilm=null; game.camLock=null; for(const f of [a,b]){ f.finHide=false; f.finSh=null; if(f.ch.id==='angel'&&f.rounds>=1&&game.mode!=='demo'&&!NET.on) filmPreload(); }   /* her finisher film loads while she fights the deciding round */
+  const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a; game.finFilm=null; game.camLock=null; for(const f of [a,b]){ f.finHide=false; f.finSh=null; if(f.ch.id==='angel'&&f.rounds>=1&&game.mode!=='demo'&&!NET.on) filmPreload(); if(f.ch.id==='fresh'&&f.rounds>=1&&game.mode!=='demo') codeSndLoad(); }   /* her finisher film loads while she fights the deciding round */
   game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
   game.slow=null;
   projs=[]; parts.length=0; VFX.length=0; game.phase='intro'; game.pt=0; game.timer=99; game.tc=0; game.stop=0; game.shake=0; game.flash=null; game.ann=null; game.koFlash=null; game.ctrTag=null; game.winner=null; game.koVictim=null; game.hype=0.2; game.heliT0=null; heliStop(); game.koFinal=false; game.fin=null; game.finDone=false; game.finDrain=null; game.finWinAnim=null; game.finVid=false; game.finSlam=null; game.finCine=null; game.finLight=0; game.finFlip=null; game.finWallHit=null; game.finNoZoom=false; for(const f of (game.F||[])){ f.finHold=false; f.finGlitch=0; f.finAnim=null; f.finDaze=false; f.finFade=0; } game.finVidMirror=false; game.finTilt=null; game.finImpact=null; game.finBarK=0; try{ const fv=$('finVid'); fv.classList.remove('on'); fv.pause(); }catch(e){} zoomReset();

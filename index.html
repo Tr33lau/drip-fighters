@@ -3285,6 +3285,7 @@ function filmFall(c,F,fr,snap){ const M=AFILM, d=F.def, j=fr-M.down, L=M.slam-M.
   c.fillStyle='#000'; c.fillRect(0,0,VIEW_W,VIEW_H); c.save(); c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high';
   if(off>0) for(let i=-1;i<2;i++){ const y=sc+i*2*H2-H2; c.save(); c.translate(0,y+H2); c.drawImage(FALLB,0,0.5,160,9,0,0,VIEW_W,H2+1); c.scale(1,-1); c.drawImage(FALLB,0,0.5,160,9,0,0,VIEW_W,H2+1); c.restore(); }   /* the blur: tall smears of the stage's own colors, mirrored so they join up, streaming upward */
   if(off>0){ c.fillStyle='rgba(4,2,14,.30)'; c.fillRect(0,0,VIEW_W,VIEW_H); }
+  if(off>0&&j>L-R-5){ c.globalAlpha=clamp((j-(L-R-5))/6,0,1); c.drawImage(FALLS,0,1,FALLS.width,3,0,off-VIEW_H*1.4,VIEW_W,VIEW_H*1.4+2); c.globalAlpha=1; }   /* the sky above the stage streaks into the blur, so there is no line between them */
   if(off<VIEW_H){ const v=off-VIEW_H*1.05*Math.pow(clamp((L-j-1)/R,0,1),1.35), n=v>10?4:0; for(let i=n;i>=0;i--){ c.globalAlpha=i?0.28:1; if(i===0&&n) c.globalAlpha=0.6; c.drawImage(FALLS,0,off+v*i/(n+1)*0.8,VIEW_W,VIEW_H); } c.globalAlpha=1; }
   c.restore();
   const A=d.ch.anim, T=A&&(A.finCrash?[A.finCrash[Math.min(3,A.finCrash.length-1)]]:A.kdAir); if(!T) return; const D=animDesc(d.ch,T[Math.floor(T.length*0.72)]??T[0],null), f={ch:d.ch,face:d.face}, H=d.ch.drawH||d.ch.h, HB=H*0.16;

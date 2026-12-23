@@ -1606,7 +1606,7 @@ function dsndLoad(){ fetch(DSND_SRC,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; 
     for(const [k,[t,n]] of Object.entries(DSND)){ const s=Math.max(0,Math.round((t-0.05)*sr)), L=Math.min(b.length-s,Math.round((n+0.2)*sr)), o=AU.ctx.createBuffer(1,L,sr); o.getChannelData(0).set(b.getChannelData(0).subarray(s,s+L)); AU.buf[k]=trimVoice(o); } },()=>{}); if(p&&p.catch) p.catch(()=>{}); }).catch(()=>{}); }
 /* plays one of them if this fighter is Draco and it is loaded; false = use the game's usual sound */
 const dSnd=(f,k,vol,n)=>!!(f&&f.ch&&f.ch.id==='draco'&&sfxOK()&&AU.buf[k+(n?1:'')]&&playBuf(n?sfxPick(k,n):k,vol,1));
-function dHit(f,heavy,kick,big,proj){ if(proj) return dSnd(f,'d_starhit',0.85); if(big) return dSnd(f,'d_final',0.95)&&(dSnd(f,'d_heavy',0.5,3),true); if(kick) return dSnd(f,'d_kick',heavy?0.85:0.7,2)&&(heavy&&dSnd(f,'d_heavy',0.35,3),true); return heavy?dSnd(f,'d_heavy',0.8,3):dSnd(f,'d_punch',0.7,2); }
+function dHit(f,heavy,kick,big,proj){ if(proj) return dSnd(f,'d_starhit',1.3); if(big) return dSnd(f,'d_final',1.25)&&(dSnd(f,'d_heavy',0.8,3),true); if(kick) return dSnd(f,'d_kick',heavy?1.45:1.2,2)&&(heavy&&dSnd(f,'d_heavy',0.65,3),true); return heavy?dSnd(f,'d_heavy',1.4,3):dSnd(f,'d_punch',1.35,2); }
 function voice(f,kind,force){ const v=f&&f.ch&&VOICE[f.ch.id]; if(!v||!sfxOK()) return; const t=game.tick;
   if(!force&&t-(f.vT??-999)<(kind==='hit'?14:8)) return; let k=v[kind]; if(!k) return;
   if(Array.isArray(k)) k=k[Math.floor(Math.random()*k.length)]; f.vT=t; const b=AU.buf['v_'+f.ch.id+'_'+k]; return playBuf('v_'+f.ch.id+'_'+k,0.6,1,true)&&b?b.duration:0; }
@@ -2305,7 +2305,7 @@ function buildMoves(ch){
   }
   const projSpecial=(kind,spd,dmg,r)=>({kind:'special',total:40,su:13,proj:true,hits:[],fx:'charge',
     start(f){ if(!dSnd(f,'d_swish',0.6,3)) sfx.whoosh(false); },
-    update(f,t){ if(t===13){ spawnProj(f,{kind,vx:spd*f.face,dmg,chip:Math.round(dmg*0.15),r,y:H*0.6}); if(!dSnd(f,'d_star',0.85)){ sfx.shoot(kind); sfx.throwFx(); } } },
+    update(f,t){ if(t===13){ spawnProj(f,{kind,vx:spd*f.face,dmg,chip:Math.round(dmg*0.15),r,y:H*0.6}); if(!dSnd(f,'d_star',1.15)){ sfx.shoot(kind); sfx.throwFx(); } } },
     pose(f,t){ const e=t<13?easeOut(t/13):t<24?1:1-(t-24)/16; return {lean:34*e,dx:14*e,rot:0.05*e,leg:1-0.1*e,sx:1}; }});
   if(ch.id==='boss') mv.special=projSpecial('coin',6.8,108,24);
   if(ch.id==='boss'&&ch.anim&&ch.anim.throw){ const sp=mv.special;   /* Gold Rush from his clip: thumb-flick; the coin leaves his hand at head height and drops to its usual flight line */
@@ -2816,7 +2816,7 @@ class Fighter{
     if(game.phase==='fight'&&m.kind!=='dash'&&m.kind!=='counter'){ if(m===this.moves.super) voice(this,'big',true); else if(m===this.moves.special) voice(this,'special',true); else if((VOICE[this.ch.id]||{}).always||Math.random()<((m.kind==='punch'||m.kind==='apunch'||m.kind==='cpunch')?0.34:0.67)) voice(this,'attack'); }   /* light attacks grunt about 1 in 3, heavy about 2 in 3 */
     if(m.kind!=='dash'&&this.ctrl instanceof Human&&game.phase==='fight'){ const bt=beatNow(); if(bt&&Math.abs(bt.d)<=beatWin(bt.per)){ this.onBeat=this.moveSerial; this.beatT=45; } }   /* thrown on the beat */ this.landed=false; this.slam=false;
     if(!m.air&&!m.keepAir&&this.y<=0) this.vx=0;
-    if(m.start) m.start(this); else if(m!==this.moves.super&&m.kind!=='dash'&&m.kind!=='counter') dSnd(this,'d_swish',0.55,3);   /* Draco's sleeves cut the air */
+    if(m.start) m.start(this); else if(m!==this.moves.super&&m.kind!=='dash'&&m.kind!=='counter') dSnd(this,'d_swish',0.75,3);   /* Draco's sleeves cut the air */
     game.lastAtk=this;
   }
   endMove(){ const air=this.y>0; this.move=null; if(air){ this.setState('jump'); this.airAtk=true; this.jumpDir=0; } else this.setState(this.holdDown?'crouch':'idle'); }
@@ -2837,7 +2837,7 @@ class Fighter{
         if(t===1){ f.dashX0=f.x; dust(f.x,2,0); sfx.swish(0.6); } f.vx=0; const nx=f.dashX0+f.face*d*(f.ch.size||1); f.dashV=nx-f.x; f.x=nx; }}); }
   spReady(){ return this.spLeft>0&&!(this.spCD>0)&&!(this.moves.special.proj&&this.proj); }
   trySpecial(){ if(!this.spReady()) return false; this.startMove(this.moves.special); this.spCD=this.moves.special.cd||SP_CD; this.spLeft--; return true; }
-  doSuper(){ this.meter=0; this.startMove(this.moves.super); game.flash={f:this,t:44,max:44}; game.hype=1; if(!dSnd(this,'d_super',0.95)) sfx.superFlash(); camZoom(1.3,this,52,0.16); for(let i=0;i<14;i++) sparkle(this.x+rnd(-50,50),this.y+rnd(20,this.ch.h),this.ch.color); }
+  doSuper(){ this.meter=0; this.startMove(this.moves.super); game.flash={f:this,t:44,max:44}; game.hype=1; if(!dSnd(this,'d_super',1.15)) sfx.superFlash(); camZoom(1.3,this,52,0.16); for(let i=0;i<14;i++) sparkle(this.x+rnd(-50,50),this.y+rnd(20,this.ch.h),this.ch.color); }
   update(inp,opp){
     if(this.lockT>0){ this.lockT--; inp=NO_INPUT; this.dashBuf=this.dashBBuf=0; if(this.lockT===0) this.ctrSlow=false; }   /* caught by a counter: no buffered quick step either */
     if(this.ctrLungeX!=null&&!isFinite(this.ctrLungeX)) this.ctrLungeX=null;

@@ -3249,7 +3249,7 @@ function filmPlace(F){ const W=F.att, d=F.def, f=Math.sign(d.x-W.x)||W.face, lo=
   F.st='fhop'; F.ht=0; F.hn=Math.round(clamp(D/20,8,20)); F.hg=(F.wx-W.x)*f>0?'dashF':'dashB'; CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; game.ann=null; if(!AFILM.buf) sfx.swish(); }
 function filmStart(F){ const W=F.att, d=F.def, v=$('finVid'); if(AFILM.pre&&!F.pre&&finLen(W,AFILM.pre)){ F.pre=true; F.pt=0; F.st='fpre'; CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; game.ann=null; return; }   /* he gets out of his fighting stance with his own game animation first */
   F.st='film'; F.t0=performance.now(); F.cue=0; F.set=false; F.hit=false; W.finHold=true; W.vx=0; W.ghosts.length=0;
-  game.ann=null; game.finFilm=F; F.snd=!!(AFILM.buf&&AU.ctx); if(F.snd){ songPause(); game.songFilm=F; } CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; v.muted=true; try{ if(v.currentTime>0.01) v.currentTime=0; }catch(e){} W.finHide=v.readyState>=2; if(W.finHide) W.finAnim=null; const p=v.play(); if(p&&p.catch) p.catch(()=>{ F.dead=true; }); }
+  game.ann=null; game.finFilm=F; F.snd=!!(AFILM.buf&&AU.ctx); if(F.snd){ songPause(); game.songFilm=F; } CAMZ.to=1; CAMZ.hold=0; CAMZ.rate=0.2; v.muted=true; try{ if(v.currentTime>0.01) v.currentTime=0; }catch(e){} W.finHide=v.readyState>=2; if(W.finHide) W.finAnim=null; F.mt=null; if(v.requestVideoFrameCallback){ const cb=(n,m)=>{ F.mt=m.mediaTime; if(game.finFilm===F&&!F.over) v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); } const p=v.play(); if(p&&p.catch) p.catch(()=>{ F.dead=true; }); }
 function filmEnd(F){ const W=F.att, d=F.def; W.finHide=d.finHide=false; W.finSh=null; W.finHold=false; game.finFilm=null; game.camLock=null; try{ $('finVid').pause(); }catch(e){} }
 /* Draco's ends on the broken machine: the match is decided behind that picture (his win pose plays on its screen), it keeps smoking, and the result screen comes up next */
 function filmOver(F){ const cl=game.camLock; filmEnd(F); game.camLock=cl; game.finFilm=F; F.over=true; filmKO(F); F.att.setState('win'); endRound(); game.ann=null; setTimeout(()=>{ if(game.songFilm===F){ game.songFilm=null; songResume(); } },2600); }
@@ -3373,7 +3373,8 @@ function lookBack(c,F,fr,snap,ox,oy,k,oxS,mir){ const M=AFILM, j=fr-M.look, J=M.
   const pic=(q,dx)=>{ const w=VIEW_W*q[0], h=VIEW_H*q[0]; let x=q[1]+dx; c.drawImage(LOOKS,x,q[2],w,h); if(x>0){ c.save(); c.translate(x+0.5,0); c.scale(-1,1); c.drawImage(LOOKS,0,q[2],w,h); c.restore(); } if(x+w<VIEW_W){ c.save(); c.translate(x+2*w-0.5,0); c.scale(-1,1); c.drawImage(LOOKS,0,q[2],w,h); c.restore(); } };
   c.save(); c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.fillStyle='#000'; c.fillRect(0,0,VIEW_W,VIEW_H);
   if(j<J){ const m=M.cam[clamp(Math.floor(j+0.01),0,M.cam.length-1)], z=k*m[0]; F.lkq=[z,mir?VIEW_W-ox-k*m[1]-z*(VIEW_W-oxS):ox+k*m[1]-z*oxS,oy+k*m[2]]; F.lkq[1]=clamp(F.lkq[1],VIEW_W-VIEW_W*z,0); pic(F.lkq,0); c.restore(); return; }   /* (never past the edge of the picture) */
-  const K=lookKey(), L=LUP[mir&&LOOKUP[K+'L']?K+'L':K], P=M.pz[clamp(Math.floor(j-J+0.01),0,M.pz.length-1)], q=0.75*k;
+  const K=lookKey(), L=LUP[mir&&LOOKUP[K+'L']?K+'L':K], vf=F.mt!=null?Math.round(F.mt*M.fps):-9, P=M.pz[clamp((Math.abs(vf-fr)<2.2?vf:Math.floor(fr+0.01))-M.turn,0,M.pz.length-1)],   /* (the film picture that is really on the screen, which can be one behind the clock: the torn edge has to fit it) */
+    q=0.75*k;
   if(mir){ c.translate(VIEW_W,0); c.scale(-1,1); }
   if(P[0]>22){ c.fillStyle='#b9dcf4'; c.fillRect(0,0,VIEW_W,VIEW_H); }   /* through the hole: only the sky is left */
   else if(L&&L.im) c.drawImage(L.im,ox+(P[1]-925*P[0])*q,oy+(P[2]-186*P[0])*q,1280*P[0]*q,720*P[0]*q);

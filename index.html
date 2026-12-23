@@ -3357,12 +3357,14 @@ function lookBack(c,F,fr,snap){ const M=AFILM, W=F.att, j=fr-M.look, S=M.lset-M.
   c.restore(); }
 /* the opponent, already far up in the sky the hole opens on: from the floor he is only a tumbling speck on the end of a thin trail of smoke,
    so no fighter is ever seen from the wrong side */
-function lookFoe(c,F,fr){ const j=fr-AFILM.lset+1; if(j<0) return; const at=q=>{ const z=clamp(q/30,-0.25,1), e=z<0?z*2:1-(1-z)*(1-z); return [668+40*e+7*e*e,196-104*e]; }, S=q=>{ const z=clamp(q/30,0,1); return 7.5*(1-z)*(1-z)+1.7; }, a0=Math.min(1,j/2);
-  c.save(); c.lineCap='round'; for(let i=15;i>=1;i--){ const q=j-i*0.95, a=at(q), b=at(q+0.95), w=S(q)*(0.8+i*0.13), y=Math.sin(i*1.7+j*0.25)*i*0.10; c.strokeStyle=`rgba(${150-i*3},${128-i},${132-i},${0.42*a0*(1-i/16)})`; c.lineWidth=w; c.beginPath(); c.moveTo(a[0]+y,a[1]); c.lineTo(b[0]+y,b[1]); c.stroke(); }
-  const p=at(j), r=S(j); c.globalAlpha=a0; c.translate(p[0],p[1]); c.rotate(j*0.42); c.fillStyle='#17131f'; c.beginPath(); c.ellipse(0,0,r,r*0.62,0,0,7); c.fill(); c.beginPath(); c.ellipse(r*0.5,r*0.45,r*0.5,r*0.32,0.8,0,7); c.fill(); c.restore(); }
+function lookFoe(c,F,fr){ const j=fr-AFILM.lset-2; if(j<0) return; const at=q=>{ const z=clamp(q/30,-0.3,1), e=z<0?z*2:1-(1-z)*(1-z); return [668+40*e+7*e*e,196-104*e]; }, r=7.5*(1-clamp(j/30,0,1))**2+1.7, a0=Math.min(1,j/3), p=at(j), n=12, L=[], R=[];
+  for(let i=0;i<=n;i++){ const q=at(j-i*1.2), u=i/n, w=r*0.45+(2+r*0.75)*u, x=q[0]+Math.sin(u*5+j*0.12)*3.2*u; L.push([x-w,q[1]]); R.unshift([x+w,q[1]]); }   /* one soft ribbon of smoke, wider and thinner the older it is */
+  const e=at(j-n*1.2), g=c.createLinearGradient(p[0],p[1],e[0],e[1]); g.addColorStop(0,`rgba(112,98,110,${0.62*a0})`); g.addColorStop(0.35,`rgba(150,140,152,${0.36*a0})`); g.addColorStop(1,'rgba(190,190,205,0)');
+  c.save(); c.fillStyle=g; for(const k of [1,0.55]){ c.globalAlpha=k===1?0.6:0.75; c.beginPath(); L.concat(R).forEach((q,i)=>{ const m=(L[i<=n?i:2*n+1-i][0]+R[i<=n?n-i:i-n-1][0])/2, x=m+(q[0]-m)*k; i?c.lineTo(x,q[1]):c.moveTo(x,q[1]); }); c.closePath(); c.fill(); }
+  c.globalAlpha=a0; c.translate(p[0],p[1]); c.rotate(j*0.42); c.fillStyle='#17131f'; c.beginPath(); c.ellipse(0,0,r,r*0.62,0,0,7); c.fill(); c.beginPath(); c.ellipse(r*0.5,r*0.45,r*0.5,r*0.32,0.8,0,7); c.fill(); c.restore(); }
 /* draws one frame of the film over the fight that has just been drawn */
 function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readyState<2||!v.videoWidth) return; if(game.paused&&!v.paused){ v.pause(); filmSndStop(F); }
-  const fr=filmFr(), part=filmPart(fr), W=F.att, src=filmFrame(F,v,fr), vw=src.width, vh=src.height/2, k=part==='stage'||part==='fall'?1:Math.max(1,VIEW_W/960), mir=W.face<0&&(part==='stage'||(part==='close'&&M.id!=='draco')||part==='fall'), kw=960*k, kh=540*k, oy=part==='roof'?0:(VIEW_H-kh)*(part==='look'?0.12:0.5); let ox=(VIEW_W-kw)/2;
+  const fr=filmFr(), part=filmPart(fr), W=F.att, src=filmFrame(F,v,fr), vw=src.width, vh=src.height/2, k=part==='stage'||part==='fall'?1:Math.max(1,VIEW_W/960), mir=W.face<0&&(part==='stage'||(part==='close'&&M.id!=='draco')||part==='fall'), kw=960*k, kh=540*k, oy=part==='roof'?0:(VIEW_H-kh)*(part==='look'?0:0.5); let ox=(VIEW_W-kw)/2;
   const px=cv.width/VIEW_W, snapx=q=>Math.round(q*px)/px, live=part==='stage'||part==='fall';
   if(live){ const sx=F.wx-cam.x-(M.sh||0)*W.face; ox=snapx((mir?VIEW_W-sx:sx)-290); }
   if(part==='roof'&&VIEW_W<800) ox-=(800-VIEW_W)*0.3;   /* upright phones: the picture is cropped, so it is centered on the hole */

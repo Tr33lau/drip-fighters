@@ -3361,10 +3361,11 @@ function filmFall(c,F,fr,snap){ const M=AFILM, d=F.def, j=fr-M.down, L=M.slam-M.
   c.save(); c.globalCompositeOperation='lighter'; for(let i=0;i<9;i++){ const x=d.x-cam.x+((i*53)%170-85), t=((j*0.13+i*0.37)%1), y0=y+30-t*260, g=c.createLinearGradient(0,y0-90,0,y0); g.addColorStop(0,'rgba(160,225,255,0)'); g.addColorStop(1,`rgba(200,240,255,${0.5*(1-t)*(1-e)})`); c.fillStyle=g; c.fillRect(x,y0-90,2,90); } c.restore(); }
 /* Draco looks up. First on his own side of the fight: the camera closes in on him while the fight behind him keeps running (it grows with the same camera
    as the film, M.cam: size and offset per frame). Then a cut to the low shot from behind him: the level's own sky, or its ceiling, with the small hole torn in it
-   (LOOKUP, one picture per level); he leaves through that hole, so the picture grows with the film's camera (M.pz: size, and where the hole is) */
-const LOOKUP={block:'374d0ed2-c702-49d5-91cb-66dfef783a68',arcade:'077cfb8b-1f81-40ca-a791-33a140f91784'}, INDOOR={arcade:1,gym:1,roof:1}, LUP={};
+   (LOOKUP, one picture per level; facing left the whole shot is turned over, so a level with a sign on its wall has a second picture, L, whose sign then reads right); he leaves through that hole, so the picture grows with the film's camera (M.pz: size, and where the hole is) */
+const LOOKUP={block:'374d0ed2-c702-49d5-91cb-66dfef783a68',arcade:'077cfb8b-1f81-40ca-a791-33a140f91784',arcadeL:'011fa8a0-2e8c-43b0-8856-37dbd549c57a'}, INDOOR={arcade:1,gym:1,roof:1}, LUP={};
 const lookKey=()=>{ const id=String(game.stage&&game.stage.id||'').replace(/3d$/,''); return LOOKUP[id]?id:INDOOR[id]?'arcade':'block'; };
-function lookLoad(){ const k=lookKey(); if(LUP[k]) return; const L=LUP[k]={im:null}; fetch(FV+LOOKUP[k]+'.webp',{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.blob(); }).then(b=>{ const im=new Image(); im.onload=()=>{ L.im=im; }; im.src=URL.createObjectURL(b); }).catch(()=>{ delete LUP[k]; }); }
+function lookLoad(){ const k=lookKey(); lookGet(k); if(LOOKUP[k+'L']) lookGet(k+'L'); }
+function lookGet(k){ if(LUP[k]) return; const L=LUP[k]={im:null}; fetch(FV+LOOKUP[k]+'.webp',{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.blob(); }).then(b=>{ const im=new Image(); im.onload=()=>{ L.im=im; }; im.src=URL.createObjectURL(b); }).catch(()=>{ delete LUP[k]; }); }
 let LOOKS=null, LOOKB=null;
 function lookBack(c,F,fr,snap,ox,oy,k,oxS,mir){ const M=AFILM, j=fr-M.look, J=M.turn-M.look;
   if(snap){ if(!LOOKS){ LOOKS=document.createElement('canvas'); LOOKB=document.createElement('canvas'); LOOKB.width=160; LOOKB.height=90; } if(LOOKS.width!==cv.width||LOOKS.height!==cv.height){ LOOKS.width=cv.width; LOOKS.height=cv.height; }
@@ -3372,7 +3373,8 @@ function lookBack(c,F,fr,snap,ox,oy,k,oxS,mir){ const M=AFILM, j=fr-M.look, J=M.
   const pic=(q,dx)=>{ const w=VIEW_W*q[0], h=VIEW_H*q[0]; let x=q[1]+dx; c.drawImage(LOOKS,x,q[2],w,h); if(x>0){ c.save(); c.translate(x+0.5,0); c.scale(-1,1); c.drawImage(LOOKS,0,q[2],w,h); c.restore(); } if(x+w<VIEW_W){ c.save(); c.translate(x+2*w-0.5,0); c.scale(-1,1); c.drawImage(LOOKS,0,q[2],w,h); c.restore(); } };
   c.save(); c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.fillStyle='#000'; c.fillRect(0,0,VIEW_W,VIEW_H);
   if(j<J){ const m=M.cam[clamp(Math.floor(j+0.01),0,M.cam.length-1)], z=k*m[0]; F.lkq=[z,mir?VIEW_W-ox-k*m[1]-z*(VIEW_W-oxS):ox+k*m[1]-z*oxS,oy+k*m[2]]; F.lkq[1]=clamp(F.lkq[1],VIEW_W-VIEW_W*z,0); pic(F.lkq,0); c.restore(); return; }   /* (never past the edge of the picture) */
-  const L=LUP[lookKey()], P=M.pz[clamp(Math.floor(j-J+0.01),0,M.pz.length-1)], q=0.75*k;
+  const K=lookKey(), L=LUP[mir&&LOOKUP[K+'L']?K+'L':K], P=M.pz[clamp(Math.floor(j-J+0.01),0,M.pz.length-1)], q=0.75*k;
+  if(mir){ c.translate(VIEW_W,0); c.scale(-1,1); }
   if(P[0]>22){ c.fillStyle='#b9dcf4'; c.fillRect(0,0,VIEW_W,VIEW_H); }   /* through the hole: only the sky is left */
   else if(L&&L.im) c.drawImage(L.im,ox+(P[1]-925*P[0])*q,oy+(P[2]-186*P[0])*q,1280*P[0]*q,720*P[0]*q);
   else c.drawImage(LOOKB,18,11,124,40,0,0,VIEW_W,VIEW_H);   /* (not loaded in time: the top of the stage, soft) */
@@ -3439,10 +3441,10 @@ function filmWreck(c,F,fr,k){ const M=AFILM, v=$('finVid'), now=performance.now(
 const filmStatic=k=>{ if(!sfxOK()) return; const t=AU.ctx.currentTime; for(let i=0;i<7;i++) noise(0.02+glh(i,601)*0.06,(0.25+glh(i,602)*0.3)*k,'bandpass',900+glh(i,603)*5000,0,1.2,null,t+glh(i,604)*0.28); tone('square',300+glh(3,605)*900,160,0.05,0.10*k,null,t+0.06); };
 /* draws one frame of the film over the fight that has just been drawn */
 function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readyState<2||!v.videoWidth) return; if(game.paused&&!v.paused){ v.pause(); filmSndStop(F); }
-  const fr=filmFr(), part=filmPart(fr), W=F.att, src=filmFrame(F,v,fr), vw=src.width, vh=src.height/2, K0=Math.max(1,VIEW_W/960), look=part==='look', lq=look?clamp((Math.floor(fr+0.01)-M.look)/(M.turn-M.look),0,1):0, lu=lq*lq*(3-2*lq), k=part==='stage'||part==='fall'?1:look?1+(K0-1)*lu:K0, mir=W.face<0&&(part==='stage'||part==='sky'||(look&&fr<M.turn)||(part==='close'&&M.id!=='draco')||part==='fall'), kw=960*k, kh=540*k, oy=part==='roof'?0:(VIEW_H-kh)*(part==='look'?0:0.5); let ox=(VIEW_W-kw)/2;
+  const fr=filmFr(), part=filmPart(fr), W=F.att, src=filmFrame(F,v,fr), vw=src.width, vh=src.height/2, K0=Math.max(1,VIEW_W/960), look=part==='look', lq=look?clamp((Math.floor(fr+0.01)-M.look)/(M.turn-M.look),0,1):0, lu=lq*lq*(3-2*lq), k=part==='stage'||part==='fall'?1:look?1+(K0-1)*lu:K0, mir=W.face<0&&(part==='stage'||part==='sky'||look||(part==='close'&&M.id!=='draco')||part==='fall'), kw=960*k, kh=540*k, oy=part==='roof'?0:(VIEW_H-kh)*(part==='look'?0:0.5); let ox=(VIEW_W-kw)/2;
   const px=cv.width/VIEW_W, snapx=q=>Math.round(q*px)/px, live=part==='stage'||part==='fall'||(look&&lu<1); let oxS=0;
   if(live){ const sx=F.wx-cam.x-(M.sh||0)*W.face; ox=oxS=snapx((mir?VIEW_W-sx:sx)-290);
-    if(look){ const oxC=(VIEW_W-960*K0)/2, to=mir?VIEW_W-oxC-2*368*K0:oxC; ox=oxS+(to-oxS)*lu; } }   /* the camera leaves the fight from exactly where it was: he starts at his own size on his own spot (facing left, the picture turns over as the camera swings, so his jacket reads right) */
+    if(look){ const to=(VIEW_W-960*K0)/2; ox=oxS+(to-oxS)*lu; } }   /* the camera leaves the fight from exactly where it was: he starts at his own size on his own spot; facing left, all of it is turned over */
   if((part==='roof'||part==='froof'||part==='fdown')&&VIEW_W<800) ox-=(800-VIEW_W)*0.3;   /* upright phones: the picture is cropped, so it is centered on the hole */
   if(part==='close'){ if(!F.blr){ F.blr=true; if(!FBLR){ FBLR=document.createElement('canvas'); FBLR.width=40; FBLR.height=24; } const b=FBLR.getContext('2d'); b.imageSmoothingQuality='high'; b.drawImage(cv,cv.width*0.1,cv.height*0.2,cv.width*0.55,cv.height*0.5,0,0,40,24); } c.drawImage(FBLR,1,1,38,22,0,0,VIEW_W,VIEW_H); }
   if(part==='fall') filmFall(c,F,fr,snap);

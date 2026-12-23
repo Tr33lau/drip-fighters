@@ -3389,7 +3389,7 @@ function skyFoe(c,F,fr){ const M=AFILM, d=F.def, ch=d.ch, j=fr-M.fire, i=fr-M.sk
 /* the top of the machine: he comes up out of the punched hole and is gone into the sky; later the laser puts him back down the same hole */
 function roofFoe(c,F,fr){ const M=AFILM, d=F.def, ch=d.ch, A=ch.anim, X=663, Y=418; if(!A||!A.kdAir) return; const pose={lean:0,leg:1,sx:1,sy:1,rot:0,dx:0,dy:0,piv:0}, f={ch,face:-1};
   if(fr<M.look){ const j=fr-M.kb; if(j<0||j>12) return; const L=A.launch||A.kdAir, D=animDesc(ch,L[Math.min(L.length-1,Math.floor(L.length*(0.05+0.02*j)))],null), H=ch.drawH||ch.h, K=[[0,560],[1,410],[2,300],[3.5,205],[5,105],[7,-60],[9,-260],[12,-620]], Yq=q=>{ let i=0; while(i<K.length-2&&q>K[i+1][0]) i++; const a=K[i], b=K[i+1]; return a[1]+(b[1]-a[1])*clamp((q-a[0])/(b[0]-a[0]),0,1); }, sc=0.80-0.012*j;
-    c.save(); c.beginPath(); c.rect(X-400,-300,800,Y+311); c.clip(); for(let i=8;i>=0;i--){ const q=j-i*0.16; if(i&&q<0.7) continue; c.save(); c.translate(X+Math.max(0,q-3)*3,Yq(q)); c.rotate((A.launch?0:-0.95)+0.04*q); c.scale(sc,sc*1.06); c.translate(0,H*0.5-GROUND); drawSprite(c,D,f,cam.x,0,pose,i?0.15*(1-i/9):1); c.restore(); } c.restore(); return; }
+    c.save(); c.beginPath(); c.rect(X-400,-300,800,Y+311); c.clip(); for(let i=8;i>=0;i--){ const q=j-i*0.16; if(i&&q<0.7) continue; c.save(); c.translate(X-20+Math.max(0,q-3)*3,Yq(q)); c.rotate((A.launch?0:-0.95)+0.04*q); c.scale(sc,sc*1.06); c.translate(0,H*0.5-GROUND); drawSprite(c,D,f,cam.x,0,pose,i?0.15*(1-i/9):1); c.restore(); } c.restore(); return; }
   const j=fr-M.kd, n=M.kh-M.kd, D=animDesc(ch,foeLie(ch,0.46),null), C=foeChest(ch,0.46), sc=0.60, at=q=>{ const u=clamp(q/n,-0.3,1.4), s=470*(1-u); return [X-LZX*s,Y-10-LZY*s]; }, p=at(j);
   if(j<n+0.5){ c.save(); c.beginPath(); c.rect(X-500,-300,1000,Y+308); c.clip(); for(let i=6;i>=0;i--){ const q=at(j-i*0.22); c.save(); c.translate(q[0],q[1]); c.scale(sc,sc); c.translate(-C[0],C[1]-GROUND); drawSprite(c,D,f,cam.x,0,pose,i?0.15*(1-i/8):1); c.restore(); } c.restore(); }
   const e=j<n?p:[X,Y-4], w=52; laser(c,e[0]-LZX*620,e[1]-LZY*620,e[0],e[1],w,1,j); laserHit(c,e[0],e[1],j<n?70:110,1,j); }
@@ -3399,7 +3399,7 @@ function levelLaser(c,F,fr){ const M=AFILM, d=F.def, s=F.att.face, j=fr-M.crash,
   if(a>0){ laser(c,x-s*LZX*L,y-LZY*L,x,y,Math.max(6,w),1,fr); laserHit(c,x,y,j<0?92:130*a+30,a,fr); } }
 /* the game he crashed back into is a broken machine: from the crash on, the level tears, splits its colors and dims like a bad connection. It comes in
    fits (a new throw of the dice every 4 film frames), hard at the crash and again just before the last picture */
-function filmBroke(c,F){ const M=AFILM, fr=filmFr(), j=fr-M.crash; if(j<0||fr>=M.fend) return; const n=Math.floor(j/4), hot=glh(n,771)<0.45; let I=hot?0.30+0.45*glh(n,772):0; if(fr>=M.td) I*=0.7; I=Math.max(I,1.25-j/9,0.9*clamp((fr-M.fend+5)/4,0,1));
+function filmBroke(c,F){ const M=AFILM, fr=filmFr(), j=fr-M.crash; if(j<0||fr>=M.fend) return; const n=Math.floor(j/4), hot=glh(n,771)<0.58; let I=hot?0.50+0.55*glh(n,772):0.08; if(fr>=M.td) I*=0.7; I=Math.max(I,1.25-j/9,0.9*clamp((fr-M.fend+5)/4,0,1));
   if(glh(n,773)<0.24&&j>12){ c.fillStyle='rgba(2,2,12,.30)'; c.fillRect(0,0,VIEW_W,VIEW_H); }
   if(I>0.05) glitchFX(c,cv,cv.width,cv.height,cv.width/VIEW_W,Math.floor(j*2.5),I); }
 /* the last picture: the camera backs out of the fight, through the glass, until the smoking machine is standing there in the field with the fight still running

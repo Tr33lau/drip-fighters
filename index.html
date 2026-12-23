@@ -3094,7 +3094,7 @@ const FILMS={angel:{snd:FV+'068815ae-d8fa-49d4-9e35-45067746f17a.mp3',sndEnd:13.
    (close); then two right-foot taps run along the floor into the opponent: the first (hits) rocks him, the second (launch) sends him
    out through the top of the game (brk). The Superman kick is his take-off after him (fly). path = where he is on the stage, 0-960.
    Still to come: the look up before the kick, the sky, the lasers. For now they both just drop back down (crash). */
-FILMS.draco={id:'draco',gap:347,sh:33,src:FV+'713371cc-12be-47ca-8345-1e4e3e364298.mp4',fps:24,cab:1e9,roof:1e9,bang:1e9,punch:1e9,cab2:1e9,down:1e9,slam:1e9,land:31,close:36,back:61,hits:[72],launch:82,brk:89,fly:125,fade:143,crash:154,end:176,path:[237,238,239,244,247,249,256,257,258,258,257,257,256,256,256,255,255,252,251,250,249,247,247,248,249,249,249,250,250,249,249,249,248,248,249,252,261,263,265,267,273,275,278,282,294,297,299,301,307,311,316,319,318,317,317,317,317,317,317,317,316,317,317,318]};
+FILMS.draco={id:'draco',gap:347,sh:33,src:FV+'0c5a3cd5-5458-4223-84af-4bcda51b125a.mp4',fps:24,cab:1e9,roof:1e9,bang:1e9,punch:1e9,cab2:1e9,down:1e9,slam:1e9,land:31,close:36,back:61,hits:[72],launch:82,brk:89,look:99,lset:124,look2:148,fly:160,fade:178,crash:189,end:211,path:[237,238,239,244,247,249,256,257,258,258,257,257,256,256,256,255,255,252,251,250,249,247,247,248,249,249,249,250,250,249,249,249,248,248,249,252,261,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,263,318,317,317,317,317,317,317,317,316,317,317,318,318,318,318,318,318,317,317,317,317,317,317,317,317,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290]};
 let AFILM=FILMS.angel; const filmUse=id=>{ if(FILMS[id]) AFILM=FILMS[id]; };
 const FIN_WIN=180, FIN_IDLE={l:0,r:0,u:0,d:0,p:0,k:0,s:0,x:0,pp:0,pk:0,ps:0,px:0};
 const FIN_R=0.3, FIN_CR=0.4;   /* side moves: 12 fps clip frames a little faster than real time · cinematics: 24 fps, real time */
@@ -3231,7 +3231,7 @@ const filmSrcOK=v=>{ const u=v.getAttribute('src'); return !!u&&(u===AFILM.url||
 function filmPreload(){ filmSndLoad(); const M=AFILM, v=$('finVid'), put=u=>{ if(v.getAttribute('src')!==u){ v.src=u; v.load(); } }; if(M.url) return put(M.url); put(M.src); if(M.get) return; M.get=true;
   fetch(M.src,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(b=>{ M.url=URL.createObjectURL(new Blob([b],{type:'video/mp4'})); if(!game.finFilm&&v.getAttribute('src')===M.src) put(M.url); }).catch(()=>{ M.get=false; }); }
 const filmFr=()=>{ const v=$('finVid'); return v.currentTime*AFILM.fps; };
-const filmPart=fr=>{ const M=AFILM; return fr<M.close?'stage':fr<M.back?'close':fr<M.cab?'stage':fr<M.roof?'cab':fr<M.cab2?'roof':fr<M.down?'cab':fr<M.slam?'fall':'stage'; };
+const filmPart=fr=>{ const M=AFILM; return fr<M.close?'stage':fr<M.back?'close':M.look&&fr>=M.look&&fr<M.look2?'look':fr<M.cab?'stage':fr<M.roof?'cab':fr<M.cab2?'roof':fr<M.down?'cab':fr<M.slam?'fall':'stage'; };
 /* Her rush in the film always covers the same ground (380), so that gap has to be there for real: close up, her stomp blows him back to it;
    with a wall behind him she hops back first; from far away she dashes in first. Nobody jumps to a new spot. */
 function filmPlace(F){ const W=F.att, d=F.def, f=Math.sign(d.x-W.x)||W.face, lo=165, hi=STAGE_W-165; W.face=f; const G=AFILM.gap||380; let dx=Math.abs(d.x-W.x)>=G?d.x:W.x+f*G; dx=clamp(dx,lo,hi); F.dx=dx; F.wx=dx-f*G; F.m=dx-f*190;
@@ -3294,7 +3294,7 @@ const DRACO_CUES=sfx=>{ const M=AFILM, boom=(sh,r)=>{ game.shake=Math.max(game.s
     [M.launch+1,F=>{ const d=F.def, W=F.att; F.hit=true; F.hits++; W.comboShow=F.hits; W.comboT=110; d.flash=5; voice(d,'hit',true); sfx.hit(true,true,false,true); boom(22,1);
       hitSpark(d.x,d.y+d.ch.h*0.3,true,F.F.c1); KOFX.rings.push({x:d.x,y:d.ch.h*0.4,R:300,t:0,d:0,max:22,c:F.F.c1},{x:d.x,y:d.ch.h*0.4,R:180,t:0,d:4,max:18,c:F.F.c2});
       d.finHold=false; d.finAnim=null; d.y=Math.max(d.y,6); d.setState('air'); d.vy=26; d.airVy0=26; d.vx=0; d.launchFx=true; d.juggle=9; }],
-    [M.brk,F=>{ sfx.shoot('boom'); sfx.hit(true,false,false,true); boom(24,1); voice(F.def,'hit',true); }],[M.fly-14,()=>sfx.swish(0.5)],[M.fly,()=>{ sfx.superFlash(); sfx.whoosh(true); sfx.shoot('boom'); boom(16,0.9); }],[M.fly+10,()=>{ sfx.thud(true); boom(10,0.5); }],[M.crash-9,()=>sfx.whoosh(true)],
+    [M.brk,F=>{ sfx.shoot('boom'); sfx.hit(true,false,false,true); boom(24,1); voice(F.def,'hit',true); }],[M.look,()=>sfx.whoosh(true)],[M.look+13,()=>sfx.whoosh(true)],[M.lset,()=>sfx.shoot('halo')],[M.look2,()=>sfx.whoosh(true)],[M.fly,()=>{ sfx.superFlash(); sfx.whoosh(true); sfx.shoot('boom'); boom(16,0.9); }],[M.fly+10,()=>{ sfx.thud(true); boom(10,0.5); }],[M.crash-9,()=>sfx.whoosh(true)],
     [M.crash,F=>{ const d=F.def; F.hits++; F.att.comboShow=F.hits; F.att.comboT=150; sfx.superFlash(); sfx.hit(true,true,false,true); sfx.thud(true); sfx.ko(); boom(26,1); for(let i=0;i<6;i++) dust(d.x+rnd(-60,60),0,i%2?1:-1);
       KOFX.rings.push({x:d.x,y:4,R:520,t:0,d:0,max:32,c:F.F.c1},{x:d.x,y:4,R:340,t:0,d:4,max:28,c:F.F.c2}); d.vKoDur=voice(d,'ko',true)||0; announce(F.F.tag,{c1:'#fff',c2:F.F.c1,c3:F.F.c2,max:130,size:0.5}); ann('ko','K.O.'); }]]; };
 function dracoStep(F,fr){ const W=F.att, d=F.def, M=AFILM, A=d.ch.anim||{};
@@ -3342,6 +3342,24 @@ function filmFall(c,F,fr,snap){ const M=AFILM, d=F.def, j=fr-M.down, L=M.slam-M.
   for(let i=7;i>=1;i--) draw(-i*17,0.15*(1-i/8),1+i*0.035);   /* the trail */
   draw(0,1,1);
   c.save(); c.globalCompositeOperation='lighter'; for(let i=0;i<9;i++){ const x=d.x-cam.x+((i*53)%170-85), t=((j*0.13+i*0.37)%1), y0=y+30-t*260, g=c.createLinearGradient(0,y0-90,0,y0); g.addColorStop(0,'rgba(160,225,255,0)'); g.addColorStop(1,`rgba(200,240,255,${0.5*(1-t)*(1-e)})`); c.fillStyle=g; c.fillRect(x,y0-90,2,90); } c.restore(); }
+/* Draco looks up: the camera leaves the side view, swings round behind him and tilts up at the hole. The stage behind him is one picture of the
+   real stage taken as the shot starts: sharp at first, a sideways smear while the camera swings, then its upper part far out of focus */
+let LOOKS=null, LOOKB=null;
+function lookBack(c,F,fr,snap){ const M=AFILM, W=F.att, j=fr-M.look, S=M.lset-M.look;
+  if(snap){ if(!LOOKS){ LOOKS=document.createElement('canvas'); LOOKB=document.createElement('canvas'); LOOKB.width=48; LOOKB.height=27; } const w=Math.round(cv.width*0.75), h=Math.round(cv.height*0.75); LOOKS.width=w; LOOKS.height=h;
+    const a=LOOKS.getContext('2d'); a.imageSmoothingQuality='high'; a.drawImage(cv,0,0,w,h); const b=LOOKB.getContext('2d'); b.imageSmoothingQuality='high'; b.drawImage(LOOKS,0,0,w,h,0,0,48,27); }
+  const w=LOOKS.width, h=LOOKS.height, z=1.32-0.10*clamp(j/16,0,1), cw=w/z, ch=h/z, fx=clamp((W.x-cam.x)/VIEW_W*w-cw*0.42,0,w-cw), u=clamp((j-13)/(S-13),0,1), sp=u*u*(3-2*u);
+  c.save(); c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.fillStyle='#000'; c.fillRect(0,0,VIEW_W,VIEW_H);
+  if(sp<0.5){ const v=j>13?Math.min(1,(j-13)/4):0, off=-VIEW_W*0.55*sp, n=v?7:0;   /* swinging: the same picture smeared sideways */
+    for(let i=n;i>=0;i--){ c.globalAlpha=i===n?1:1/(n-i+1); const x=off-i*VIEW_W*0.035*v; c.drawImage(LOOKS,fx,h-ch,cw,ch,x,0,VIEW_W,VIEW_H); if(x<0) { c.save(); c.translate(x+2*VIEW_W-1,0); c.scale(-1,1); c.drawImage(LOOKS,fx,h-ch,cw,ch,0,0,VIEW_W,VIEW_H); c.restore(); } } }
+  c.globalAlpha=clamp((sp-0.12)/0.33,0,1); if(c.globalAlpha>0){ const dx=(1-sp)*VIEW_W*0.5, p=1.04+0.05*clamp((j-S)/24,0,1);   /* settled: the top of the stage, soft, close behind the hole */
+    c.drawImage(LOOKB,6,1,36,15,dx-VIEW_W*(p-1)/2-VIEW_W*0.5*(1-sp),-VIEW_H*(p-1)/2,VIEW_W*(p+0.5*(1-sp)),VIEW_H*p); }
+  c.restore(); }
+/* the opponent, already far up in the sky the hole opens on, still climbing */
+function lookFoe(c,F,fr){ const M=AFILM, j=fr-M.lset+2; if(j<0) return; const d=F.def, A=d.ch.anim, L=A&&(A.launch||A.kdAir); if(!L) return; const u=clamp(j/24,0,1), e=1-(1-u)*(1-u), s=0.42*(1-e)+0.13;
+  const D=animDesc(d.ch,L[Math.min(L.length-1,Math.floor(L.length*(0.1+0.25*u)))],null), H=d.ch.drawH||d.ch.h, pose={lean:0,leg:1,sx:1,sy:1,rot:0,dx:0,dy:0,piv:0}, f={ch:d.ch,face:-1};
+  const at=(q,al)=>{ const z=clamp(q/24,0,1), k=1-(1-z)*(1-z); c.save(); c.translate(694+14*k,150-62*k); c.rotate((A.launch?0:-0.95)+0.35*k); const g=0.42*(1-k)+0.13; c.scale(g,g); c.translate(0,H*0.5-GROUND); drawSprite(c,D,f,cam.x,0,pose,al); c.restore(); };
+  c.save(); c.globalAlpha=1; for(let i=5;i>=1;i--) if(j-i*0.8>0) at(j-i*0.8,0.10); at(j,Math.min(1,j/2)); c.restore(); }
 /* draws one frame of the film over the fight that has just been drawn */
 function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readyState<2||!v.videoWidth) return; if(game.paused&&!v.paused){ v.pause(); filmSndStop(F); }
   const fr=filmFr(), part=filmPart(fr), W=F.att, src=filmFrame(F,v,fr), vw=src.width, vh=src.height/2, k=part==='stage'||part==='fall'?1:Math.max(1,VIEW_W/960), mir=W.face<0&&(part==='stage'||(part==='close'&&M.id!=='draco')||part==='fall'), kw=960*k, kh=540*k, oy=part==='roof'?0:(VIEW_H-kh)/2; let ox=(VIEW_W-kw)/2;
@@ -3350,6 +3368,7 @@ function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readySt
   if(part==='roof'&&VIEW_W<800) ox-=(800-VIEW_W)*0.3;   /* upright phones: the picture is cropped, so it is centered on the hole */
   if(part==='close'){ if(!F.blr){ F.blr=true; if(!FBLR){ FBLR=document.createElement('canvas'); FBLR.width=40; FBLR.height=24; } const b=FBLR.getContext('2d'); b.imageSmoothingQuality='high'; b.drawImage(cv,cv.width*0.1,cv.height*0.2,cv.width*0.55,cv.height*0.5,0,0,40,24); } c.drawImage(FBLR,1,1,38,22,0,0,VIEW_W,VIEW_H); }
   if(part==='fall') filmFall(c,F,fr,snap);
+  if(part==='look') lookBack(c,F,fr,snap);
   if(part==='cab'&&snap) drawHUD(c);
   if(part==='cab'){   /* the real fight, health bars and all, becomes the picture on the cabinet's screen */
     if(!FSCR){ FSCR=document.createElement('canvas'); } const sw=Math.min(1100,Math.round(cv.width*0.6)), sh=Math.round(sw*cv.height/cv.width); if(snap&&(FSCR.width!==sw||FSCR.height!==sh)){ FSCR.width=sw; FSCR.height=sh; }
@@ -3368,12 +3387,14 @@ function drawFilm(c,F,snap=true){ const v=$('finVid'), M=AFILM; if(!v||v.readySt
   c.globalCompositeOperation='multiply';
   if(!F.noT) lay(vh); else { const q=live?(fr<M.land?1:fr<M.close?0.42:fr<M.down?0.55:0.85):part==='close'?0.34:part==='roof'?0:1; if(q<1){ const n=Math.round(q*255); c.fillStyle=`rgb(${n},${n},${n})`; c.fillRect(0,0,VIEW_W,VIEW_H); } }
   c.globalCompositeOperation='lighter'; lay(0); c.restore();
+  if(part==='look'){ c.save(); c.translate(ox,oy); c.scale(k,k); lookFoe(c,F,fr); c.restore(); }
   return part; }
 /* while the film covers the whole picture there is no need to draw the stage under it, nor the same film frame twice */
 function filmOnly(c,F){ const v=$('finVid'); if(!v||v.readyState<2||!v.videoWidth) return false; const now=performance.now(); if(F.lastT){ F.ema=(F.ema||16)*0.92+Math.min(120,now-F.lastT)*0.08; if(F.ema>30&&!F.lite) F.lite=true; } F.lastT=now;
   const fr=filmFr(), part=filmPart(fr); if(part==='stage'){ F.dk=null; return false; }
   if(game.paused&&!v.paused){ v.pause(); filmSndStop(F); }
   const fi=Math.floor(fr+0.01), key=part+fi; if(F.dk===key&&!game.paused) return true;
+  if(part==='look'&&!F.lsn){ F.lsn=true; F.dk=key; return false; }   /* one clean picture of the real stage for this shot */
   if(part==='fall'){ F.dk=key; if(!F.fsn){ F.fsn=true; return false; } drawFilm(c,F,false); drawHUD(c); return true; }
   if(part==='cab'){ const w=fr<AFILM.roof?1:2; if(F.sw!==w||fi-F.sf>=12){ F.sw=w; F.sf=fi; F.dk=key; return false; } }
   F.dk=key; drawFilm(c,F,false); return true; }

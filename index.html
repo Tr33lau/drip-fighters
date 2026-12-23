@@ -3406,7 +3406,7 @@ const foeChest=(ch,q)=>foeMid(ch,animDesc(ch,foeLie(ch,q),null));
 function foeMid(ch,d){ const H=ch.drawH||ch.h, W=H*d.W0/d.H0, x=-W*(ch.ax??0.5)+(d.ox+d.w/2)/d.W0*W, y=H-(ch.footPad||0)*H-(d.oy+d.h/2)*H/d.H0, w=d.w/d.W0*W, h=d.h*H/d.H0; return [(ch.dir?-x:x)+w*0.12,y-h*0.02]; }
 /* opponents with their own pictures for high in the air: [picture, the point of the chest]. air: fighting for his balance, eyes on Draco; hit: folded over the beam */
 function foeAir(ch,g,q){ const A=ch.anim, pp=(n,a,b)=>{ const m=b-a, t=((n%(2*m))+2*m)%(2*m); return a+(t<m?t:2*m-t); }, H=ch.drawH||ch.h, at=d=>{ const W=H*d.W0/d.H0, x=-W*(ch.ax??0.5)+403/d.W0*W; return [ch.dir?-x:x,H-(ch.footPad||0)*H-300*H/d.H0]; };
-  if(g==='hit'){ const L=A.launch||A.kdAir, n=L.length, d=animDesc(ch,L[Math.round(q<5?n*0.36+q*n*0.045:pp((q-5)*0.55,n*0.50,n*0.72))|0],null); return [d,foeMid(ch,d)]; }
+  if(g==='hit'){ const L=A.launch||A.kdAir, n=L.length, d=animDesc(ch,L[Math.round(q<5?n*0.36+q*n*0.045:pp((q-5)*0.55,n*0.50,n*0.72))|0],null); const m=foeMid(ch,d); return [d,[m[0]+d.w/d.W0*H*d.W0/d.H0*0.15,m[1]+d.h*H/d.H0*0.26]]; }
   const G=A.finAir, i=pp(q,0,Math.min(12,G.length-1)), d=animDesc(ch,G[Math.min(G.length-1,Math.floor(i))],null); return [d,at(d)]; }
 /* how far off the ground his body hangs in that picture (falling poses are drawn in the air) */
 function foeGap(ch,q){ const d=animDesc(ch,foeLie(ch,q),null), H=ch.drawH||ch.h; return Math.max(0,H-(ch.footPad||0)*H-(d.oy+d.h)*H/d.H0); }

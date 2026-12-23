@@ -534,7 +534,7 @@ body.gp :focus{outline:3px solid #fff !important;outline-offset:3px}
 .vx-pf1{left:0;clip-path:polygon(0 0,100% 0,82.5% 100%,0 100%)}
 .vx-pf2{right:0;clip-path:polygon(17.5% 0,100% 0,100% 100%,0 100%)}
 .vx-pf img{position:absolute;top:-6%;height:116%;width:auto;max-width:none;will-change:transform}
-.vx-pf1 img{right:4%}.vx-pf2 img{left:4%;transform:scaleX(-1);filter:var(--mir,)}
+.vx-pf2 img.asis{transform:none!important}.vx-pf1 img{right:4%}.vx-pf2 img{left:4%;transform:scaleX(-1);filter:var(--mir,)}
 .vx.face .vx-pf1{animation:vxInL .45s cubic-bezier(.16,1,.3,1) both}.vx.face .vx-pf2{animation:vxInR .45s cubic-bezier(.16,1,.3,1) both}
 .vx.face .vx-pf img{animation:vxKen 3.5s ease-out both}
 .vx-pf::after{content:'';position:absolute;inset:0;pointer-events:none}
@@ -4861,8 +4861,8 @@ const FACEOFF={fresh:'e198f433-cb5f-4aad-aba3-0ace55a18b83',nola:'2fe35771-46d0-
 const faceSrc=ch=>FACEOFF[ch.id]?FO_URL+FACEOFF[ch.id]+'.webp':artSrc(ch);
 const VX_BG={block:1,crank:1,quarter:1,arcade:1,roof:1,gym:1};
 const vxBg=ch=>VX_BG[ch.stage]?`url("stages3d/${ch.stage}/base.webp")`:'url("sprites/ic_selbg.webp")';
-const POSE_SRC={fresh:1,nola:1,angel:1,boss:1,draco:1,drip:1};
-const vxFigSrc=ch=>POSE_SRC[ch.id]&&!skinFor(ch)?'sprites/'+ch.id+'_pose.webp':artSrc(ch);
+const POSE_SRC={fresh:1,nola:1,angel:1,boss:1,draco:1,drip:1}, VS_POSE={draco:'201af356-1eb0-464f-afdf-a30064316f53'}, VS_FACE={draco:'4b952785-4131-4c18-a18a-5aac214087e8'};   /* VS screen: Draco as he looks in the fight and in his finisher's close-up */
+const vxFigSrc=ch=>VS_POSE[ch.id]?FO_URL+VS_POSE[ch.id]+'.webp':POSE_SRC[ch.id]&&!skinFor(ch)?'sprites/'+ch.id+'_pose.webp':artSrc(ch);
 const vx={raf:0,ids:[null,null],k:[-1,-1]};
 function vxSetup(c1,c2){
   const v=$('scr-vs'), mir=c1===c2?'hue-rotate(220deg) saturate(.6) brightness(.85)':'';
@@ -4870,8 +4870,8 @@ function vxSetup(c1,c2){
   [c1,c2].forEach((c,i)=>{ const n=i+1, nm=c.name.toUpperCase();
     $('vsNm'+n).textContent=nm; $('vxFn'+n).textContent=nm; $('vxSub'+n).textContent=c.sub||''; $('vxFs'+n).textContent=c.sub||'';
     $('vxTag'+n).textContent=c.style||''; $('vxType'+n).textContent=(nm+' ').repeat(6);
-    const pf=$('vxPf'+n); pf.src=faceSrc(c); pf.onerror=()=>{ pf.onerror=null; pf.src=artSrc(c); };
-    const cv=$('vxCv'+n), im=$('vsImg'+n); vx.ids[i]=null; cv.hidden=true; im.hidden=false; im.src=vxFigSrc(c); });
+    const pf=$('vxPf'+n); pf.classList.toggle('asis',!!VS_FACE[c.id]); pf.src=VS_FACE[c.id]?FO_URL+VS_FACE[c.id]+'.webp':faceSrc(c); pf.onerror=()=>{ pf.onerror=null; pf.src=artSrc(c); };
+    const cv=$('vxCv'+n), im=$('vsImg'+n); vx.ids[i]=null; cv.hidden=true; im.hidden=false; im.onerror=()=>{ im.onerror=null; im.src=POSE_SRC[c.id]?'sprites/'+c.id+'_pose.webp':artSrc(c); }; im.src=vxFigSrc(c); });
 }
 function vxDraw(now){
   if(current!=='vs'){ vx.raf=0; return; }

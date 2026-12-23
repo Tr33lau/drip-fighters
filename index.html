@@ -1570,7 +1570,7 @@ for(const k of ['punch1','punch2','punch3','kick1','kick2','heavy1','heavy2','he
 const VSET={attack:['attack1','attack2','attack3','punch'],special:'combo',big:'super',hit:['hit1','hit2','hit3'],ko:'ko',roundLost:'round_lost',defeat:'defeat',victory:'victory_cutscene'};
 const VOICE={fresh:{...VSET,hit:['hit1','hit2'],defeat:null,victory:null},angel:{...VSET,hit:['hit1','hit2'],defeat:null},boss:{...VSET,attack:['attack1','attack2','attack3'],hit:['hit1','hit2'],defeat:null},nola:{...VSET,special:null,big:null,defeat:null},
   /* Draco, Drip God, Big Draco: voices pulled from their own animation clips (music and effects removed) */
-  drip:{always:1,attack:['attack1','attack2'],big:'attack1',hit:['hit1']},draco:{always:1,attack:['attack1','attack2'],special:'attack2',big:'attack1'},odraco:{always:1,attack:['attack1','attack2'],special:'combo',big:'combo',hit:['hit1','hit2','hit3'],victory:'victory_cutscene'}};
+  drip:{always:1,attack:['attack1','attack2'],big:'attack1',hit:['hit1']},draco:{always:1,attack:['attack1','attack2','attack3','attack4'],special:'special',big:'super',hit:['hit1','hit2'],ko:'ko',roundLost:'round_lost',victory:'victory_cutscene'},odraco:{always:1,attack:['attack1','attack2'],special:'combo',big:'combo',hit:['hit1','hit2','hit3'],victory:'victory_cutscene'}};
 for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(v).flat().filter(x=>typeof x==='string'))) SFX_FILES['v_'+id+'_'+k]='sfx/voice/'+id+'/'+k+'.mp3';
 /* PREVIEW: TreeLau's fighting-game voice set (Higgsfield, studio-style, not cloned), loaded straight from Higgsfield's storage until the files are added to the repo */
 { const CF='https://d8j0ntlcm91z4.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/hf_20261217_';
@@ -1597,6 +1597,16 @@ for(const [id,v] of Object.entries(VOICE)) for(const k of new Set(Object.values(
   /* trimmed copies: every clip starts right at 0:00 */
   const UP='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/', TR={'angel':{'attack1':'6d4039e0-dbd3-4767-8514-d3fb5aaacd52','attack2':'a2e4b30c-3e92-41dc-88a7-fbd4b47ce16e','attack3':'6bf0d98f-395a-41b1-8d9c-063766cc3539','punch':'4a487ed0-f36a-42f9-9c29-d332f0c4992b','combo':'73fe7211-5a5d-40c8-b316-0fcae2faf423','super':'4e9a4878-81fd-44e7-85b6-99cc072811a1','hit1':'e2d284c1-2ec4-49e4-a62e-cae5534f55cb','hit2':'b619acea-c906-48a6-83c3-92a600bcc04e','ko':'42f8d6de-eb0a-4641-aae5-e4eb8a500ec7','round_lost':'dafcc16f-39a7-4c06-bc37-ae74e854846c','victory_cutscene':'d09ad7f7-9936-4c60-a22c-15cdcf8d6d57'},'boss':{'attack1':'fdb67a8a-25a5-47dd-bb49-10858c8f439f','attack2':'469c3b1f-3873-400a-a1fb-acb3f62cb932','attack3':'2f7ff1b8-dbc1-4844-ac81-65925470d4a9','combo':'890afa4d-4fee-48c1-9320-60cb3b28898c','super':'5d84868c-6262-4eae-bf68-31c7cd292fa7','hit1':'f353cd2f-48be-4be7-b6a3-1a5a1096eef8','hit2':'9faa595c-d624-42de-a514-895dc9bf02b1','ko':'28f550ce-f1ce-42b2-ae0f-87e15bf13ca7','round_lost':'3a98e16e-0147-40ad-88be-a34a979bf62a','victory_cutscene':'ed95f324-1b60-4e94-80ba-eb4a26707ddc'}};
   for(const [ch,m] of Object.entries(TR)) for(const [k,id] of Object.entries(m)) SFX_FILES['v_'+ch+'_'+k]=UP+id+'.mp3'; }
+/* Draco's own fight sounds and new voice lines: one file, cut into its pieces once it is loaded ([start, length] in seconds) */
+const DSND_SRC='https://d2ol7oe51mr4n9.cloudfront.net/user_37g1R5vWcsGypNRcrqWNF5HZrRL/641d3a3e-26fc-4aa9-b5da-bfec3b5b605a.mp3';
+const DSND={d_punch1:[0.1,0.3],d_punch2:[0.7,0.3],d_heavy1:[1.3,0.478],d_heavy2:[2.078,0.525],d_heavy3:[2.903,0.485],d_kick1:[3.689,0.342],d_kick2:[4.331,0.417],d_swish1:[5.047,0.32],d_swish2:[5.667,0.32],d_swish3:[6.287,0.32],d_star:[6.907,1.1],d_starhit:[8.307,1.0],d_super:[9.607,1.9],d_final:[11.807,1.5],
+  v_draco_attack3:[13.607,0.6],v_draco_attack4:[14.507,0.75],v_draco_special:[15.557,1.0],v_draco_super:[16.857,0.935],v_draco_hit1:[18.092,0.39],v_draco_hit2:[18.782,0.5],v_draco_ko:[19.582,1.528],v_draco_round_lost:[21.41,0.914],v_draco_victory_cutscene:[22.624,1.971]};
+for(const k in DSND) delete SFX_FILES[k];
+function dsndLoad(){ fetch(DSND_SRC,{mode:'cors'}).then(q=>{ if(!q.ok) throw 0; return q.arrayBuffer(); }).then(ab=>{ const p=AU.ctx.decodeAudioData(ab,b=>{ const sr=b.sampleRate;
+    for(const [k,[t,n]] of Object.entries(DSND)){ const s=Math.max(0,Math.round((t-0.05)*sr)), L=Math.min(b.length-s,Math.round((n+0.2)*sr)), o=AU.ctx.createBuffer(1,L,sr); o.getChannelData(0).set(b.getChannelData(0).subarray(s,s+L)); AU.buf[k]=trimVoice(o); } },()=>{}); if(p&&p.catch) p.catch(()=>{}); }).catch(()=>{}); }
+/* plays one of them if this fighter is Draco and it is loaded; false = use the game's usual sound */
+const dSnd=(f,k,vol,n)=>!!(f&&f.ch&&f.ch.id==='draco'&&sfxOK()&&AU.buf[k+(n?1:'')]&&playBuf(n?sfxPick(k,n):k,vol,1));
+function dHit(f,heavy,kick,big,proj){ if(proj) return dSnd(f,'d_starhit',0.85); if(big) return dSnd(f,'d_final',0.95)&&(dSnd(f,'d_heavy',0.5,3),true); if(kick) return dSnd(f,'d_kick',heavy?0.85:0.7,2)&&(heavy&&dSnd(f,'d_heavy',0.35,3),true); return heavy?dSnd(f,'d_heavy',0.8,3):dSnd(f,'d_punch',0.7,2); }
 function voice(f,kind,force){ const v=f&&f.ch&&VOICE[f.ch.id]; if(!v||!sfxOK()) return; const t=game.tick;
   if(!force&&t-(f.vT??-999)<(kind==='hit'?14:8)) return; let k=v[kind]; if(!k) return;
   if(Array.isArray(k)) k=k[Math.floor(Math.random()*k.length)]; f.vT=t; const b=AU.buf['v_'+f.ch.id+'_'+k]; return playBuf('v_'+f.ch.id+'_'+k,0.6,1,true)&&b?b.duration:0; }
@@ -1625,7 +1635,7 @@ function annTrim(b){ try{ const d=b.getChannelData(0), sr=b.sampleRate, h=Math.r
     parts.forEach(([s,e],pi)=>{ const L=e-s; dst.set(src.subarray(s,e),at); const fi=Math.min(L,pi?f:Math.round(sr*0.006)), fo=Math.min(L,pi===parts.length-1?Math.round(sr*0.12):f);
       for(let i=0;i<fi;i++) dst[at+i]*=i/fi; for(let i=0;i<fo;i++) dst[at+L-1-i]*=i/fo; at+=L+gapMax; }); }
   return o; }catch(e){ return b; } }
-function loadSfx(){ for(const [k,u] of Object.entries(SFX_FILES)){ fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{ if(!ab||!AU.ctx) return;
+function loadSfx(){ dsndLoad(); for(const [k,u] of Object.entries(SFX_FILES)){ fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{ if(!ab||!AU.ctx) return;
   const p=AU.ctx.decodeAudioData(ab,b=>{ AU.buf[k]=k.startsWith('v_')?trimVoice(b,/_(attack|punch|hit)/.test(k)?0.7:/_combo/.test(k)?1.3:/_(super|ko)$/.test(k)?2.2:3.5):k.startsWith('a_')?annTrim(b):b; },()=>{}); if(p&&p.catch) p.catch(()=>{}); }).catch(()=>{}); } }
 function playBuf(k,vol=1,rate=1,steady=false){ const b=AU.buf[k]; if(!b||!AU.ctx) return false;
   const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); s.buffer=b; s.playbackRate.value=steady?rate:rate*(0.96+Math.random()*0.08); g.gain.value=vol; s.connect(g); g.connect(AU.sfx); s.start(); return true; }
@@ -2294,8 +2304,8 @@ function buildMoves(ch){
     }
   }
   const projSpecial=(kind,spd,dmg,r)=>({kind:'special',total:40,su:13,proj:true,hits:[],fx:'charge',
-    start(f){ sfx.whoosh(false); },
-    update(f,t){ if(t===13){ spawnProj(f,{kind,vx:spd*f.face,dmg,chip:Math.round(dmg*0.15),r,y:H*0.6}); sfx.shoot(kind); sfx.throwFx(); } },
+    start(f){ if(!dSnd(f,'d_swish',0.6,3)) sfx.whoosh(false); },
+    update(f,t){ if(t===13){ spawnProj(f,{kind,vx:spd*f.face,dmg,chip:Math.round(dmg*0.15),r,y:H*0.6}); if(!dSnd(f,'d_star',0.85)){ sfx.shoot(kind); sfx.throwFx(); } } },
     pose(f,t){ const e=t<13?easeOut(t/13):t<24?1:1-(t-24)/16; return {lean:34*e,dx:14*e,rot:0.05*e,leg:1-0.1*e,sx:1}; }});
   if(ch.id==='boss') mv.special=projSpecial('coin',6.8,108,24);
   if(ch.id==='boss'&&ch.anim&&ch.anim.throw){ const sp=mv.special;   /* Gold Rush from his clip: thumb-flick; the coin leaves his hand at head height and drops to its usual flight line */
@@ -2390,7 +2400,7 @@ function buildMoves(ch){
     if(ch.anim&&ch.anim.super){   /* from his clip: 5-punch flurry, then a big lunging straight he holds */
       const S=mv.super, L=110; S.anim='super'; S.animLinear=true; S.total=L; S.su=4;
       S.hits=[7,19,29,35,49].map((fr,i)=>sup({from:fr,to:fr+3,x:B+30,w:118,y:H*0.45,h:H*0.4,dmg:40,level:'mid',hs:24,bs:10,push:1,chip:8,heavy:i%2===1})).concat([sup({from:57,to:62,x:B+40,w:140,y:H*0.4,h:H*0.45,dmg:105,level:'mid',hs:32,bs:12,push:6,kd:true,launch:{vx:7,vy:9},heavy:true,big:true,chip:12})]);
-      S.update=function(f,t){ if(t<56) f.vx=f.moveHit?0:f.face*2.6; else f.vx*=0.6; if(t===4) sfx.whoosh(true); if(t===57){ sfx.shoot('star'); starBurst(f.x+f.face*110,H*0.62); } };
+      S.update=function(f,t){ if(t<56) f.vx=f.moveHit?0:f.face*2.6; else f.vx*=0.6; if(t===4) sfx.whoosh(true); if(t===57){ if(!dSnd(f,'d_star',0.45)) sfx.shoot('star'); starBurst(f.x+f.face*110,H*0.62); } };
       S.pose=()=>({lean:0,dx:0,rot:0,leg:1,sx:1}); S.trailDyn=()=>'punch'; }
   }
   if(ch.id==='odraco'&&ch.anim&&ch.anim.super&&ch.anim.super.length===75){   /* his own super from his clip: steps in, jab, straight right, body hook, rising uppercut that launches, steps back and fixes his chains */
@@ -2806,7 +2816,7 @@ class Fighter{
     if(game.phase==='fight'&&m.kind!=='dash'&&m.kind!=='counter'){ if(m===this.moves.super) voice(this,'big',true); else if(m===this.moves.special) voice(this,'special',true); else if((VOICE[this.ch.id]||{}).always||Math.random()<((m.kind==='punch'||m.kind==='apunch'||m.kind==='cpunch')?0.34:0.67)) voice(this,'attack'); }   /* light attacks grunt about 1 in 3, heavy about 2 in 3 */
     if(m.kind!=='dash'&&this.ctrl instanceof Human&&game.phase==='fight'){ const bt=beatNow(); if(bt&&Math.abs(bt.d)<=beatWin(bt.per)){ this.onBeat=this.moveSerial; this.beatT=45; } }   /* thrown on the beat */ this.landed=false; this.slam=false;
     if(!m.air&&!m.keepAir&&this.y<=0) this.vx=0;
-    if(m.start) m.start(this);
+    if(m.start) m.start(this); else if(m!==this.moves.super&&m.kind!=='dash'&&m.kind!=='counter') dSnd(this,'d_swish',0.55,3);   /* Draco's sleeves cut the air */
     game.lastAtk=this;
   }
   endMove(){ const air=this.y>0; this.move=null; if(air){ this.setState('jump'); this.airAtk=true; this.jumpDir=0; } else this.setState(this.holdDown?'crouch':'idle'); }
@@ -2827,7 +2837,7 @@ class Fighter{
         if(t===1){ f.dashX0=f.x; dust(f.x,2,0); sfx.swish(0.6); } f.vx=0; const nx=f.dashX0+f.face*d*(f.ch.size||1); f.dashV=nx-f.x; f.x=nx; }}); }
   spReady(){ return this.spLeft>0&&!(this.spCD>0)&&!(this.moves.special.proj&&this.proj); }
   trySpecial(){ if(!this.spReady()) return false; this.startMove(this.moves.special); this.spCD=this.moves.special.cd||SP_CD; this.spLeft--; return true; }
-  doSuper(){ this.meter=0; this.startMove(this.moves.super); game.flash={f:this,t:44,max:44}; game.hype=1; sfx.superFlash(); camZoom(1.3,this,52,0.16); for(let i=0;i<14;i++) sparkle(this.x+rnd(-50,50),this.y+rnd(20,this.ch.h),this.ch.color); }
+  doSuper(){ this.meter=0; this.startMove(this.moves.super); game.flash={f:this,t:44,max:44}; game.hype=1; if(!dSnd(this,'d_super',0.95)) sfx.superFlash(); camZoom(1.3,this,52,0.16); for(let i=0;i<14;i++) sparkle(this.x+rnd(-50,50),this.y+rnd(20,this.ch.h),this.ch.color); }
   update(inp,opp){
     if(this.lockT>0){ this.lockT--; inp=NO_INPUT; this.dashBuf=this.dashBBuf=0; if(this.lockT===0) this.ctrSlow=false; }   /* caught by a counter: no buffered quick step either */
     if(this.ctrLungeX!=null&&!isFinite(this.ctrLungeX)) this.ctrLungeX=null;
@@ -3058,7 +3068,7 @@ function applyHit(att,def,h,isProj,pt){
     if(sigHit&&(h.heavy||h.big)) game.hitLight={x:pt.x,y:pt.y,t:0,max:h.big?14:9,col,big:!!h.big};   /* specials and supers light up the street */
     if(h.big){ game.impact={t:0,n:2}; camZoom(1.08,def,10,0.4); } }   /* impact frame + a punch in only on supers */
   const am=att.move, atr=am&&(am.trailDyn?am.trailDyn(att,att.t):am.trail);
-  { const kk=!isProj&&!!am&&(h.snd?h.snd==='kick':(/kick/.test(am.kind||'')||atr==='kick')); sfx.hit(!!(h.heavy||h.big), !isProj&&!!am&&!kk, kk, !!h.big);
+  { const kk=!isProj&&!!am&&(h.snd?h.snd==='kick':(/kick/.test(am.kind||'')||atr==='kick')); if(!dHit(att,!!(h.heavy||h.big),kk,!!h.big,isProj)) sfx.hit(!!(h.heavy||h.big), !isProj&&!!am&&!kk, kk, !!h.big);
   }   /* one effect per hit: no extra punch streak or kick swoosh on top */   /* every body blow that isn't a kick sounds like a punch (specials and counters too) */
   if(game.mode!=='demo'&&!NET.resim) padRumble(h.big?0.9:h.heavy?0.65:0.35,h.big?220:h.heavy?140:80);
   if(isTouch&&navigator.vibrate&&game.mode!=='demo'&&!gp.active){ try{navigator.vibrate(h.heavy?28:14);}catch(e){} }
@@ -3094,7 +3104,7 @@ const FILMS={angel:{snd:FV+'068815ae-d8fa-49d4-9e35-45067746f17a.mp3',sndEnd:13.
    (close); then two right-foot taps run along the floor into the opponent: the first (hits) rocks him, the second (launch) sends him
    out through the top of the game (brk). The Superman kick is his take-off after him (fly). path = where he is on the stage, 0-960.
    Still to come: the look up before the kick, the sky, the lasers. For now they both just drop back down (crash). */
-FILMS.draco={id:'draco',gap:347,sh:33,src:FV+'9a18da87-abec-4fda-8ce4-14eece3092de.mp4',fps:24,cab:1e9,roof:1e9,bang:1e9,punch:1e9,cab2:1e9,down:1e9,slam:1e9,land:31,close:36,back:61,hits:[72],launch:82,brk:89,kc:89,kr:109,kb:113,look:135,turn:148,cam:[[1.0,0.0,0.0],[1.0023,1.47,-1.3],[1.0153,2.98,-3.67],[1.0325,5.69,-7.99],[1.0625,7.15,-12.07],[1.0967,9.04,-17.22],[1.1447,8.72,-21.08],[1.1971,7.99,-25.05],[1.2696,2.8,-25.53],[1.3466,-3.61,-25.1],[1.4415,-14.77,-20.5],[1.5392,-27.52,-14.18],[1.6557,-47.0,-2.24],[1.7704,-67.84,0]],lset:158,look2:239,fly:196,thru:223,sky:239,fire:271,kd:294,kh:301,lev:307,fl:331,td:369,fade:239,crash:316,end:440,fend:382,scr:[396.8,235.5,145.5,83.2],path:[237,238,239,244,247,249,256,257,258,258,257,257,256,256,256,255,255,252,251,250,249,247,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243]};
+FILMS.draco={id:'draco',snd:FV+'32eb6629-9ae5-4b92-bdf4-0e37bde70051.mp3',sndEnd:19.35,sndPress:20.28,gap:347,sh:33,src:FV+'9a18da87-abec-4fda-8ce4-14eece3092de.mp4',fps:24,cab:1e9,roof:1e9,bang:1e9,punch:1e9,cab2:1e9,down:1e9,slam:1e9,land:31,close:36,back:61,hits:[72],launch:82,brk:89,kc:89,kr:109,kb:113,look:135,turn:148,cam:[[1.0,0.0,0.0],[1.0023,1.47,-1.3],[1.0153,2.98,-3.67],[1.0325,5.69,-7.99],[1.0625,7.15,-12.07],[1.0967,9.04,-17.22],[1.1447,8.72,-21.08],[1.1971,7.99,-25.05],[1.2696,2.8,-25.53],[1.3466,-3.61,-25.1],[1.4415,-14.77,-20.5],[1.5392,-27.52,-14.18],[1.6557,-47.0,-2.24],[1.7704,-67.84,0]],lset:158,look2:239,fly:196,thru:223,sky:239,fire:271,kd:294,kh:301,lev:307,fl:331,td:369,fade:239,crash:316,end:440,fend:382,scr:[396.8,235.5,145.5,83.2],path:[237,238,239,244,247,249,256,257,258,258,257,257,256,256,256,255,255,252,251,250,249,247,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243]};
 let AFILM=FILMS.angel; const filmUse=id=>{ if(FILMS[id]) AFILM=FILMS[id]; };
 const FIN_WIN=180, FIN_IDLE={l:0,r:0,u:0,d:0,p:0,k:0,s:0,x:0,pp:0,pk:0,ps:0,px:0};
 const FIN_R=0.3, FIN_CR=0.4;   /* side moves: 12 fps clip frames a little faster than real time · cinematics: 24 fps, real time */

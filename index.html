@@ -3371,7 +3371,7 @@ function lookBack(c,F,fr,snap,ox,oy,k,oxS,mir){ const M=AFILM, j=fr-M.look, J=M.
     LOOKS.getContext('2d').drawImage(cv,0,0); if(j>J-5||!F.lkb){ F.lkb=true; const b=LOOKB.getContext('2d'); b.imageSmoothingQuality='high'; b.drawImage(LOOKS,0,0,cv.width,cv.height,0,0,160,90); } }
   const pic=(q,dx)=>{ const w=VIEW_W*q[0], h=VIEW_H*q[0]; let x=q[1]+dx; c.drawImage(LOOKS,x,q[2],w,h); if(x>0){ c.save(); c.translate(x+0.5,0); c.scale(-1,1); c.drawImage(LOOKS,0,q[2],w,h); c.restore(); } if(x+w<VIEW_W){ c.save(); c.translate(x+2*w-0.5,0); c.scale(-1,1); c.drawImage(LOOKS,0,q[2],w,h); c.restore(); } };
   c.save(); c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.fillStyle='#000'; c.fillRect(0,0,VIEW_W,VIEW_H);
-  if(j<J){ const m=M.cam[clamp(Math.floor(j+0.01),0,M.cam.length-1)], z=k*m[0]; F.lkq=[z,mir?VIEW_W-ox-k*m[1]-z*(VIEW_W-oxS):ox+k*m[1]-z*oxS,oy+k*m[2]]; pic(F.lkq,0); c.restore(); return; }
+  if(j<J){ const m=M.cam[clamp(Math.floor(j+0.01),0,M.cam.length-1)], z=k*m[0]; F.lkq=[z,mir?VIEW_W-ox-k*m[1]-z*(VIEW_W-oxS):ox+k*m[1]-z*oxS,oy+k*m[2]]; F.lkq[1]=clamp(F.lkq[1],VIEW_W-VIEW_W*z,0); pic(F.lkq,0); c.restore(); return; }   /* (never past the edge of the picture) */
   const L=LUP[lookKey()], P=M.pz[clamp(Math.floor(j-J+0.01),0,M.pz.length-1)], q=0.75*k;
   if(P[0]>22){ c.fillStyle='#b9dcf4'; c.fillRect(0,0,VIEW_W,VIEW_H); }   /* through the hole: only the sky is left */
   else if(L&&L.im) c.drawImage(L.im,ox+(P[1]-925*P[0])*q,oy+(P[2]-186*P[0])*q,1280*P[0]*q,720*P[0]*q);

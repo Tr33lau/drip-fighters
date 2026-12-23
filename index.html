@@ -4929,7 +4929,7 @@ let rxTyping=0;
 function rxShow(w){
   const ch=w.ch, card=$('resCard'), L=game.F.find(f=>f!==w);
   card.style.setProperty('--rbg',vxBg(ch)); card.style.setProperty('--rmir',w.alt?'hue-rotate(220deg) saturate(.6) brightness(.85)':'');
-  const pf=$('rxPf'); pf.src=faceSrc(ch); pf.onerror=()=>{ pf.onerror=null; pf.src=artSrc(ch); };
+  const pf=$('rxPf'); pf.src=VS_FACE[ch.id]?FO_URL+VS_FACE[ch.id]+'.webp':faceSrc(ch); pf.onerror=()=>{ pf.onerror=null; pf.src=artSrc(ch); };
   $('resImg').src=artSrc(ch); $('resName').textContent=ch.name.toUpperCase(); $('rxType').textContent=(ch.name.toUpperCase()+' ').repeat(4);
   const q=`“${pick(ch.quotes)}”`, el=$('resQuote'); clearInterval(rxTyping); el.textContent=''; el.classList.add('typing'); let i=0;
   setTimeout(()=>{ rxTyping=setInterval(()=>{ el.textContent=q.slice(0,++i); if(i>=q.length){ clearInterval(rxTyping); setTimeout(()=>el.classList.remove('typing'),900); } },28); },650);

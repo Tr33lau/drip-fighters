@@ -3307,9 +3307,9 @@ function dracoStep(F,fr){ const W=F.att, d=F.def, M=AFILM, A=d.ch.anim||{};
   const j=fr-M.crash; if(fr<M.lev){ d.x=F.dx; if(d.y>VIEW_H+250||F.up){ F.up=true; d.finHold=true; d.y=VIEW_H+400; d.vy=0; } else { d.vx=0; d.vy=Math.max(d.vy,20); if(game.tick%2) sparkle(d.x+rnd(-20,20),d.y+rnd(0,d.ch.h*0.4),game.tick%4?F.F.c1:F.F.c2); } return; }
   W.finSh=fr<M.fl?[-9999,0]:[W.x,0];
   /* down the laser: his chest stays on the beam's line from the hole to the floor */
-  const q=clamp((j+9)/9,0,1), b=clamp(j/9,0,1), pq=0.46, s=W.face, C=A.kdAir?foeChest(d.ch,pq):[0,60], hx=F.wx+s*347, lx=hx+s*(GROUND-C[1])*LZX/LZY; F.dx=lx-s*C[0]; d.finHold=true; d.vx=d.vy=0; d.face=-s; if(d.state!=='idle') d.setState('idle'); d.blend=null; d.animKey=undefined;
-  const h=(GROUND-30)*(1-Math.pow(q,1.12)); d.finHide=q<1; d.y=q<1?h:b>0&&b<1?26*Math.sin(Math.PI*b):0; d.x=F.dx-s*(q<1?h:0)*LZX/LZY; F.lc=[d.x+s*C[0],d.y+C[1]];
-  d.finAnim=!A.kdAir?{g:'kdDown',i:Math.max(0,j)*2.5}:j<3?{g:'kdAir',i:A.kdAir.length*pq}:j<7?{g:'kdAir',i:A.kdAir.length*(pq+(0.98-pq)*(j-3)/4)}:{g:'kdDown',i:(j-7)*1.2}; }
+  const q=clamp((j+9)/9,0,1), b=clamp(j/9,0,1), pq=0.46, s=W.face, C=A.kdAir?foeChest(d.ch,pq):[0,60], hx=F.wx+s*347, gp=A.kdAir?foeGap(d.ch,pq):0, lx=hx+s*(GROUND-C[1]+gp)*LZX/LZY; F.dx=lx-s*C[0]; d.finHold=true; d.vx=d.vy=0; d.face=-s; if(d.state!=='idle') d.setState('idle'); d.blend=null; d.animKey=undefined;
+  const h=(GROUND-30)*(1-Math.pow(q,1.12)); d.finHide=q<1; const kq=j<2?pq:pq+(0.9-pq)*clamp((j-2)/4,0,1), up=b>0&&b<1?22*Math.sin(Math.PI*b):0; d.y=q<1?h-gp*q:j<6&&A.kdAir?up-foeGap(d.ch,kq):up; d.x=F.dx-s*(q<1?h+gp*(1-q):0)*LZX/LZY; F.lc=[d.x+s*C[0],d.y+C[1]];
+  d.finAnim=!A.kdAir?{g:'kdDown',i:Math.max(0,j)*2.5}:j<6?{g:'kdAir',i:A.kdAir.length*kq}:{g:'kdDown',i:(j-6)*1.2}; }
 let FSCR=null, FBLR=null, FVC=null, FPX=null;
 /* iPhones hand back solid black when a piece of a video is drawn straight onto the fight (it blacked out the whole stage), so each frame is
    first copied whole onto a plain canvas and both halves are taken from that copy. If the lower half still reads black at the start, where it
@@ -3374,6 +3374,8 @@ const LZ=74*Math.PI/180, LZX=Math.cos(LZ), LZY=Math.sin(LZ), LZE=[450,142.5], LZ
 const foeLie=(ch,q)=>{ const G=ch.anim.kdAir; return G[clamp(Math.floor(G.length*q),0,G.length-1)]; };
 /* where the chest is in that picture, from the point between his feet (y up), for a fighter whose head points right */
 function foeChest(ch,q){ const d=animDesc(ch,foeLie(ch,q),null), H=ch.drawH||ch.h, W=H*d.W0/d.H0, x=-W*(ch.ax??0.5)+(d.ox+d.w/2)/d.W0*W, y=H-(ch.footPad||0)*H-(d.oy+d.h/2)*H/d.H0, w=d.w/d.W0*W, h=d.h*H/d.H0; return [(ch.dir?-x:x)+w*0.12,y-h*0.02]; }
+/* how far off the ground his body hangs in that picture (falling poses are drawn in the air) */
+function foeGap(ch,q){ const d=animDesc(ch,foeLie(ch,q),null), H=ch.drawH||ch.h; return Math.max(0,H-(ch.footPad||0)*H-(d.oy+d.h)*H/d.H0); }
 function laser(c,x0,y0,x1,y1,w,a,t){ if(!LZC){ LZC=document.createElement('canvas'); LZC.width=8; LZC.height=128; const g=LZC.getContext('2d'), L=g.createLinearGradient(0,0,0,128); for(const [p,k] of [[0,'rgba(255,20,30,0)'],[0.2,'rgba(255,16,28,.16)'],[0.34,'rgba(255,20,30,.55)'],[0.39,'rgba(255,34,42,1)'],[0.45,'rgba(255,120,120,1)'],[0.5,'rgba(255,246,240,1)'],[0.55,'rgba(255,120,120,1)'],[0.61,'rgba(255,34,42,1)'],[0.66,'rgba(255,20,30,.55)'],[0.8,'rgba(255,16,28,.16)'],[1,'rgba(255,20,30,0)']]) L.addColorStop(p,k); g.fillStyle=L; g.fillRect(0,0,8,128); }
   const L=Math.hypot(x1-x0,y1-y0), q=w*(1+0.10*Math.sin(t*2.3)+0.06*Math.sin(t*5.1)); c.save(); c.globalAlpha=a; c.translate(x0,y0); c.rotate(Math.atan2(y1-y0,x1-x0)); const n=6; for(let i=0;i<n;i++){ const h=q*(0.55+0.45*Math.min(1,(i+0.5)/n*1.6)); c.drawImage(LZC,1,0,6,128,L*i/n-0.4,-h/2,L/n+0.8,h); } c.restore(); }
 function laserHit(c,x,y,R,a,t){ c.save(); c.globalCompositeOperation='lighter'; const g=c.createRadialGradient(x,y,0,x,y,R*(1+0.12*Math.sin(t*3.1))); g.addColorStop(0,`rgba(255,240,225,${a})`); g.addColorStop(0.25,`rgba(255,150,110,${0.75*a})`); g.addColorStop(0.6,`rgba(255,40,40,${0.28*a})`); g.addColorStop(1,'rgba(255,20,30,0)'); c.fillStyle=g; c.fillRect(x-R*1.2,y-R*1.2,R*2.4,R*2.4);

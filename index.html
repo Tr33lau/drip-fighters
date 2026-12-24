@@ -4408,7 +4408,7 @@ function drawAnnounce(c){
 let last=performance.now(), acc=0;
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=Math.min(100,now-last); last=now; pollPads(now); perfWatch(dt);
+  perfWatch(now-last); let dt=Math.min(100,now-last); last=now; pollPads(now);
   if(NET.running) netTick(dt);
   else if(!game.paused&&game.F&&!MENU_SCREENS[current]){ acc+=dt; let n=0; while(acc>=1000/60&&n<5){ acc-=1000/60; step(); n++; } if(n>=5) acc=0; }
   if(CAMZ.z>1.002&&!game.paused&&now-CAMZ.lastStep>400){ CAMZ.to=1; CAMZ.hold=0; CAMZ.z=1+(CAMZ.z-1)*0.88; if(CAMZ.z<1.002) zoomReset(); }   /* the fight has stopped stepping: don't leave the camera zoomed in */
@@ -5014,7 +5014,7 @@ function setQuality(q){ settings.quality=q; saveSettings(); layout(); if(window.
    The level is remembered for a week, so a slow device starts smooth next time. */
 const perf={t:0,n:0,bad:0,want:0};
 function perfWatch(dt){
-  if(current!==null||game.mode==='demo'||game.paused||document.hidden||!game.F||game.phase!=='fight'||game.fin||game.finFilm||game.finVid||dt>=100){ perf.t=perf.n=0; return; }
+  if(current!==null||game.mode==='demo'||game.paused||document.hidden||!game.F||game.phase!=='fight'||game.fin||game.finFilm||game.finVid||dt>=1000){ perf.t=perf.n=0; return; }
   perf.t+=dt; perf.n++;
   if(perf.t>=3000){ const fps=perf.n*1000/perf.t; perf.t=perf.n=0; if(fps<50) perf.bad++; else perf.bad=0; if(perf.bad>=2&&EASE.lv<2) perf.want=EASE.lv+1; }
 }

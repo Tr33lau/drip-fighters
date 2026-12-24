@@ -1805,7 +1805,8 @@ const PHONE_Q = 0.7;
 /* Quality: auto picks low on phones, high on computers */
 const QUAL_ORDER=['auto','high','low','lowest'], QUAL_LABEL={auto:'Auto',high:'High',low:'Low',lowest:'Lowest'};
 function qual(){ const q=settings.quality; return (q==='high'||q==='low'||q==='lowest')?q:(PHONE?'low':'high'); }
-const smallSheets=()=>qual()!=='high', reflectionsOn=()=>qual()==='high';
+const EASE={lv:0}; try{ const e=JSON.parse(localStorage.getItem('df_ease')||'null'); if(e&&Date.now()-e.t<6048e5) EASE.lv=Math.min(2,e.lv|0); }catch(e){}   /* see perfWatch */
+const smallSheets=()=>qual()!=='high', reflectionsOn=()=>qual()==='high'&&EASE.lv<1;
 const finePointer = matchMedia('(pointer:fine)').matches;
 function layout(){
   const W=innerWidth, H=innerHeight; landscape = W>=H;
@@ -2450,7 +2451,7 @@ function buildMoves(ch){
 
 /* ================= PARTICLES ================= */
 const parts=[];
-function P(o){ const p=Object.assign({life:20,vx:0,vy:0,g:0,size:3,color:'#fff',type:'spark',rot:0,vr:0,drag:1},o); p.max=p.life; parts.push(p); }
+function P(o){ const p=Object.assign({life:20,vx:0,vy:0,g:0,size:3,color:'#fff',type:'spark',rot:0,vr:0,drag:1},o); p.max=p.life; if(EASE.lv&&parts.length>=(EASE.lv>1?28:60)) return; parts.push(p); }
 function updParts(){ for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.x+=p.vx; p.y+=p.vy; p.vy-=p.g; p.vx*=p.drag; p.vy*=p.drag; p.rot+=p.vr; if(p.type==='confetti'&&p.y<0){p.y=0;p.vx*=0.5;p.vy=0;} if(--p.life<=0) parts.splice(i,1);} if(parts.length>500) parts.splice(0,parts.length-500); }
 function drawStar(c,x,y,s,col,rot){ if(s<=0.5) return; c.save(); c.translate(x,y); c.rotate(rot); c.fillStyle=col; c.beginPath(); for(let i=0;i<8;i++){ const r=i%2?s*0.16:s; const a=i*Math.PI/4; c.lineTo(Math.cos(a)*r,Math.sin(a)*r);} c.closePath(); c.fill(); c.restore(); }
 function drawParts(c){
@@ -3122,6 +3123,7 @@ const FILMS={angel:{snd:FV+'068815ae-d8fa-49d4-9e35-45067746f17a.mp3',sndEnd:13.
    out through the top of the game (brk). The Superman kick is his take-off after him (fly). path = where he is on the stage, 0-960.
    Still to come: the look up before the kick, the sky, the lasers. For now they both just drop back down (crash). */
 FILMS.draco={id:'draco',snd:FV+'5c24c6c7-c2fc-4d22-9142-ceb502ed0fcd.mp3',sndEnd:21.88,sndPress:23.86,gap:347,sh:33,src:FV+'5759969d-ce11-4797-a2aa-068b8e7b152f.mp4',fps:24,cab:1e9,roof:1e9,bang:1e9,punch:1e9,cab2:1e9,down:1e9,slam:1e9,land:31,close:36,back:61,hits:[72],launch:82,brk:89,kc:89,kr:109,kb:113,look:135,turn:170,swa:155,pzs:[-238.52,-223.11,-199.28,-168.57,-132.52,-92.64,-50.47,-7.53,34.64,74.52,110.57,141.28,165.11,180.52,186],cam:[[1,0,0],[1.001,0.55,-0.7],[1.004,2.1,-2.7],[1.0088,4.54,-4.73],[1.0151,7.72,-7.72],[1.0229,11.53,-11.51],[1.0318,15.81,-15.95],[1.0419,20.44,-19.37],[1.0528,25.29,-23.04],[1.0643,30.25,-26.81],[1.0763,35.18,-30.52],[1.0884,39.99,-31.36],[1.1004,44.56,-31.72],[1.1172,47.49,-34.07],[1.1336,49.95,-35.8],[1.1489,51.86,-35.89],[1.1629,53.14,-35.09],[1.1836,51.64,-37.51],[1.2022,49.37,-38.93],[1.218,46.28,-37.94],[1.2323,41.33,-36.26],[1.2896,23.27,-43.69],[1.3182,10.02,-40.34],[1.384,-14.16,-33.1],[1.4212,-32.71,-20.41],[1.4956,-61.39,-1.08],[1.5385,-82.95,25.39],[1.6243,-115.23,58.72],[1.6672,-136.79,97.71],[1.7245,-161.26,140.29],[1.7531,-177.71,183.56],[1.8103,-199.78,223.99],[1.8389,-213.03,257.62],[1.8961,-231.09,280.44],[1.9534,-246.56,288.75]],pz:[[1.0,925,186],[1.0014,925,186],[1.0028,925,186],[1.0042,925,186],[1.0056,925,186],[1.0069,925,186],[1.0083,925,186],[1.0097,925,186],[1.0111,925,186],[1.0125,925,186],[1.0139,925,186],[1.0153,925,186],[1.017,925,186],[1.018,925,186],[1.019,925,186],[1.021,925,186],[1.022,925,186],[1.024,925,186],[1.025,925,186],[1.026,925,186],[1.028,925,186],[1.029,925,186],[1.031,925,186],[1.032,925,186],[1.033,925,186],[1.035,925,186],[1.036,925,186],[1.038,925,186],[1.039,925,186],[1.04,925,186],[1.042,925,186],[1.043,925,186],[1.044,925,186],[1.046,925,186],[1.049,925,186],[1.057,925,186],[1.069,925,186],[1.082,925,186],[1.098,925,186],[1.116,925,186],[1.136,925,186],[1.157,925,186],[1.179,925,186],[1.201,925,186],[1.223,925,186],[1.244,925,186],[1.264,925,186],[1.282,925,186],[1.298,925,186],[1.311,925,186],[1.321,921.042,188.425],[1.404,910.025,195.176],[1.559,893.232,205.467],[1.78,871.946,218.51],[2.083,847.451,233.519],[2.49,821.031,249.709],[3.033,793.969,266.291],[3.758,767.549,282.481],[4.731,743.054,297.49],[6.046,721.768,310.533],[7.835,704.975,320.824],[10.291,693.958,327.575],[13.688,690,330],[18.428,690,330],[25.102,690,330],[34.58,690,330],[48.157,690,330],[67.772,690,330],[96.357,690,330]],lset:170,look2:239,pas:239,fly:196,thru:223,sky:277,fire:309,kd:332,kh:339,lev:345,fl:369,td:407,fade:239,crash:354,end:505,fend:420,loop:24,scr:[396.8,235.5,145.5,83.2],path:[225,227,226,231,235,239,248,251,254,256,257,258,258,260,261,261,261,259,258,256,255,254,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252]};
+if(PHONE){ FILMS.angel.src=FV+'2239cd95-4471-4fb5-bf76-e4050a71feec.mp4'; FILMS.draco.src=FV+'ef242c25-fcb3-4ae2-8382-3bd014df3279.mp4'; }   /* phones: the same films, saved smaller (960 wide, less than half the download) */
 let AFILM=FILMS.angel; const filmUse=id=>{ if(FILMS[id]) AFILM=FILMS[id]; };
 const FIN_WIN=180, FIN_IDLE={l:0,r:0,u:0,d:0,p:0,k:0,s:0,x:0,pp:0,pk:0,ps:0,px:0};
 const FIN_R=0.3, FIN_CR=0.4;   /* side moves: 12 fps clip frames a little faster than real time · cinematics: 24 fps, real time */
@@ -3917,7 +3919,7 @@ function drawFighter(c,f,glowIt){
   drawFighterIn(c,f,glowIt); }
 function drawFighterIn(c,f,glowIt){
   const pose=f.dp;
-  for(const g of f.ghosts){ spriteOff(fDesc(f,null,g.ai),f,g.pose,g.gold?'#ffd25a':f.ch.color); blitOff(c,g.x,g.y,(g.gold?0.45:0.35)*g.life/12); }
+  if(EASE.lv<2) for(const g of f.ghosts){ spriteOff(fDesc(f,null,g.ai),f,g.pose,g.gold?'#ffd25a':f.ch.color); blitOff(c,g.x,g.y,(g.gold?0.45:0.35)*g.life/12); }
   drawSuperFX(c,f);
   if(f.finAura) drawAngelAura(c,f,pose);
   if(glowIt||(f.state==='attack'&&f.move&&f.move.kind==='super')){ const a=0.3+0.14*Math.sin(f.t*0.5); spriteOff(fDesc(f),f,pose,f.ch.color); for(const [ox,oy] of [[-5,0],[5,0],[0,-5],[0,4]]) blitOff(c,f.x,f.y,a,'lighter',ox,oy); }
@@ -4003,6 +4005,7 @@ function startMatch(c1,c2,ctrl1,ctrl2,stageId){
   game.glitch=(gf&&gf.painted&&gf.street&&game.stage.id===DRIPCO_STAGE&&game.stage.street&&game.mode!=='demo')?{from:gf,t:gat?gat.t:GL_HOLD,sfx:!!(gat&&gat.sfx)}:null;   /* no pause on The Court: it is already glitching */
 }
 function resetRound(){
+  easeApply();
   game.rlPend=null; game.vPend=null;
   const [a,b]=game.F; a.reset(); b.reset(); a.opp=b; b.opp=a; game.finFilm=null; game.camLock=null; for(const f of [a,b]){ f.finHide=false; f.finSh=null; if(FILMS[f.ch.id]&&f.rounds>=1&&game.mode!=='demo'&&!NET.on){ filmUse(f.ch.id); filmPreload(); } if(f.ch.id==='fresh'&&f.rounds>=1&&game.mode!=='demo') codeSndLoad(); }   /* her finisher film loads while she fights the deciding round */
   game.hookOn=false; if(game.F) for(const f of game.F){ f.hook=false; f.windT=0; f.hookWarned=false; f.ctrUsed=0; f.ctrSkip=false; if(f.ctrl&&f.ctrl.Pbase){ f.ctrl.P=f.ctrl.Pbase; } }
@@ -4205,7 +4208,9 @@ function render(){
 const CLIP={on:false,cv:null,cx:null,stream:null,dest:null,recs:[],mime:'',last:null,W:540,H:960,paused:false};
 function clipSupported(){ return typeof MediaRecorder!=='undefined'&&!!HTMLCanvasElement.prototype.captureStream; }
 function clipMime(){ for(const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])   /* H.264 MP4 first: what TikTok and X take most happily */ try{ if(MediaRecorder.isTypeSupported(m)) return m; }catch(e){} return ''; }
-function clipWanted(){ return clipSupported()&&settings.clips!==false&&game.mode&&game.mode!=='demo'&&game.mode!=='online'&&qual()!=='lowest'; }
+/* Recording means filming every fight twice over, all the time. It stays off on phones and on a computer that is struggling, unless the player switched it on in Options. */
+const clipsOn=()=>settings.clips===true||(settings.clips!==false&&!PHONE&&EASE.lv<1);
+function clipWanted(){ return clipSupported()&&clipsOn()&&game.mode&&game.mode!=='demo'&&game.mode!=='online'&&qual()!=='lowest'; }
 function clipStart(){   /* a new fight: fresh recorders */
   clipStop(); if(!clipWanted()) return;
   if(!CLIP.cv){ CLIP.cv=document.createElement('canvas'); CLIP.cv.width=CLIP.W; CLIP.cv.height=CLIP.H; CLIP.cx=CLIP.cv.getContext('2d'); }
@@ -4252,7 +4257,7 @@ function clipSave(){   /* hand over the recording that has run the longest (10�
     if(CLIP.on&&!CLIP.paused) clipNewRec(i); else CLIP.recs[i]=null; }); }
 async function clipOpen(){
   const box=$('clipBox'), vid=$('clipVid'), msg=$('clipMsg'); box.hidden=false; vid.hidden=true; msg.textContent='Saving your clip…'; $('clipShare').hidden=true; $('clipDl').hidden=true;
-  const why=!clipSupported()?'This browser can\'t record clips.':settings.clips===false?'Clip recording is turned off. Turn it on in Options → Clips → Record on, then fight again.':qual()==='lowest'?'Clips don\'t record on Lowest quality (it keeps the game smooth). Set Quality to Low or higher in Options, then fight again.':null;
+  const why=!clipSupported()?'This browser can\'t record clips.':!clipsOn()?(settings.clips===false?'Clip recording is turned off.':PHONE?'Clip recording is off on phones, to keep fights smooth.':'Clip recording was switched off because the game was running slow.')+' Turn it on in Options → Clips → Record on, then fight again.':qual()==='lowest'?'Clips don\'t record on Lowest quality (it keeps the game smooth). Set Quality to Low or higher in Options, then fight again.':null;
   if(why&&!CLIP.recs.length){ msg.textContent=why; return; }
   const blob=await clipSave(); if(!blob||!blob.size){ msg.textContent=why||'Nothing recorded yet. Fight a few seconds, then try again.'; return; }
   const ext=blob.type.includes('mp4')?'mp4':'webm', name=`drip-fighters-${Date.now().toString(36)}.${ext}`, url=URL.createObjectURL(blob);
@@ -4403,7 +4408,7 @@ function drawAnnounce(c){
 let last=performance.now(), acc=0;
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=Math.min(100,now-last); last=now; pollPads(now);
+  let dt=Math.min(100,now-last); last=now; pollPads(now); perfWatch(dt);
   if(NET.running) netTick(dt);
   else if(!game.paused&&game.F&&!MENU_SCREENS[current]){ acc+=dt; let n=0; while(acc>=1000/60&&n<5){ acc-=1000/60; step(); n++; } if(n>=5) acc=0; }
   if(CAMZ.z>1.002&&!game.paused&&now-CAMZ.lastStep>400){ CAMZ.to=1; CAMZ.hold=0; CAMZ.z=1+(CAMZ.z-1)*0.88; if(CAMZ.z<1.002) zoomReset(); }   /* the fight has stopped stepping: don't leave the camera zoomed in */
@@ -5004,13 +5009,18 @@ function onMatchEnd(w){
   if(finePointer){ const f=box.querySelector('button'); if(f) f.focus({preventScroll:true}); }
 }
 function setQuality(q){ settings.quality=q; saveSettings(); layout(); if(window.__syncQ) window.__syncQ(); if(current==='select') renderSelect(); }
-/* slow-device hint: if fights run well under 60 fps for a few seconds, offer to lower the quality (never changes it on its own) */
-const perf={t:0,n:0,dismissed:false,shownFor:null};
+/* Easing off: the game times its own fights. Two slow spells in a row (under 50 frames a second) and it drops some extras at the start of the next round, never
+   in the middle of one: 1 = no clip recording, no floor reflections, fewer sparks; 2 = fewer sparks still, no after-images. The picture stays just as sharp.
+   The level is remembered for a week, so a slow device starts smooth next time. */
+const perf={t:0,n:0,bad:0,want:0};
 function perfWatch(dt){
-  if(current!==null||game.mode==='demo'||game.paused||document.hidden||perf.dismissed||qual()==='lowest'||!game.F){ perf.t=perf.n=0; return; }
+  if(current!==null||game.mode==='demo'||game.paused||document.hidden||!game.F||game.phase!=='fight'||game.fin||game.finFilm||game.finVid||dt>=100){ perf.t=perf.n=0; return; }
   perf.t+=dt; perf.n++;
-  if(perf.t>=4000){ const fps=perf.n*1000/perf.t; perf.t=perf.n=0;
-    if(fps<45&&perf.shownFor!==qual()){ perf.shownFor=qual(); $('perfTip').hidden=false; clearTimeout(perf.hide); perf.hide=setTimeout(()=>{ $('perfTip').hidden=true; },9000); } }
+  if(perf.t>=3000){ const fps=perf.n*1000/perf.t; perf.t=perf.n=0; if(fps<50) perf.bad++; else perf.bad=0; if(perf.bad>=2&&EASE.lv<2) perf.want=EASE.lv+1; }
+}
+function easeApply(){   /* between rounds */
+  if(perf.want<=EASE.lv) return; EASE.lv=perf.want; perf.bad=0; perf.t=perf.n=0; try{ localStorage.setItem('df_ease',JSON.stringify({lv:EASE.lv,t:Date.now()})); }catch(e){}
+  if(CLIP.on&&!clipWanted()) clipStop(); if(window.__syncClips) window.__syncClips();
 }
 /* ---- game controllers (Gamepad API: PS5 DualSense, Xbox, Switch Pro, generic) ---- */
 const gp={active:false,prev:{},held:new Set(),rep:{},seen:{}};
@@ -5439,8 +5449,8 @@ function bindUI(){
   segs.forEach(s=>s.addEventListener('click',()=>{ audioInit(); settings.diff=+s.dataset.d; syncD(); saveSettings(); sfx.ui(); })); syncD();
   const qbs=document.querySelectorAll('.qualBtn'), syncQ=()=>qbs.forEach(b=>{ const a=settings.quality||'auto'; b.textContent='Quality: '+QUAL_LABEL[a]+(a==='auto'?' ('+QUAL_LABEL[qual()]+')':''); });
   qbs.forEach(b=>b.addEventListener('click',()=>{ audioInit(); const i=QUAL_ORDER.indexOf(settings.quality||'auto'); setQuality(QUAL_ORDER[(i+1)%QUAL_ORDER.length]); sfx.ui(); })); syncQ(); window.__syncQ=syncQ;
-  $('perfLower').addEventListener('click',()=>{ audioInit(); const q=qual(); setQuality(q==='high'?'low':'lowest'); $('perfTip').hidden=true; sfx.ui(); });
-  $('perfX').addEventListener('click',()=>{ $('perfTip').hidden=true; perf.dismissed=true; });
+  if($('perfLower')) $('perfLower').addEventListener('click',()=>{ audioInit(); const q=qual(); setQuality(q==='high'?'low':'lowest'); $('perfTip').hidden=true; sfx.ui(); });
+  if($('perfX')) $('perfX').addEventListener('click',()=>{ $('perfTip').hidden=true; });
   const doRedeem=async()=>{ audioInit(); const m=$('redeemMsg'), r=await redeemCode($('redeemIn').value); m.textContent=r.msg; m.classList.toggle('ok',r.ok); if(r.ok){ sfx.confirm(); $('redeemIn').value=''; } else sfx.ui(); };
   $('redeemBtn').addEventListener('click',doRedeem); $('redeemIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doRedeem(); } });
   if(DRIP2D_CFG){ const d2=$('d2Btn'), syncD2=()=>{ const on=settings.drip2d!==false; d2.setAttribute('aria-pressed',String(on)); d2.textContent=on?'2D look (test)':'3D look'; };
@@ -5491,8 +5501,8 @@ function bindUI(){
   $('pauseBtn').addEventListener('click',pauseGame);
   $('resumeBtn').addEventListener('click',resumeGame);
   for(const id of ['clipPauseBtn','clipResBtn']) $(id).addEventListener('click',()=>{ audioInit(); sfx.ui(); clipOpen(); });
-  { const r=$('clipRecBtn'), m=$('clipMusBtn'), sync=()=>{ const on=settings.clips!==false, mu=settings.clipMusic!==false; r.setAttribute('aria-pressed',String(on)); r.textContent=on?'Record on':'Record off'; m.setAttribute('aria-pressed',String(mu)); m.textContent=mu?'Music in clips':'No music in clips'; };
-    r.addEventListener('click',()=>{ audioInit(); settings.clips=settings.clips===false; saveSettings(); sync(); sfx.ui(); }); m.addEventListener('click',()=>{ audioInit(); settings.clipMusic=settings.clipMusic===false; saveSettings(); sync(); sfx.ui(); }); sync(); }
+  { const r=$('clipRecBtn'), m=$('clipMusBtn'), sync=()=>{ const on=clipsOn(), mu=settings.clipMusic!==false; r.setAttribute('aria-pressed',String(on)); r.textContent=on?'Record on':'Record off'; m.setAttribute('aria-pressed',String(mu)); m.textContent=mu?'Music in clips':'No music in clips'; };
+    r.addEventListener('click',()=>{ audioInit(); settings.clips=!clipsOn(); saveSettings(); sync(); sfx.ui(); }); m.addEventListener('click',()=>{ audioInit(); settings.clipMusic=settings.clipMusic===false; saveSettings(); sync(); sfx.ui(); }); sync(); window.__syncClips=sync; }
   $('clipX').addEventListener('click',()=>{ $('clipBox').hidden=true; const v=$('clipVid'); try{ v.pause(); }catch(e){} sfx.ui(); });
   $('restartBtn').addEventListener('click',()=>{ const [a,b]=game.F; a.rounds=b.rounds=0; a.meter=b.meter=0; game.round=1; resetRound(); if(game.mode==='survival') survBegin(); resumeGame(); });
   $('quitBtn').addEventListener('click',()=>{ if(NET.conn){ netLeave(); return; } game.paused=false; songResume(); goTitle(); });

@@ -1438,7 +1438,7 @@ const BIGD=!(EDITION.hide||[]).includes('odraco');   /* Big Draco is in this edi
 const SKIN=true;   /* both editions use the new menu layout (Dripco look / IconFighters look) */
 if(EDITION.id==='dripfighters'){ document.title='IconFighters'; document.body.classList.add('ed-icon');   /* the Regular edition is IconFighters: same menu layout as Dripco, its own look */
   document.querySelectorAll('.dc-logo,.dc-cslogo').forEach(i=>{ i.src='sprites/ic_logo.webp?v=1'; i.alt='IconFighters'; });
-  const cf=document.querySelector('.dc-b[href="create.html"]'); if(cf){ cf.href='custom.html'; cf.innerHTML='<span>Get your fighter</span><span class="ar">&rarr;</span>'; } }
+  const cf=document.querySelector('.dc-b[href*="create"]'); if(cf) cf.href='custom.html'; }   /* Netlify serves the link as /create, so match loosely. IconFighters: the waitlist page */
 if(EDITION.id==='dripco'){   /* Dripco logo as the tab and home-screen icon */
   const ic=(rel,href,sz)=>{ const l=document.createElement('link'); l.rel=rel; l.href=href; if(sz) l.sizes=sz; document.head.appendChild(l); };
   ic('icon','sprites/dc_favicon32.png','32x32'); ic('icon','sprites/dc_favicon192.png','192x192'); ic('apple-touch-icon','sprites/dc_apple_touch.png','180x180'); }

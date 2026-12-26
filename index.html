@@ -1409,7 +1409,8 @@ const $=id=>document.getElementById(id);
 /* Editions: the same game under a partner's name and domain (fightsoulja.com -> Fight Soulja). Add ?edition=soulja to the link to see one before its domain exists. */
 const EDITIONS={
   dripfighters:{id:'dripfighters', hosts:['dripfighters.netlify.app','dripfighters.com','iconfighters.com'], title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3',
-    hide:['draco','odraco','drip'], hideStages:['crank','dripco','tires']},   /* Soulja's characters and stages, and Drip God, stay private until the deal is signed; his /soulja link opens Draco and his court on that device */
+    hide:['odraco','drip'], hideStages:['dripco','tires'],   /* Big Draco is the Dripco edition's exclusive; Drip God stays private */
+    earn:{draco:['crank']}},                                 /* Draco is the boss: beat him to play as him and fight at his court. The /soulja link has him open from the start */
   dripco:{id:'dripco', title:'Dripco Fighters', l1:'DRIPCO', l2:'FIGHTERS', tag:'Soulja’s world. Your fight.', menuSong:'marvelous.mp3', hosts:['dripcofighters.com','dripcofighters.netlify.app','fightsoulja.com'], featured:'draco', partner:'Soulja Boy',
     hide:['drip'], hideStages:['tires'],                     /* Drip God and his Sauce Factory aren't in this edition */
     earn:{draco:['crank'], odraco:['dripco']},               /* beat them in the Boss challenge to play as them and fight at their venue */
@@ -1428,7 +1429,7 @@ const EDITION=(()=>{ let id=null;   /* a site's own address always decides its e
   return E; })();
 /* the IconFighters pitch link unlocks Draco and his court on Soulja's device, and keeps them open when he comes back */
 if(EDITION.id==='dripfighters'){ const K='dripfighters.vip.soulja'; let ok=VIP; try{ if(VIP) localStorage.setItem(K,'1'); else ok=localStorage.getItem(K)==='1'; }catch(e){}
-  if(ok){ EDITION.hide=EDITION.hide.filter(x=>x!=='draco'); EDITION.hideStages=EDITION.hideStages.filter(x=>x!=='crank'); } }
+  if(ok) EDITION.earn={}; }
 const MENU_SONG=EDITION.menuSong;
 if(EDITION.hide&&EDITION.hide.includes('drip')){ const b=document.getElementById('btnBossDrip'); if(b){ b.hidden=true; b.style.display='none'; } }
 const DCO=EDITION.id==='dripco';   /* Dripco */
@@ -4616,14 +4617,14 @@ function buildSelect(){
   syncTabs();
 }
 function lockPick(){
-  { const ch=ROSTER[sel.cursor]; if(ch&&edLocked(ch)){ sfx.ui&&sfx.ui(); padToast(edMystery(ch)?'Hidden fighter. Win the Boss fight to find out who (or enter a code in Options)':`Beat ${ch.name} in the Boss challenge to unlock (or enter a code in Options)`); return; } }
+  { const ch=ROSTER[sel.cursor]; if(ch&&edLocked(ch)){ sfx.ui&&sfx.ui(); padToast(edMystery(ch)?'Hidden fighter. Win the Boss fight to find out who (or enter a code in Options)':`Beat ${ch.name} in the Boss fight to unlock him${EDITION.earnCode?' (or enter a code in Options)':''}`); return; } }
   if(sel.mode==='online'){ netLockPick(); return; }
   audioInit(); sfx.confirm();
   sel.picks.push(sel.cursor);
   if(sel.mode==='boss'){
     const me=ROSTER[sel.picks[0]], b=bossCh(); sel.stageId=BOSS_STAGE;
     prepMatch(me,b,true);   /* load both fighters while the intro plays */
-    playCutscene(beginMatch); if(BOSS_ID==='draco') setTimeout(odracoPrefetch,12000); return;   /* the intro leads straight into the fight */
+    playCutscene(beginMatch); if(BOSS_ID==='draco'&&DCO) setTimeout(odracoPrefetch,12000); return;   /* the intro leads straight into the fight */
   }
   if(sel.mode==='survival'){ game.surv={me:sel.picks[0],wave:1,score:0,hp:null,last:-1,fights:[]}; survNext(); return; }
   if(sel.mode==='arcade'){

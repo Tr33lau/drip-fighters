@@ -6,7 +6,7 @@ if(/^(www\.)?(dripcofighters\.com|dripcofighters\.netlify\.app|fightsoulja\.com)
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get your own fighter · IconFighters</title>
-<meta name="description" content="Send a photo and get turned into a playable IconFighters character.">
+<meta name="description" content="Get turned into a playable IconFighters character. Join the waitlist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
@@ -144,6 +144,11 @@ h2{font-size:30px}
 .done h2{color:var(--gold)}
 .embed .back,.embed .brand{cursor:pointer}
 @media (max-width:640px){ .brand img{height:30px} }
+.tier{cursor:default}
+.wl{border:2px solid var(--gold);padding:20px;margin-top:18px}
+.wl h2{margin:0 0 12px}
+.wlgo{display:flex;align-items:center;gap:16px;margin-top:16px;color:var(--muted);font-size:17px}
+@media (max-width:640px){ .wlgo{flex-direction:column;align-items:stretch;text-align:center;gap:10px} .hero{margin-top:12px} .figs{height:150px} }
 </style>
 </head>
 <body>
@@ -156,122 +161,61 @@ h2{font-size:30px}
   <header class="hero">
     <div>
       <h1>Get your <em>own</em> fighter</h1>
-      <p>Send a photo. We turn you into a playable IconFighter, with your face, your fit and your moves.</p>
+      <p>We turn you into a playable IconFighter, with your face, your fit and your moves. Join the waitlist to get your spot.</p>
     </div>
     <div class="figs" aria-hidden="true">
       <img src="sprites/fresh_pose.webp" alt=""><img src="sprites/boss_pose.webp" alt=""><img src="sprites/angel_pose.webp" alt="">
     </div>
   </header>
-  <ol class="steps">
-    <li>Pick a package and send your photos</li>
-    <li>Pay, and we start building your fighter</li>
-    <li>Get an unlock code and play as you</li>
-  </ol>
-
-  <form id="order" name="custom-fighter" method="POST" action="/custom.html" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" novalidate>
-    <input type="hidden" name="form-name" value="custom-fighter">
-    <input type="hidden" name="order_id" id="orderId">
-    <input type="hidden" name="total" id="totalField">
+  <form id="wait" class="panel wl" name="fighter-waitlist" method="POST" action="/custom.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+    <input type="hidden" name="form-name" value="fighter-waitlist">
     <p class="hidden"><label>Leave this empty <input name="bot-field"></label></p>
-
-    <h2>1 · Pick your package</h2>
-    <div class="tiers">
-      <label class="tier">
-        <input type="radio" name="package" value="Quick fighter" data-price="100" data-key="quick" checked>
-        <div class="nm">Quick fighter</div>
-        <div class="price">$100</div>
-        <div class="eta">Ready in 3–5 days</div>
-        <ul><li>Fight stance and walk</li><li>Punch combo and kick</li><li>Block, getting hit, knockdown</li></ul>
-        <div class="note">Other moves (jumps, crouch, sweep) use stand-in poses. Upgrade to full any time for the $100 difference.</div>
-      </label>
-      <label class="tier">
-        <span class="badge">Full moveset</span>
-        <input type="radio" name="package" value="Full fighter" data-price="200" data-key="full">
-        <div class="nm">Full fighter</div>
-        <div class="price">$200</div>
-        <div class="eta">Ready in about 7 days</div>
-        <ul><li>Everything in Quick</li><li>Sweep, jump and jump attacks</li><li>Crouch and crouch punch</li><li>Your own special move and super</li></ul>
-      </label>
-    </div>
-
-    <h2>2 · Who's the fighter?</h2>
-    <div class="panel">
-      <div class="field"><label>This fighter is based on</label>
-        <div class="radios" role="radiogroup">
-          <label><input type="radio" name="based_on" value="Me" checked> Me</label>
-          <label><input type="radio" name="based_on" value="Someone else (18+, said yes)"> Someone else, 18+, who said yes</label>
-          <label><input type="radio" name="based_on" value="My child (I'm the parent/guardian)"> My child (I'm their parent or guardian)</label>
-        </div>
-      </div>
-    </div>
-
-    <h2>3 · Make it public? <small>optional</small></h2>
-    <div class="panel">
-      <label class="check" id="publicWrap">
-        <input type="checkbox" name="make_public" value="Yes" id="publicBox">
-        <div><b>Add my fighter to the game for everyone · $10 off</b>
-          <span>Anyone can play as your fighter on the Community tab, and the select card says "Created by" you. We decide which fighters go public and remove one any time you ask. <span id="kidNote" class="hidden">Not available for fighters based on kids.</span></span></div>
-      </label>
-      <div class="field" id="creditField" style="margin-top:12px" hidden>
-        <label for="credit">Credit me as <i>(name or @handle shown on the card)</i></label>
-        <input type="text" id="credit" name="credit_as" maxlength="30" placeholder="@yourhandle">
-      </div>
-    </div>
-
-    <h2>4 · Photos</h2>
-    <div class="photos">
-      <label class="drop req"><input type="file" name="photo1" accept="image/*" data-n="1"><span>Front, full body</span><button type="button" class="x" aria-label="Remove photo">×</button></label>
-      <label class="drop"><input type="file" name="photo2" accept="image/*" data-n="2"><span>Face close-up<br><i>(optional)</i></span><button type="button" class="x" aria-label="Remove photo">×</button></label>
-      <label class="drop"><input type="file" name="photo3" accept="image/*" data-n="3"><span>Outfit or side view<br><i>(optional)</i></span><button type="button" class="x" aria-label="Remove photo">×</button></label>
-    </div>
-    <p class="tips">Best results: good light, facing the camera, the outfit you want to fight in. We resize photos before sending.</p>
-
-    <h2>5 · Details</h2>
+    <h2>Join the waitlist</h2>
     <div class="grid">
-      <div class="field"><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name" required></div>
-      <div class="field"><label for="email">Email <i>(your code goes here)</i></label><input type="email" id="email" name="email" autocomplete="email" required></div>
-      <div class="field"><label for="fname">Fighter name</label><input type="text" id="fname" name="fighter_name" maxlength="16" placeholder="Shown on the select screen" required></div>
-      <div class="field"><label for="phone">Phone <i>(optional)</i></label><input type="text" id="phone" name="phone" autocomplete="tel"></div>
-      <div class="field full"><label for="style">Style and vibe <i>(outfit, colors, attitude, walk-out quote)</i></label><textarea id="style" name="style_notes" maxlength="800"></textarea></div>
-      <div class="field full" id="specialField" hidden><label for="special">Special move idea <i>(full fighter: a projectile, a dash, a signature taunt…)</i></label><textarea id="special" name="special_move" maxlength="600"></textarea></div>
+      <div class="field"><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name" maxlength="80" required></div>
+      <div class="field"><label for="email">Your email</label><input type="email" id="email" name="email" autocomplete="email" maxlength="120" required></div>
     </div>
-
-    <h2>6 · The rules</h2>
-    <div class="panel">
-      <ul class="rules">
-        <li><b>Real people only with a yes.</b> The photo has to be you, someone 18+ who agreed, or your own child. No celebrities, and no characters from movies, games, shows or brands.</li>
-        <li><b>The clock starts when payment clears.</b> Quick: 3–5 days. Full: about 7 days.</li>
-        <li><b>One round of changes</b> is included once you see your fighter.</li>
-        <li><b>Full refund</b> if we can't take your order.</li>
-        <li>Your fighter comes as an <b>unlock code</b> by email. Enter it in the game's Options to play.</li>
-      </ul>
-      <label class="check" style="margin-top:14px">
-        <input type="checkbox" name="agree" value="Yes" id="agree" required>
-        <div><b>I agree, and I have the right to use these photos</b></div>
-      </label>
-    </div>
-
-    <div class="total">
-      <div><div class="sum" id="sum">$100</div><div class="what" id="what">Quick fighter</div></div>
-      <button class="go" type="submit" id="go">Place order</button>
-    </div>
+    <div class="wlgo"><button class="go" type="submit" id="go">Join waitlist</button><span>Free to join. You don't pay anything today.</span></div>
     <p class="err" id="err" role="alert"></p>
   </form>
 
   <section class="panel done hidden" id="done" aria-live="polite">
-    <h2>Order received</h2>
-    <p>Your order number</p>
-    <div class="oid" id="doneId">DF-</div>
-    <p id="doneMsg">We'll email you a secure payment link within 24 hours. Your fighter build starts as soon as it's paid.</p>
+    <h2>You're on the list</h2>
+    <p>We'll email you when it's your turn to get your fighter.</p>
     <p><a href="/">← Back to the game</a></p>
   </section>
 
+  <h2>What you can get</h2>
+  <div class="tiers">
+    <div class="tier">
+      <div class="nm">Quick fighter</div>
+      <div class="price">$200</div>
+      <div class="eta">Ready in 3–5 days</div>
+      <ul><li>Fight stance and walk</li><li>Punch combo and kick</li><li>Block, getting hit, knockdown</li></ul>
+      <div class="note">Other moves (jumps, crouch, sweep) use stand-in poses. Upgrade to full any time for the $100 difference.</div>
+    </div>
+    <div class="tier">
+      <span class="badge">Full moveset</span>
+      <div class="nm">Full fighter</div>
+      <div class="price">$300</div>
+      <div class="eta">Ready in about 7 days</div>
+      <ul><li>Everything in Quick</li><li>Sweep, jump and jump attacks</li><li>Crouch and crouch punch</li><li>Your own special move and super</li></ul>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li>Join the waitlist</li>
+    <li>We email you when your spot opens</li>
+    <li>Send your photos and play as you</li>
+  </ol>
+
   <h2>Questions</h2>
   <div class="faq">
+    <details><summary>Do I pay now?</summary><p>No. Joining the waitlist is free. You pick your package and pay when your spot opens.</p></details>
     <details><summary>Can I play my fighter online?</summary><p>Yes. Pick your fighter in an online match and your opponent sees it too.</p></details>
     <details><summary>What if I don't like how it came out?</summary><p>You get one round of changes. Tell us what's off and we'll fix it.</p></details>
     <details><summary>Can I upgrade a Quick fighter later?</summary><p>Yes, for the $100 difference. We add the rest of the moves to the same fighter.</p></details>
-    <details><summary>Does a public fighter stay forever?</summary><p>Only as long as you want. Ask and we take it off the public roster. You keep playing it with your code.</p></details>
   </div>
 </div>
 
@@ -283,82 +227,20 @@ if(EMBED){
   document.addEventListener('click', e => { const a = e.target.closest('a[href="/"]'); if(!a) return; e.preventDefault(); parent.postMessage('cf-close', location.origin); });
   addEventListener('keydown', e => { if(e.key === 'Escape' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) parent.postMessage('cf-close', location.origin); });
 }
-/* Stripe Payment Links: paste each link here. Empty = we email the buyer a payment link instead. */
-const PAY = {
-  quick:       '',   // $100
-  quickPublic: '',   // $90  (Quick fighter, made public)
-  full:        '',   // $200
-  fullPublic:  ''    // $190 (Full fighter, made public)
-};
-const PUBLIC_OFF = 10;
-
-const $ = id => document.getElementById(id), form = $('order');
-const pkg = () => form.querySelector('input[name=package]:checked');
-const isKid = () => form.querySelector('input[name=based_on]:checked').value.startsWith('My child');
-function update(){
-  const p = pkg(), kid = isKid(), pub = $('publicBox');
-  if(kid){ pub.checked = false; } pub.disabled = kid;
-  $('publicWrap').classList.toggle('off', kid); $('kidNote').classList.toggle('hidden', !kid);
-  $('creditField').hidden = !pub.checked;
-  $('specialField').hidden = p.dataset.key !== 'full';
-  const total = +p.dataset.price - (pub.checked ? PUBLIC_OFF : 0);
-  $('sum').textContent = '$' + total;
-  $('what').textContent = p.value + (pub.checked ? ' · public ($' + PUBLIC_OFF + ' off)' : '');
-  $('totalField').value = total;
-}
-form.addEventListener('change', update); update();
+/* Waitlist: name and email only. The full order form (photos, packages, Stripe links) is in the git history, commit b472690, for when orders open. */
+const $ = id => document.getElementById(id), form = $('wait');
 form.addEventListener('input', () => { $('err').textContent = ''; });
-
-/* photo previews; photos are shrunk in the browser before upload (Netlify takes 8 MB per order) */
-const shrunk = {};
-form.querySelectorAll('.drop').forEach(drop => {
-  const input = drop.querySelector('input'), x = drop.querySelector('.x');
-  input.addEventListener('change', async () => {
-    const f = input.files[0]; if(!f) return;
-    const old = drop.querySelector('img'); if(old) old.remove();
-    try{
-      const blob = await shrink(f, 1600, 0.86); shrunk[input.name] = blob;
-      const img = new Image(); img.src = URL.createObjectURL(blob); img.alt = ''; drop.appendChild(img); drop.classList.add('has');
-    }catch(e){ delete shrunk[input.name]; input.value = ''; $('err').textContent = "That photo couldn't be read. Try a JPG or PNG."; }
-  });
-  x.addEventListener('click', e => { e.preventDefault(); input.value = ''; delete shrunk[input.name]; const i = drop.querySelector('img'); if(i) i.remove(); drop.classList.remove('has'); });
-});
-function shrink(file, max, q){
-  return new Promise((res, rej) => {
-    const img = new Image(); img.onerror = rej;
-    img.onload = () => { const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
-      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', q); URL.revokeObjectURL(img.src); };
-    img.src = URL.createObjectURL(file);
-  });
-}
-function orderId(){
-  const d = new Date(), p = n => String(n).padStart(2, '0'), A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let r = ''; for(let i = 0; i < 4; i++) r += A[Math.floor(Math.random() * A.length)];
-  return `DF-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${r}`;
-}
-
 form.addEventListener('submit', async e => {
   e.preventDefault(); const err = $('err'); err.textContent = '';
-  const need = [['name', 'your name'], ['email', 'your email'], ['fname', 'a fighter name']].find(([id]) => !$(id).value.trim());
+  const need = [['name', 'your name'], ['email', 'your email']].find(([id]) => !$(id).value.trim());
   if(need){ err.textContent = 'Please add ' + need[1] + '.'; $(need[0]).focus(); return; }
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())){ err.textContent = 'That email doesn’t look right.'; $('email').focus(); return; }
-  if(!shrunk.photo1){ err.textContent = 'Please add a front, full-body photo.'; return; }
-  if(!$('agree').checked){ err.textContent = 'Please agree to the rules to place your order.'; $('agree').focus(); return; }
-  update(); const id = orderId(); $('orderId').value = id;
-  const fd = new FormData(form);
-  for(const n of ['photo1', 'photo2', 'photo3']){ fd.delete(n); if(shrunk[n]) fd.append(n, shrunk[n], `${id}-${n}.jpg`); }
-  const go = $('go'); go.disabled = true; go.textContent = 'Sending…';
+  const go = $('go'); go.disabled = true; go.textContent = 'Joining…';
   try{
-    const r = await fetch('/custom.html', { method: 'POST', body: fd });
+    const r = await fetch('/custom.html', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() });
     if(!r.ok) throw new Error(r.status);
-  }catch(x){ go.disabled = false; go.textContent = 'Place order'; err.textContent = 'Your order didn’t send. Check your connection and try again.'; return; }
-  const key = pkg().dataset.key + ($('publicBox').checked ? 'Public' : ''), link = PAY[key];
-  if(link){
-    const u = new URL(link); u.searchParams.set('client_reference_id', id); u.searchParams.set('prefilled_email', $('email').value.trim());
-    (EMBED ? top : window).location.href = u.toString(); return;   /* checkout can't open inside the game's panel */
-  }
-  form.classList.add('hidden'); $('done').classList.remove('hidden'); $('doneId').textContent = id;
+  }catch(x){ go.disabled = false; go.textContent = 'Join waitlist'; err.textContent = 'That didn’t send. Check your connection and try again.'; return; }
+  form.classList.add('hidden'); $('done').classList.remove('hidden');
   scrollTo({ top: $('done').offsetTop - 20, behavior: 'smooth' });
 });
 </script>

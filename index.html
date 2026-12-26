@@ -788,6 +788,7 @@ body:is(.ed-dripco,.ed-icon) #scr-select .tile.sel .nm,body:is(.ed-dripco,.ed-ic
 body:is(.ed-dripco,.ed-icon) #scr-select .tile.edlock:hover{border-color:var(--dc-yl)}
 
 .tile.mystery img{visibility:hidden}
+body.ed-icon .tile .myq{-webkit-text-stroke-color:#ff6a13!important}
 .tile .myq{position:absolute;inset:0 0 16%;display:grid;place-items:center;font:italic 900 clamp(28px,14vh,120px)/1 "Barlow Condensed",sans-serif;color:transparent;-webkit-text-stroke:2px rgba(25,227,240,.8);z-index:1;pointer-events:none}
 body:is(.ed-dripco,.ed-icon) #scr-select .cs-side.empty .cs-card{display:none!important}
 body:is(.ed-dripco,.ed-icon) #scr-select .cs-wait{left:1vw!important;right:auto!important;width:31vw;top:6vh!important;bottom:4vh!important;border:0!important;background:none!important}
@@ -1409,8 +1410,8 @@ const $=id=>document.getElementById(id);
 /* Editions: the same game under a partner's name and domain (fightsoulja.com -> Fight Soulja). Add ?edition=soulja to the link to see one before its domain exists. */
 const EDITIONS={
   dripfighters:{id:'dripfighters', hosts:['dripfighters.netlify.app','dripfighters.com','iconfighters.com'], title:'Drip Fighters', l1:'DRIP', l2:'FIGHTERS', tag:'Six fits. One crown.', menuSong:'splash.mp3',
-    hide:['odraco','drip'], hideStages:['dripco','tires'],   /* Big Draco is the Dripco edition's exclusive; Drip God stays private */
-    earn:{draco:['crank']}},                                 /* Draco is the boss: beat him to play as him and fight at his court. The /soulja link has him open from the start */
+    hide:['drip'], hideStages:['tires'],                     /* Drip God stays private */
+    earn:{draco:['crank'], odraco:['dripco']}},              /* the Boss fight: beat Draco, then Big Draco drops in. Beat each one to play as him and fight at his venue. The /soulja link has both open from the start */
   dripco:{id:'dripco', title:'Dripco Fighters', l1:'DRIPCO', l2:'FIGHTERS', tag:'Soulja’s world. Your fight.', menuSong:'marvelous.mp3', hosts:['dripcofighters.com','dripcofighters.netlify.app','fightsoulja.com'], featured:'draco', partner:'Soulja Boy',
     hide:['drip'], hideStages:['tires'],                     /* Drip God and his Sauce Factory aren't in this edition */
     earn:{draco:['crank'], odraco:['dripco']},               /* beat them in the Boss challenge to play as them and fight at their venue */
@@ -1429,10 +1430,11 @@ const EDITION=(()=>{ let id=null;   /* a site's own address always decides its e
   return E; })();
 /* the IconFighters pitch link unlocks Draco and his court on Soulja's device, and keeps them open when he comes back */
 if(EDITION.id==='dripfighters'){ const K='dripfighters.vip.soulja'; let ok=VIP; try{ if(VIP) localStorage.setItem(K,'1'); else ok=localStorage.getItem(K)==='1'; }catch(e){}
-  if(ok) EDITION.earn={}; }
+  if(ok) EDITION.allOpen=true; }
 const MENU_SONG=EDITION.menuSong;
 if(EDITION.hide&&EDITION.hide.includes('drip')){ const b=document.getElementById('btnBossDrip'); if(b){ b.hidden=true; b.style.display='none'; } }
 const DCO=EDITION.id==='dripco';   /* Dripco */
+const BIGD=!(EDITION.hide||[]).includes('odraco');   /* Big Draco is in this edition: he follows Draco in the Boss fight */
 const SKIN=true;   /* both editions use the new menu layout (Dripco look / IconFighters look) */
 if(EDITION.id==='dripfighters'){ document.title='IconFighters'; document.body.classList.add('ed-icon');   /* the Regular edition is IconFighters: same menu layout as Dripco, its own look */
   document.querySelectorAll('.dc-logo,.dc-cslogo').forEach(i=>{ i.src='sprites/ic_logo.webp?v=1'; i.alt='IconFighters'; });
@@ -4564,10 +4566,11 @@ function bindRename(){ for(const n of [1,2]){ const inp=$('csNameIn'+n), ed=$('c
    (which also opens their venue), or with the edition's unlock code entered in Options. ---- */
 const EARN_KEY='dripfighters.earned.'+EDITION.id;
 let EARNED=new Set(); try{ EARNED=new Set(JSON.parse(localStorage.getItem(EARN_KEY)||'[]')); }catch(e){}
+if(EDITION.allOpen) for(const k in EDITION.earn||{}) EARNED.add(k);   /* the /soulja link: both bosses open from the start (on that device) */
 const edHidden=ch=>!!(EDITION.hide&&EDITION.hide.includes(ch.id));
 const edEarnable=ch=>!!(EDITION.earn&&EDITION.earn[ch.id]);
 const edLocked=ch=>edEarnable(ch)&&!EARNED.has(ch.id);
-const edMystery=ch=>!!(EDITION.id==='dripco'&&ch&&ch.id==='odraco'&&edLocked(ch));   /* Big Draco stays a complete mystery in Dripco until he's beaten: no name, no picture */
+const edMystery=ch=>!!(BIGD&&ch&&ch.id==='odraco'&&edLocked(ch));   /* Big Draco stays a complete mystery until he's beaten: no name, no picture */
 const stageOpen=id=>{ if(EDITION.hideStages&&EDITION.hideStages.includes(id)) return false; if(EDITION.earn) for(const k in EDITION.earn) if(EDITION.earn[k].includes(id)&&!EARNED.has(k)) return false; return true; };
 function stageList(){ const L=STAGE_LIST.filter(stageOpen); if(EDITION.earn) for(const k in EDITION.earn) for(const id of EDITION.earn[k]) if(!L.includes(id)&&stageOpen(id)) L.push(id); return L; }
 const cpuPool=(me,extra)=>ROSTER.map((_,i)=>i).filter(i=>i!==me&&!ROSTER[i].custom&&!edHidden(ROSTER[i])&&!edLocked(ROSTER[i])&&(!extra||extra(i)));
@@ -4624,7 +4627,7 @@ function lockPick(){
   if(sel.mode==='boss'){
     const me=ROSTER[sel.picks[0]], b=bossCh(); sel.stageId=BOSS_STAGE;
     prepMatch(me,b,true);   /* load both fighters while the intro plays */
-    playCutscene(beginMatch); if(BOSS_ID==='draco'&&DCO) setTimeout(odracoPrefetch,12000); return;   /* the intro leads straight into the fight */
+    playCutscene(beginMatch); if(BOSS_ID==='draco'&&BIGD) setTimeout(odracoPrefetch,12000); return;   /* the intro leads straight into the fight */
   }
   if(sel.mode==='survival'){ game.surv={me:sel.picks[0],wave:1,score:0,hp:null,last:-1,fights:[]}; survNext(); return; }
   if(sel.mode==='arcade'){
@@ -5007,7 +5010,7 @@ function onMatchEnd(w){
   } else if(mode==='boss'){
     const b=game.F[1].ch, od=b.id==='odraco';
     if(won&&earn([b.id])) setTimeout(()=>padToast(`${b.name} unlocked: play as ${b.id==='odraco'?'him':'him'} and fight at ${b.id==='odraco'?'the DRIPCO rooftop':'the Court'} in every mode`),400);
-    if(won&&b.id==='draco'&&BOSS_ID==='draco'&&EDITION.id==='dripco'&&bossPhase2(game.F[0].ch,b)) return;   /* beat Draco: Big Draco drops in (Dripco edition only; he's that edition's exclusive) */
+    if(won&&b.id==='draco'&&BOSS_ID==='draco'&&BIGD&&bossPhase2(game.F[0].ch,b)) return;   /* beat Draco: Big Draco drops in */
     if(won){ $('resKick').textContent=`Boss beaten · you took down ${b.name}`; setTimeout(()=>confetti(game.F[0].x,300,[ch.color,'#ff4b4b','#f2c14e','#fff'],90),100); }
     else $('resKick').textContent=`${b.name} runs the ${od?'roof':'court'}`;
     btns.push([won?(od?'Run it back':'Fight again'):'Retry',(won&&od)?()=>{ sel.stageId=BOSS_STAGE; goVS(game.F[0].ch,bossCh()); }:()=>goVS(game.F[0].ch,game.F[1].ch),true],['Change fighter',()=>chooseMode('boss')],['Title',goTitle]);
